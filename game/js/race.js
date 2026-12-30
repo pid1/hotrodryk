@@ -46,7 +46,7 @@ export class Race {
   _grid(c, i, p0) { if (c.player) { c.s = this.mode === 'outlaw' ? -6 : p0 + 6.5; c.d = c.target = i ? 2.9 : -2.9; } else if (this.mode === 'outlaw') c.s = -27 - (i - 2) * 6.5; else if (this.mode === 'race') { const slot = i - 2; c.s = -6 - slot * 6.5; c.d = c.target = slot % 2 ? 2.9 : -2.9; } else c.s = p0 + 40 + (i - 2) * 9; }
   // what a player can do; n = whose keys
   setSteer(x, n = 0) { const m = this.players[n]; if (!m) return; m.input.steer = x; if (x) m.idle = 0; }
-  boost(n = 0, auto = false) { const m = this.players[n], p = m?.car; if (!m || this.state !== 'race' || p.finished) return false; if (!auto) m.idle = 0; if (p.air && !p.stunt && p.airDur - p.airT > .55) this._stunt(p, 'flip'); if (m.bottles < BOOST_COST || p.boostT > BOOST_T * .75) return false; m.bottles -= BOOST_COST; p.boostT = BOOST_T; m.stats.boosts++; this.emit('boost', undefined, n); return true; }
+  boost(n = 0, auto = false) { const m = this.players[n], p = m?.car; if (!m || this.state !== 'race' || p.finished) return false; if (!auto) m.idle = 0; if (p.air && !p.stunt && p.airDur - p.airT > .55) this._stunt(p, 'flip'); if (m.bottles < BOOST_COST || p.boosting) return false; /* one at a time: a boost burns right down before the next */ m.bottles -= BOOST_COST; p.boostT = BOOST_T; m.stats.boosts++; this.emit('boost', undefined, n); return true; }
   /** Whirl the player's car round once, stepping a little to that side (dir -1 left, 1 right). Whatever it touches goes flying, as with a boost. */
   /** nitrous for player m: why = 'bottle', 'crash' or 'trick', from = the thing on the road it came from. Tells the screen how much really went in, and where in the world */
   _earn(m, why, from) {

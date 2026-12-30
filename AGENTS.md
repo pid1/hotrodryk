@@ -128,7 +128,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - *Old West* has the train, cowboys, horses, a longhorn herd and comic bandits (no gunplay), and one easter egg: a UFO quietly borrowing a cow.
 - Boost flames **match the paint the player picked**, not the car, so every color choice changes the fire. Rivals follow their paint too.
 - **Everything counts in nitrous bottles** (`Player.bottles` in `race.js`): nine fill the meter, a boost takes three. A bottle on the road is one, crashing another car by boost or spin (or catching
-  one in Police) is one, landing a trick is three. A part charge always shows. A crash pays at most once every 3 seconds (`CRASH_REST`), or a boost into a crowd of police would pay for the next one
+  one in Police) is one, landing a trick is three. A part charge always shows. **One boost at a time:** pressing again does nothing until the last one has burned right down. A boost burns the bottle down in blue from the very top and leaves empty glass; a part charge is amber, never red, and never hangs above what is burning. A crash pays at most once every 3 seconds (`CRASH_REST`), or a boost into a crowd of police would pay for the next one
   for ever. In two-player each earns their own, and bumping the partner earns nothing. After any change here run `node tools/balance.mjs` and compare with [docs/balance.md](docs/balance.md).
 - Boost pickups are **glowing blue nitrous bottles** (they replaced lightning bolts), to match the nitrous-style boost flames. Our own label, no real brand:
   a golden bottle with white wings (`lib/winged.js`), the same on the road, on the boost button and in the controls list.
