@@ -35,7 +35,7 @@ export class Bottle {
     if (!this.calm) this.time = (this.time + dt) % 600;
     for (const f of this.fly) { if (f.t >= GONE) continue; f.t += dt; if (f.t >= FLY + (f.n > 1 ? .05 : 0)) { f.t = 9; if (f.real) this.add(f.real); else { this.kick = Math.min(1.2, this.kick + .4); this.burst(this.next, f.n > 1 ? 26 : 8); if (f.n >= PER) this.party = 0; } } } // no room left: the fire still says thank you
     for (let i = 0; i < 3; i++) {
-      const n = this.count(i), goal = LOOK[n], h = dt / 2, blue = this.blue(i); if (blue) { this.lv[i] = blue; this.v[i] = 0; } else if (this.calm) { this.lv[i] = goal; this.v[i] = 0; } else for (let j = 0; j < 2; j++) { this.v[i] += ((goal - this.lv[i]) * 330 - this.v[i] * 20) * h; this.lv[i] = clamp(this.lv[i] + this.v[i] * h); }
+      const n = this.count(i), goal = LOOK[n], h = dt / 2, blue = this.blue(i); if (blue || (this.left > 0 && !n)) { this.lv[i] = blue; this.v[i] = 0; } /* while it burns, everything above the flame is empty glass */ else if (this.calm) { this.lv[i] = goal; this.v[i] = 0; } else for (let j = 0; j < 2; j++) { this.v[i] += ((goal - this.lv[i]) * 330 - this.v[i] * 20) * h; this.lv[i] = clamp(this.lv[i] + this.v[i] * h); }
       if (n < PER) this.rd[i] = this.due[i] = 0; else if (!this.rd[i] && (this.due[i] -= dt) <= 0) { this.rd[i] = this.lv[i] = 1; this.v[i] = this.due[i] = 0; if (!this.calm) { this.fl[i] = 1; this.k[i] = 1.3; this.kick = Math.min(1.5, this.kick + .6); this.burst(i, 20); } }
       this.k[i] *= Math.exp(-dt * 3.6); this.fl[i] *= Math.exp(-dt * 3.2);
     }

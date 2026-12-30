@@ -43,6 +43,8 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 
 <p align="center"><img src="docs/media/chase.jpg" alt="An orange car chased by police cars through a neon city at night, their blue lights shining on the wet road" width="880"></p>
 
+<p align="center"><img src="docs/media/fire.jpg" alt="A red fire truck sprays a jet of water at a burning snack stand beside a giant pretzel, with a rainbow in the spray" width="880"></p>
+
 ## The tracks
 
 | | |
