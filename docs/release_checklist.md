@@ -13,7 +13,9 @@
    - `marketing/features.json`: the `tracks` and `cars` features, and `exhibits`
    - the website's `site.json`: `tiles` (one per track) and the FAQ
    - the release notes
-5. If a fact changed, set `updated` in `marketing/features.json`, and copy that file and `marketing/assets/` to the website.
+5. **A release with something new in it always updates the README and the landing page too.** They are part of the release, not a follow-up. Add or change
+   the entry in `marketing/features.json`, set `updated`, look for limits that are no longer true, then copy that file and `marketing/assets/` to the
+   website, decide in its `site.json` where the feature shows, rebuild and put it live. The pid1.space projects list stays free of counts.
 
 ## First public release, v1.0.0
 

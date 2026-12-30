@@ -79,20 +79,31 @@ NOTE in the game +Z points along travel, so the driver's RIGHT is -X (x-right wo
 ## UI module `game/js/ui/ui.js`
 ```
 export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finishes:FINISHES, levels:[level defs], title, on}) 
-  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1), spin(dir -1|1) /*double tap*/, boost(), siren(), testSiren(), setting(key,value), sound(name) }
-  // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw'}; look saved per car; kept in localStorage (try/catch) by the UI
-  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on), showPause()
-  updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/})
+  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1, n), spin(dir -1|1, n) /*double tap*/, boost(n), siren(n), hold(down, n) /*crew only: the boost key is held or let go*/, hose(x) /*alone in Fire on a touch screen: -1..1 aims and sprays, null lets go*/, join(state), leave(n, state), testSiren(),
+         // n = whose key: 0 (the only or left player) or 1 (right). join and leave: from the pause screen, the race goes on
+         setting(key,value), sound(name) }
+  // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw'|'fire', mate: null | the second player's {carId,color,finish,police}, crew: true when two people share the one car (then mate is null)}; look saved per car; kept in localStorage (try/catch) by the UI
+  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on,n), showPause(over), gain(n, bottles, x, y) /*nitrous went in for player n; x, y = page pixels where it came from, missing when out of sight. The race event is 'nitro' {why: 'bottle'|'crash'|'trick', n: bottles that went in, at: world position}*/, cue(seconds) /*two players: show whose keys are whose*/
+  updateHUD({place,total,lap,laps,boosts /*0-3, thirds are single bottles*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch, or fires to put out*/,
+             sides /*two players: [{boosts,boostActive,boostLeft}, ...]*/})
+  gain(n, amount, x, y) // player n just earned `amount` nitrous bottles (1, or 3 for a trick) at page pixels x, y: they fly into that player's bottle. Picture only, call it in the
+                        // same frame as the event; the count itself comes from updateHUD. In main.js use bottlesFrom(worldPosition, amount, n), which works out x, y in that player's view
+  setDriver(n)          // two people in one car: who has the wheel now (race.crew.driver, event 'swap'). The other side shows the tool
+  // race.crew (crew/rules.js) adds these events: 'ignite' and 'quench' (fire number), 'shoot' (car or null), 'stuck' (car), 'letgo', 'swap' (driver), 'shove' (car pushed aside)
+  fresh()               // new race, or somebody joined or left: show the next count as it is, without flying bottles
   toast(text,kind)   // lap banners only; trick and boost words were removed on purpose
   settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true}
 }
 ```
+`.boost` is only the round place to press. The bottle over it is drawn by `game/js/bottles.js` (`Bottles.draw(dt, sides)`, after `post.render`, in the game's own canvas) from the state in
+`game/js/ui/bottle.js` (`ui.bottles[n]`: chambers, springs, sparks). `game/js/ui/dev/boost/` holds the design pages; they are not part of the built game.
+
 The 3D garage/car preview is rendered by the game canvas BEHIND the UI; the UI must leave the centre clear for the car.
 
 ## Audio module `game/js/audio.js`  (WebAudio, all synthesised, original music)
 ```
 export class GameAudio { unlock() /*call in a user gesture*/, setSound(b), setMusic(b), playMusic('menu'|'coast'|'neon'|'canyon'|'muertos'), stopMusic(), suspend(), resume(),
-  engine({rpm 0-1,load 0-1,speed 0-1,boost 0-1,airborne,on}) /*every frame*/, skid(0-1), wind(0-1),
+  engine({rpm 0-1,load 0-1,speed 0-1,boost 0-1,airborne,on}, n) /*every frame*/, skid(0-1, n), pair(on) /*two engines, left and right; n = whose*/, wind(0-1),
   siren(on,{volume,distance,voice,slot:0|1}) /*every frame is fine; two at most, slot 0 is the player*/,
   sfx(name) // 'sirenOn','sirenOff','caught','escaped','count','go','boost','ramp','land','whoosh','pickup','hit','smash','click','select','win','lap','stunt','spin' }
 ```

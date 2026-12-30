@@ -45,7 +45,7 @@ export class Mirror {
     if (!this.dirty && this._last.equals(cam.matrixWorld)) return; const e = cam.matrixWorld.elements; if (e[13] < .05) return;
     const t2 = Math.tan(cam.fov * Math.PI / 360); if (-e[9] - e[5] * t2 > .02 && -e[9] - Math.abs(e[1]) * t2 * cam.aspect > .02) return; // no ground on screen
     this.dirty = false; this._last.copy(cam.matrixWorld); const R = this.renderer, v = this.cam, { p, f, up, pl, c, q, bias } = this._t;
-    R.getDrawingBufferSize(this._sz); const w = Math.max(64, Math.min(this.hi ? this.max : 512, this._sz.x / this.div | 0)), h = Math.max(36, Math.round(w * this._sz.y / this._sz.x)); if (this.rt.width !== w || this.rt.height !== h) { this.rt.setSize(w, h); this.u.uReflSz.value.set(w, h); }
+    cam.userData.px ? this._sz.fromArray(cam.userData.px) : R.getDrawingBufferSize(this._sz); /* one of two views: its own size */ const w = Math.max(64, Math.min(this.hi ? this.max : 512, this._sz.x / this.div | 0)), h = Math.max(36, Math.round(w * this._sz.y / this._sz.x)); if (this.rt.width !== w || this.rt.height !== h) { this.rt.setSize(w, h); this.u.uReflSz.value.set(w, h); }
     // aim from the lens' place NOW: Object3D.lookAt would aim from last frame's place (this camera never updates itself), miss by up to 45 degrees while drifting, and leave part of the road without a reflection
     p.set(e[12], e[13], e[14]); this.cars(p); f.set(-e[8], e[9], -e[10]); up.set(e[4], -e[5], e[6]); p.y *= -1; v.matrixWorld.lookAt(p, f.add(p), up).setPosition(p); v.matrixWorldInverse.copy(v.matrixWorld).invert(); v.fov = cam.fov; v.aspect = cam.aspect; v.near = .5; v.far = this.far; v.updateProjectionMatrix();
     this.u.uReflM.value.copy(bias).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);

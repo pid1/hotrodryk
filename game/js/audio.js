@@ -557,6 +557,11 @@ class Music {
 Music.cache = {};
 
 /* ---------------------------------------------------------------- game audio */
+/* crew games: little wooden pops at uneven times, and one turn of a toy ratchet (eight clicks, every other one lower) */
+const CRACKLE = 3.4, RATCHET = .64;
+const pops = (ctx, len, list) => { const sr = ctx.sampleRate, b = ctx.createBuffer(1, Math.ceil(len * sr), sr), d = b.getChannelData(0), n = d.length; for (const [at, f, v, tau] of list) { const o = at * sr | 0, m = Math.min(n, tau * sr * 7 | 0); for (let i = 0; i < m; i++) { const t = i / sr; d[(o + i) % n] += v * Math.min(1, t * 2500) * Math.exp(-t / tau) * (Math.sin(6.2832 * f * t) + .35 * Math.sin(6.2832 * f * 2.7 * t)); } } return b; };
+const crackles = ctx => { let r = 7; const R = () => (r = r * 16807 % 2147483647) / 2147483647, L = []; for (let i = 0; i < 46; i++) L.push([R() * CRACKLE, 420 + 1500 * R() * R(), .14 + .5 * R() ** 3, .003 + .008 * R()]); return pops(ctx, CRACKLE, L); };
+const ratchet = ctx => pops(ctx, RATCHET, Array.from({ length: 8 }, (_, i) => [i * RATCHET / 8, i % 2 ? 620 : 830, .55, .009]));
 /* siren voices: f = middle pitch in Hz, swing = how far it moves each way, rate = cycles a second, snap = how sudden (low: a wail, high: two notes) */
 const SIREN = {
   police: { f: 494, swing: 150, rate: .42, snap: 1.1, top: .10, low: .22 },   // a smooth, round wail
@@ -635,10 +640,20 @@ export class GameAudio {
     // tyres: soft "shhh" with a wobbling rubber note under it
     E.skid = G(0, this.engineBus); const sf = F('bandpass', 1050, 1.6, E.skid); noise(B.noise, sf, .9); const sg = F('bandpass', 760, 5, G(.16, E.skid)); const s1 = osc('sawtooth', sg), s2 = osc('sawtooth', sg); s1.frequency.value = 370; s2.frequency.value = 392; const wob = osc('sine', G(14, s1.frequency)); wob.frequency.value = 11;
   }
-  _stopEngine() { const E = this.E; if (!E) return; this.E = null; this._stopSirens(); const t = this.ctx.currentTime; for (const g of [E.out, E.jet, E.windG, E.skid]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .06); } E.src.forEach(s => s.stop(t + .5)); this.p.clear(); this._set(this.musicBus.gain, .8, .3); if (!this.offline) setTimeout(() => { for (const g of [E.out, E.jet, E.windG, E.skid]) g.disconnect(); }, 700); }
+  _stopEngine() { const E = this.E; if (!E) return; this.E = null; this._stopSirens(); this._stopCrew(); const t = this.ctx.currentTime; for (const g of [E.out, E.jet, E.windG, E.skid]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .06); } E.src.forEach(s => s.stop(t + .5)); this.p.clear(); this._set(this.musicBus.gain, .8, .3); if (!this.offline) setTimeout(() => { for (const g of [E.out, E.jet, E.windG, E.skid]) g.disconnect(); }, 700); }
   // six speeds with a little hysteresis, for callers that only know the speed
   _autoRpm(speed) { const top = [0, .2, .36, .52, .68, .84, 1.12]; while (this.gear < 6 && speed > top[this.gear]) this.gear++; while (this.gear > 1 && speed < top[this.gear - 1] - .05) this.gear--; const lo = top[this.gear - 1]; return clamp(.38 + .6 * (speed - lo + .04) / (top[this.gear] - lo + .04)) * (this.gear === 1 ? clamp(.25 + speed * 5) : 1); }
-  engine({ rpm, load = .6, speed = 0, boost = 0, airborne = false, on = true } = {}) {
+  /** Two players: two engines, the left player's a little to the left and the right one's to the right, together about as loud as one. The second is this same engine
+      with its own parts and memory. */
+  pair(on) {
+    if (!this.ctx || !!this.twin === !!on) return; const c = this.ctx;
+    if (!on) { this.twin._stopEngine(); const { ends } = this.twin; this.twin = null; this.engineBus.disconnect(); this.engineBus.connect(this.sfxOn); setTimeout(() => ends.forEach(n => n.disconnect()), 800); return; }
+    const ends = [], side = p => { const g = c.createGain(), q = c.createStereoPanner(); g.gain.value = .72; q.pan.value = p; g.connect(q); q.connect(this.sfxOn); ends.push(g, q); return g; }; this.engineBus.disconnect(); this.engineBus.connect(side(-.35));
+    this.twin = Object.assign(Object.create(this), { E: null, p: new Map(), gear: 1, sir: null, windSet: true, lastRpm: null, shiftT: null, twin: null, ends, engineBus: side(.35), musicBus: c.createGain() });
+  }
+  /** n = whose engine: 0, or 1 for a second player after pair(true) */
+  engine({ rpm, load = .6, speed = 0, boost = 0, airborne = false, on = true } = {}, n = 0) {
+    if (n) return this.twin?.engine(arguments[0]);
     if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return;
     if (!on) { if (this.E) this._stopEngine(); return; }
     if (!this.E) { this._startEngine(); this._set(this.musicBus.gain, .62, .4); this.lastRpm = null; if (this.sir) { this._siren(this.sir[0], 0); this._siren(this.sir[1], 1); } }
@@ -658,7 +673,7 @@ export class GameAudio {
   _pop(t) { const n = this.gear % 3 + 1; for (let i = 0; i < n; i++) this._noise({ t: t + .03 + i * .055, dur: .05, type: 'lowpass', f0: 900, f1: 250, q: 1, gain: .34 - i * .08, to: this.engineBus }); }
   _wind(x) { const E = this.E; if (!E) return; x = clamp(x); this._set(E.windG.gain, x * .16, .12); this._set(E.windF.frequency, 350 + 1100 * x, .12); }
   wind(x) { this.windSet = true; this._wind(x); }
-  skid(x) { if (this.E) this._set(this.E.skid.gain, clamp(x) * .17, .05); }
+  skid(x, n = 0) { if (n) return this.twin?.skid(x); if (this.E) this._set(this.E.skid.gain, clamp(x) * .17, .05); }
 
   /* ---- sirens ---- */
   /** Two can sound at once: slot 0 (the player) and slot 1 (someone else). Call every frame if you like: only volume and distance (metres) glide, the wail never restarts.
@@ -682,6 +697,33 @@ export class GameAudio {
     const a = osc('triangle', d.f * up, G(.8, out)), b = osc('sine', d.f * up * 2, G(d.top, out)), e = osc('sine', d.f * up / 2, G(d.low, out)); sh.connect(G(d.swing * up, a.frequency)); sh.connect(G(d.swing * up * 2, b.frequency)); sh.connect(G(d.swing * up / 2, e.frequency));
   }
   _stopSirens() { for (const S of this.sir ?? []) { const N = S.n; if (!N) continue; S.n = null; const t = this.ctx.currentTime; N.out.gain.cancelScheduledValues(t); N.out.gain.setTargetAtTime(0, t, .05); N.src.forEach(o => o.stop(t + .4)); if (!this.offline) setTimeout(() => N.out.disconnect(), 600); } }
+
+  /* ---- crew games: water, fire and winch ---- */
+  /** Three steady sounds, made the first time each is wanted. Call them every frame if you like: only levels glide. Heard only while the engine runs, and forgotten when it stops, so
+      a menu or the next race starts silent; the sound setting and pausing apply as to every effect.
+        spray(on, { volume, hiss })          the water cannon, with its own start and stop. hiss 0..1: how well it is hitting a fire (sizzle)
+        crackle(on, { volume, distance })    a cosy fire, softer and duller with distance in metres. Pass the nearest one
+        reel(on, { volume, tight })          the winch's ratchet. tight 0..1: quicker and higher as the catch comes in */
+  spray(on, { volume = 1, hiss = 0 } = {}) {
+    const N = this._crew('spray', on); if (!N) return; on = !!on; volume = clamp(volume);
+    if (N.on !== on) { N.on = on; const t = this.ctx.currentTime; if (on ? t - (N.end ?? -9) > .35 : t - N.at > .25) this.sfx(on ? 'waterOn' : 'waterOff'); if (on) N.at = t; else N.end = t; }
+    this._set(N.out.gain, on ? volume * .15 : 0, on ? .07 : .09); this._set(N.hiss.gain, on ? clamp(hiss) * 1.3 : 0, .1);
+  }
+  crackle(on, { volume = 1, distance = 0 } = {}) { const N = this._crew('crackle', on); if (!N) return; const k = 1 / (1 + (Math.max(0, distance || 0) / 22) ** 2); this._set(N.out.gain, on ? clamp(volume) * k * .2 : 0, .12); this._set(N.lp.frequency, 700 + 3800 * k, .15); }
+  reel(on, { volume = 1, tight = 0 } = {}) { const N = this._crew('reel', on); if (!N) return; tight = clamp(tight); this._set(N.out.gain, on ? clamp(volume) * .2 : 0, .03); this._set(N.src[0].playbackRate, .8 + .6 * tight, .1); }
+  _crew(name, on) {
+    const all = this.crew ??= {}; if (all[name] || !on || !this.E) return all[name] ?? null;
+    const c = this.ctx, B = this.B, N = { src: [], on: false, at: 0 }, G = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, F = (type, f, q, to) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.connect(to); return x; };
+    const loop = (b, to, rate = 1, end = B.noiseEnd) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = end; s.playbackRate.value = rate; s.connect(to); s.start(); N.src.push(s); return s; }, lfo = (f, v, to) => { const o = c.createOscillator(); o.frequency.value = f; o.connect(G(v, to)); o.start(); N.src.push(o); };
+    N.out = G(0, this.sfxOn); N.lp = F('lowpass', 4200, .5, N.out);
+    if (name === 'spray') { // a round rush with a slow gurgle in it, not white noise; the sizzle is a thin layer on top
+      const mid = F('bandpass', 880, .7, G(1.5, N.lp)), low = F('bandpass', 300, .8, G(.42, N.lp)); loop(B.noise, mid, .85); loop(B.brown, low, 1.1); lfo(5.3, 190, mid.frequency); lfo(3.1, 90, low.frequency);
+      N.hiss = G(0, N.out); const hp = F('bandpass', 5200, .7, N.hiss); loop(B.noise, hp, 1.2); lfo(9, 900, hp.frequency);
+    } else if (name === 'crackle') { loop(B.crackle ??= crackles(c), N.lp, 1, CRACKLE); loop(B.brown, F('bandpass', 230, .7, G(.55, N.lp)), .6); }
+    else loop(B.ratchet ??= ratchet(c), N.lp, 1, RATCHET);
+    return all[name] = N;
+  }
+  _stopCrew() { const t = this.ctx.currentTime, all = this.crew; this.crew = null; for (const k in all) { const N = all[k]; N.out.gain.cancelScheduledValues(t); N.out.gain.setTargetAtTime(0, t, .05); N.src.forEach(o => o.stop(t + .4)); if (!this.offline) setTimeout(() => N.out.disconnect(), 600); } }
 
   /* ---- one-shots ---- */
   _tone({ t, dur, type = 'sine', f0, f1 = f0, gain = .3, a = .004, to = this.sfxBus, rev = 0, bend = dur, hold = 0 }) {
@@ -720,6 +762,14 @@ export class GameAudio {
       case 'sirenOff': [[587, 0], [440, .11], [294, .22]].forEach(([f, at], i) => T({ at, dur: i === 2 ? .4 : .24, type: 'triangle', f0: f, f1: f * .97, gain: .17, a: .012, hold: .05, rev: .35 })); break;
       case 'caught': this._dip(.45, .9); [[0, 392], [.13, 523.3], [.26, 659.3], [.42, 784]].forEach(([at, f], i) => { T({ at, dur: i === 3 ? .9 : .22, type: H, f0: f, gain: .17, a: .008, hold: i === 3 ? .35 : .07, rev: .5 }); T({ at, dur: .3, type: 'triangle', f0: f / 2, gain: .12, hold: .05 }); }); T({ at: .42, dur: .8, type: H, f0: 523.3, gain: .11, hold: .3, rev: .5 }); T({ at: .42, dur: .3, f0: 130, f1: 60, gain: .4 }); break; // hero's little fanfare
       case 'escaped': this._dip(.5, .8); [[0, 440], [.09, 554.4], [.18, 659.3], [.32, 554.4], [.44, 880]].forEach(([at, f], i) => T({ at, dur: i === 4 ? .8 : .2, type: O, f0: f * .95, f1: f, bend: .04, gain: .15, a: .01, hold: i === 4 ? .25 : .06, rev: .5 })); N({ dur: .6, f0: 500, f1: 2400, gain: .2, swell: .3 }); break; // a cheeky getaway
+      // crew games
+      case 'waterOn': T({ dur: .22, type: 'sine', f0: 170, f1: 420, bend: .16, gain: .2, a: .01 }); N({ dur: .5, f0: 380, f1: 1500, q: .8, gain: .3, swell: .14, rev: .2 }); break; // glug, then whoosh
+      case 'waterOff': N({ dur: .45, f0: 1100, f1: 320, q: .9, gain: .18, a: .02 }); [0, .13, .24].forEach((at, i) => T({ at: .16 + at, dur: .12, type: 'sine', f0: 520 - i * 90, f1: 900 - i * 120, bend: .07, gain: .13 - i * .03, a: .004, rev: .25 })); break; // three last drips
+      case 'steam': N({ dur: 1, type: 'bandpass', f0: 5200, f1: 1500, q: .6, gain: .17, a: .03, rev: .3 }); N({ dur: .7, type: 'lowpass', f0: 900, f1: 260, gain: .26, a: .05 }); T({ at: .04, dur: .4, type: 'sine', f0: 300, f1: 150, gain: .16, a: .03 }); break; // pfffff
+      case 'allout': this._dip(.45, .9); [[0, 523.3], [.1, 659.3], [.2, 784], [.32, 1046.5]].forEach(([at, f], i) => { T({ at, dur: i === 3 ? .8 : .2, type: H, f0: f * .97, f1: f, bend: .03, gain: .15, a: .008, hold: i === 3 ? .28 : .06, rev: .5 }); T({ at, dur: .3, type: 'triangle', f0: f / 2, gain: .11, hold: .05 }); }); [1318.5, 1568, 2093].forEach((f, i) => T({ at: .42 + i * .07, dur: .35, type: 'triangle', f0: f, gain: .08, rev: .7 })); break; // the fire is out: tada, and a sparkle
+      case 'launch': T({ dur: .3, type: 'sine', f0: 190, f1: 620, bend: .16, gain: .34, a: .006 }); T({ dur: .24, type: 'triangle', f0: 380, f1: 1100, bend: .16, gain: .08, a: .01, rev: .2 }); N({ dur: .3, f0: 500, f1: 1600, q: 1, gain: .22, swell: .08 }); break; // a cork from a toy
+      case 'thwop': this._dip(.6, .25); N({ dur: .07, type: 'bandpass', f0: 1500, f1: 500, q: 1.2, gain: .5, a: .002 }); T({ dur: .2, type: 'sine', f0: 520, f1: 105, bend: .09, gain: .6, a: .003 }); T({ at: .09, dur: .24, type: 'sine', f0: 150, f1: 330, bend: .13, gain: .28, a: .012 }); break; // smack, then the rubber sucks in
+      case 'boing': for (const [ty, m, g] of [['triangle', 1, .22], ['sine', 2, .1]]) [[0, 200, 420], [.13, 400, 250], [.25, 255, 370], [.36, 350, 265], [.46, 270, 320]].forEach(([at, a, b], i) => T({ at, dur: .19, type: ty, f0: a * m, f1: b * m, bend: .12, gain: g * .82 ** i, a: .012, hold: .05, rev: .2 })); break; // springs back
       case 'click': T({ dur: .07, type: 'triangle', f0: 760, f1: 400, gain: .42 }); N({ dur: .03, f0: 2400, gain: .16 }); break;
       case 'select': T({ dur: .13, type: 'triangle', f0: 440, f1: 660, bend: .05, gain: .3 }); T({ at: .06, dur: .2, type: 'triangle', f0: 880, gain: .24, rev: .3 }); N({ dur: .05, f0: 1800, gain: .14 }); break;
       case 'count': this._dip(.45, .35); T({ dur: .38, type: H, f0: 294, gain: .34, hold: .12, rev: .5 }); T({ dur: .38, type: 'sine', f0: 147, gain: .3, hold: .1 }); N({ dur: .06, f0: 1500, gain: .22 }); break;

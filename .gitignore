@@ -24,3 +24,4 @@ node_modules/
 .idea/
 *.swp
 *~
+game/js/ui/dev/boost_*.html

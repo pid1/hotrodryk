@@ -49,7 +49,7 @@
   {
    "id": "self-driving",
    "title": "Press GO and it drives itself",
-   "line": "Steering is optional. So is reading. The big flame button makes everything faster, and that is all a small racer needs to know.",
+   "line": "Steering is optional. So is reading. The big fire bottle makes everything faster, and that is all a small racer needs to know.",
    "icon": "play",
    "section": "play",
    "size": "headline",
@@ -59,7 +59,7 @@
   {
    "id": "flames",
    "title": "Flames that match your paint",
-   "line": "Green car, green fire. Pink car, pink fire. Drive through the blue nitrous bottles to fill the boost.",
+   "line": "Green car, green fire. Pink car, pink fire. Blue nitrous bottles, crashes and tricks all fill the boost.",
    "icon": "flask-conical",
    "section": "play",
    "size": "headline",
@@ -85,6 +85,35 @@
    "size": "headline",
    "status": "shipped",
    "exhibit": "chase"
+  },
+  {
+   "id": "fire",
+   "title": "Put out every fire",
+   "line": "Drive the fire truck and hose down burning noodle stands, barbecues and a robot cook. Nobody is in danger, and every fire ends in flowers and confetti.",
+   "icon": "life-buoy",
+   "section": "play",
+   "size": "headline",
+   "status": "shipped",
+   "exhibit": "fire"
+  },
+  {
+   "id": "two-players",
+   "title": "Two players, one keyboard",
+   "line": "On a computer, on the same team, in all four games. One of you takes W, A, S and D, the other the arrow keys.",
+   "icon": "users",
+   "section": "play",
+   "size": "headline",
+   "status": "shipped",
+   "exhibit": "two"
+  },
+  {
+   "id": "one-car-two-jobs",
+   "title": "One car, two jobs",
+   "line": "One of you drives, the other works the hose, or fires a suction cup that reels in the bad guys.",
+   "icon": "magnet",
+   "section": "play",
+   "size": "feature",
+   "status": "shipped"
   },
   {
    "id": "rescue",
@@ -232,7 +261,7 @@
   "garage": {
    "type": "image",
    "src": "assets/garage.jpg",
-   "alt": "The garage: an orange car, buttons for the three games, track photos and a big GO button",
+   "alt": "The garage: an orange car, buttons for the four games, track photos and a big GO button",
    "source": "Screenshot of the running game, tools/press.mjs, 2026-12-30"
   },
   "dragon": {
@@ -354,12 +383,24 @@
    "src": "assets/chase.jpg",
    "alt": "An orange car among police cars in a neon city at night, their blue lights shining on the wet road",
    "source": "Screenshot of the running game, tools/press.mjs, 2026-12-30"
+  },
+  "two": {
+   "type": "image",
+   "src": "assets/two.jpg",
+   "alt": "Split screen: a red race car on the left half and a green monster truck on the right half, on the same sunny coast road",
+   "source": "Screenshot of the running game, tools/press.mjs, 2026-12-30"
+  },
+  "fire": {
+   "type": "image",
+   "src": "assets/fire.jpg",
+   "alt": "A red fire truck sprays a jet of water at a burning snack stand beside a giant pretzel, with a rainbow in the spray",
+   "source": "Screenshot of the running game, tools/press.mjs, 2026-12-30"
   }
  },
  "limits": [
   {
-   "title": "One player",
-   "line": "There is no online play and no split screen."
+   "title": "Two players need a keyboard",
+   "line": "Split screen works on a computer. There is no online play."
   },
   {
    "title": "Older phones may stutter",

@@ -18,7 +18,7 @@
 
 Pick a car. Paint it any color you like. Press **GO**.
 
-That's the whole tutorial. The car steers itself, the ramps are enormous, and the big flame button makes everything faster and more on fire. Somewhere
+That's the whole tutorial. The car steers itself, the ramps are enormous, and the big fire bottle makes everything faster and more on fire. Somewhere
 around the next bend there's a volcano, a dragon made of lanterns, or a pretzel the size of a house.
 
 Hot Rodryk is made for kids who are too small to read and too fast to wait. It was vibe-coded with AI by a dad for his kid, and now it's yours too.
@@ -29,9 +29,10 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 
 - **Press GO and it drives itself.** Steering is optional. So is reading.
 - **The player always wins,** unless a grown-up says otherwise.
-- **Blue nitrous bottles.** Drive through them, fill the boost, light the fuse.
+- **Blue nitrous bottles.** Drive through them, crash into rivals and land tricks to fill the boost, then light the fuse.
 - **Flames that match your paint.** Green car, green fire. Pink car, pink fire. This is important.
-- **Three games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Or be the outlaw and bump the police cars away.
+- **Four games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Be the outlaw and bump the police cars away. Or drive the fire truck and put out every fire.
+- **Two players, one keyboard.** Split screen, same team, no arguing about who won.
 - **A spin move.** Tap left or right twice and whirl into everyone.
 - **Lights and sirens** on every car, if you want them, and a button to turn them off, if a grown-up wants that.
 - **Jumps, flips and barrel rolls.** Bumped rivals tumble away and carry on racing.
@@ -41,6 +42,8 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 - **Your own name on the logo** and on signs around the tracks. It's behind the gear.
 
 <p align="center"><img src="docs/media/chase.jpg" alt="An orange car chased by police cars through a neon city at night, their blue lights shining on the wet road" width="880"></p>
+
+<p align="center"><img src="docs/media/fire.jpg" alt="A red fire truck sprays a jet of water at a burning snack stand beside a giant pretzel, with a rainbow in the spray" width="880"></p>
 
 ## The tracks
 
@@ -64,7 +67,7 @@ every color, and all of them are there from the start.
 
 | | Touch | Keyboard |
 |---|---|---|
-| Boost | The big flame button | Space or Up |
+| Boost | The big fire bottle | Space or Up |
 | Steer (optional) | The arrow buttons | Left and Right |
 | Spin, to knock cars away | Tap an arrow button twice, quickly | Press Left or Right twice, quickly |
 | Lights and siren, in a car that has them | The round light button | Down |
@@ -75,6 +78,22 @@ every color, and all of them are there from the start.
 | Go back | | Esc |
 
 W, A, S and D work like the arrow keys, and P like Esc in a race. The same list is behind the gear.
+
+### Two players, one keyboard
+
+On a computer, press the button with two cars. Each of you picks a car and a paint with your own keys, then you race side by side as one team. Somebody can join or leave from the pause screen.
+
+In Fire you share the fire truck: one drives, the other works the hose. In Police you can choose that too, with a suction cup that reels in the bad guys (press Tab, or the picture at the bottom left). The helper aims with their left and right keys, sprays or shoots with their boost key, and swaps seats with their siren key.
+
+| | Left player | Right player |
+|---|---|---|
+| Steer | A and D | Left and Right |
+| Boost | W or Space | Up |
+| Spin | A or D twice, quickly | Left or Right twice, quickly |
+| Lights and siren | S | Down |
+| Pause, for both | Enter, Esc or P | |
+
+<p align="center"><img src="docs/media/two.jpg" alt="Split screen: a red race car on the left half and a green monster truck on the right half, on the same sunny coast road" width="880"></p>
 
 Phones and tablets work upright or sideways.
 
