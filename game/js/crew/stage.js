@@ -17,7 +17,7 @@ export class CrewStage {
   seats() { const R = this.race.crew; if (R.tool !== 'grab') return; if (R.seats > 1 && !this.grab) { this.grab = new Grabber(this.kit, this.cars[0], { range: 40 }); this.grab.on = n => { if (n !== 'reel' && n !== 'home') this.audio.sfx(n); }; } else if (R.seats < 2 && this.grab) { this.grab.dispose(); this.grab = null; this.audio.reel(false); } }
   event(n, d) {
     if (n === 'ignite') this.fires?.set(d, 1); else if (n === 'quench' && this.fires) { if (this.fires.strength(d) <= 0) this.fires.set(d, .1); this.fires.set(d, 0); this.audio.sfx('allout'); }
-    else if (n === 'shoot') this.grab?.fire(d ? this.cars[d.i] : null); else if (n === 'letgo' || n === 'catch') this.grab?.release();
+    else if (n === 'shoot') this.grab?.fire(d ? this.cars[d.i] : null); else if (n === 'letgo' || ((n === 'catch' || n === 'gone') && this.grab?.target === this.cars[d.i])) this.grab?.release();
   }
   update(dt) {
     const C = this.race.crew, p = this.race.player, car = this.cars[0]; this.race.track.frame(p.s, this.f); this.vel.copy(this.f.tan).multiplyScalar(p.v); this.fires ? this._water(dt, C, car) : this._grab(dt, C, p); this.cue.update(dt); this.kit.update(dt, this.vel);

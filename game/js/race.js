@@ -1,7 +1,7 @@
 // Race simulation in track space. No rendering here, so it can be fast-forwarded in tests.
 import { clamp, damp, rng, smoothstep } from './lib/noise.js';
 import { rampProfile } from './lib/road.js'; import { Crew, FIRES, FIRE_CRUISE, FIRE_BOOST } from './crew/rules.js';
-export const G = 17, CRUISE = 70, BOOST_V = 106, BOOST_T = 2.7, CAR_L = 4.7, CAR_W = 2.1;
+export const G = 17, CRUISE = 70, BOOST_V = 106, BOOST_T = 2.7, GONE_S = 6, CAR_L = 4.7, CAR_W = 2.1;
 /** the spin: how long one turn takes (longer and softer with reduced motion), the wait before the next one, and how far it steps sideways */
 export const SPIN_T = .6, SPIN_CALM = 1, SPIN_WAIT = 1.5, SPIN_STEP = 1.5;
 const PI2 = Math.PI * 2;
@@ -49,7 +49,7 @@ export class Race {
   _grid(c, i, p0) { if (c.player) { c.s = this.mode === 'outlaw' ? -6 : p0 + 6.5; c.d = c.target = i ? 2.9 : -2.9; } else if (this.mode === 'outlaw') c.s = -27 - (i - 2) * 6.5; else if (this.mode === 'race') { const slot = i - 2; c.s = -6 - slot * 6.5; c.d = c.target = slot % 2 ? 2.9 : -2.9; } else c.s = p0 + 40 + (i - 2) * 9; }
   // what a player can do; n = whose keys
   setSteer(x, n = 0) { if (this.crew && (n = this.crew.take('steer', n, x)) < 0) return; const m = this.players[n]; if (!m) return; m.input.steer = x; if (x) m.idle = 0; }
-  boost(n = 0, auto = false) { if (this.crew && !auto && (n = this.crew.take('use', n)) < 0) return false; const m = this.players[n], p = m?.car; if (!m || this.state !== 'race' || p.finished) return false; if (!auto) m.idle = 0; if (p.air && !p.stunt && p.airDur - p.airT > .55) this._stunt(p, 'flip'); if (m.bottles < BOOST_COST || p.boostT > BOOST_T * .75) return false; m.bottles -= BOOST_COST; p.boostT = BOOST_T; m.stats.boosts++; this.emit('boost', undefined, n); return true; }
+  boost(n = 0, auto = false) { if (this.crew && !auto && (n = this.crew.take('use', n)) < 0) return false; const m = this.players[n], p = m?.car; if (!m || this.state !== 'race' || p.finished) return false; if (!auto) m.idle = 0; if (p.air && !p.stunt && p.airDur - p.airT > .55) this._stunt(p, 'flip'); if (m.bottles < BOOST_COST || p.boosting) return false; /* one at a time: a boost burns right down before the next */ m.bottles -= BOOST_COST; p.boostT = BOOST_T; m.stats.boosts++; this.emit('boost', undefined, n); return true; }
   /** Whirl the player's car round once, stepping a little to that side (dir -1 left, 1 right). Whatever it touches goes flying, as with a boost. */
   /** nitrous for player m: why = 'bottle', 'crash' or 'trick', from = the thing on the road it came from. Tells the screen how much really went in, and where in the world */
   _earn(m, why, from) {
@@ -233,10 +233,11 @@ export class Race {
   _catch(b, p) {
     const away = b.d - p.d, side = Math.abs(p.d) > this.half - 2.5 ? -Math.sign(p.d) : Math.sign(away || -p.d || 1); this.caught++; p.me.lastCatch = this.t; b.out = this.t; b.side = side; b.boostT = b.padT = b.brake = 0; b.stunt = null; b.v = Math.max(b.v, p.v) + 7; b.dv = side * 11; b.vy = 5; b.air = true; p.me.stats.caught = (p.me.stats.caught ?? 0) + 1; if (!this.left) this.endT = this.t + 1.3; this.emit('catch', b, p.me.n); this._crash(p.me, b);
   }
-  /** caught: a silly spin, then it rolls to the side of the road and waits there */
+  /** caught: a silly spin, then it rolls to the side of the road. Once nobody can see it, or after GONE_S seconds in a puff of smoke, it is gone for good */
   _pullOver(c, dt) {
     const k = this.t - c.out; c.v = Math.max(0, c.v - (k < .5 ? 8 : 30) * dt); c.s += c.v * dt; c.dv = damp(c.dv, 0, 1.6, dt); const edge = c.side * (this.half + .2); c.d = clamp(c.d + c.dv * dt, -this.half - .2, this.half + .2); if (k > .6) c.d = damp(c.d, edge, 2.2, dt);
     c.vy -= G * dt; c.h += c.vy * dt; const g = this.ground(c.s, c.d)?.h ?? 0; if (c.h <= g) { c.h = g; c.vy = 0; c.air = false; } c.steer = c.slip = 0; c.yaw = damp(c.yaw, 0, 4, dt); c.roll = damp(c.roll, 0, 4, dt); c.pitch = damp(c.pitch, 0, 6, dt); c.brake = c.v > 1 ? 1 : 0; c.smash = 0;
+    if (!c.gone && k > 2) { const seen = this.players.some(m => { const q = this.track.delta(m.car.s, c.s); return q > -14 && q < 450; }); if (!seen || k > GONE_S) { c.gone = true; if (seen) this.emit('gone', c); } }
   }
   /** Where each rival should sit relative to the player (metres), as the race unfolds: a pack to chase, then to beat. */
   _gap(c, p) { const k = c.i - this.players.length, n = this.o.count - this.players.length; const passAt = .1 + .66 * k / n; /* rival k gets overtaken around here */ const a = 30 + (n - k) * 6 + k * 13, x = (passAt - p); return x > 0 ? Math.min(a, 8 + x * 190) : Math.max(-26 - k * 9, x * 260 - 5); }
