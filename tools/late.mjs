@@ -1,4 +1,4 @@
-// node tools/late.mjs [track,track] [seeds]   settings can be changed from the pause screen: "always wins" switched on part-way still has to win, in all three games,
+// node tools/late.mjs [track,track] [seeds]   settings can be changed from the pause screen: "always wins" switched on part-way still has to win, in all four games,
 // even just before the line, and flipping it or self-driving at any moment must be harmless. One loss is a fail.
 import { course } from './headless.mjs'; import { LEVEL_IDS } from './levels.mjs'; const { Race, MODES } = await import('../game/js/race.js'); let bad = 0; const N = +(process.argv[3] ?? 10);
 for (const id of process.argv[2]?.split(',') ?? LEVEL_IDS) { const { L, T, ramps, pads } = await course(id), out = [];

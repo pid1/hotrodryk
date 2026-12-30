@@ -1,6 +1,6 @@
 // All 2D interface. Built for a player who cannot read: pictures, big targets, nothing that can be got wrong.
 import { Bottle, PER } from './bottle.js'; import { lettering, logo, digit, nextId } from './letters.js';
-import { icon, sideCar, picture, podium, chaseEnd, burst, classIcon, modeIcon, driverIcon, pairIcon } from './art.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js';
+import { icon, sideCar, picture, podium, chaseEnd, burst, classIcon, modeIcon, driverIcon, pairIcon } from './art.js'; import { crewUI, toolButton, shareSwitch, TRUCK } from './crew.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js';
 
 export const cssUrl = new URL('./ui.css', import.meta.url).href;
 import { playerName, setPlayerName, drawable, DEFAULT_NAME, MAX_NAME } from '../lib/name.js';
@@ -11,14 +11,14 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const ORD = n => ['th', 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10 < 4 ? n % 10 : 0];
 // what each control is, how to do it by touch, and by keyboard; pictures first, words for the grown-up
 const CAP = { l: ['left', 'Left arrow'], r: ['right', 'Right arrow'], u: ['up', 'Up arrow'], d: ['down', 'Down arrow'] }, cap = k => `<kbd${CAP[k] ? ' class="k1"' : ''}>${CAP[k] ? icon[CAP[k][0]] + `<span class="vh">${CAP[k][1]}</span>` : k}</kbd>`;
-const CONTROLS = [['steer', 'Steer', ['left', 'right'], 'The arrow buttons', 'lr'], ['whirl', 'Spin', ['left', 'right'], 'Tap an arrow button twice, quickly', 'lr', '<em>2×</em>'], ['bottle', 'Boost', ['bottle'], 'The bottle button', ['Space', 'u']], ['siren', 'Lights and siren', ['siren'], 'The siren button', 'd'], ['pause', 'Pause', ['pause'], 'The pause button', ['Enter', 'Esc']], ['move', 'Move', null, '', 'lrud'], ['tick', 'Choose', ['tap'], 'Tap it', ['Enter']], ['back', 'Back', null, '', ['Esc']]];
-const controls = () => CONTROLS.map(([i, what, t, say, keys, twice = '']) => `<li${t ? '' : ' class="keyonly"'}><span class="ci">${icon[i]}</span><b>${what}</b>${t ? `<span class="ct">${twice}${t.map(x => `<i class="t-${x}">${icon[x]}</i>`).join('')}<span class="vh">${say}</span></span>` : ''}<span class="ck">${twice}${[...keys].map(cap).join('')}</span></li>`).join('');
+const CONTROLS = [['steer', 'Steer', ['left', 'right'], 'The arrow buttons', 'lr'], ['whirl', 'Spin', ['left', 'right'], 'Tap an arrow button twice, quickly', 'lr', '<em>2×</em>'], ['bottle', 'Boost', ['bottle'], 'The bottle button', ['Space', 'u']], ['siren', 'Lights and siren', ['siren'], 'The siren button', 'd'], ['drop', 'Water, in Fire', ['drop'], 'Hold the water button, slide it to aim', '', '', 'touchonly'], ['pause', 'Pause', ['pause'], 'The pause button', ['Enter', 'Esc']], ['move', 'Move', null, '', 'lrud'], ['tick', 'Choose', ['tap'], 'Tap it', ['Enter']], ['back', 'Back', null, '', ['Esc']]];
+const controls = () => CONTROLS.map(([i, what, t, say, keys, twice = '', only = t ? '' : 'keyonly']) => `<li${only && ` class="${only}"`}><span class="ci">${icon[i]}</span><b>${what}</b>${t ? `<span class="ct">${twice}${t.map(x => `<i class="t-${x}">${icon[x]}</i>`).join('')}<span class="vh">${say}</span></span>` : ''}<span class="ck">${twice}${[...keys].map(cap).join('')}</span></li>`).join('');
 // two players: the left one's keys, the right one's keys
-const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['bottle', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${a.map(cap).join('')}<em>+</em>${b.map(cap).join('')}</span></li>`).join('');
+const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['bottle', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']], ['aim', 'Helper: aim', ['A', 'D'], ['l', 'r']], ['drop', 'Helper: water or cup', ['W'], ['u']], ['swap', 'Helper: swap seats', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${a.map(cap).join('')}<em>+</em>${b.map(cap).join('')}</span></li>`).join('');
 /** the four keys of one player, laid out as on the keyboard: [up, left, down, right] */
-const KEYS4 = [['W', 'A', 'S', 'D'], ['u', 'l', 'd', 'r']], cluster = n => `<div class="who w${n}" aria-hidden="true">${KEYS4[n].map((k, i) => `<span class="q${i}">${cap(k)}</span>`).join('')}<i class="wf">${icon.bottle}</i><i class="ws">${icon.siren}</i></div>`;
-/** the three games, chosen by picture; the names are for screen readers and grown-ups */
-const MODES = [['race', 'Race'], ['police', 'Police: catch the bad guys'], ['outlaw', 'Outlaws: get away from the police']];
+const KEYS4 = [['W', 'A', 'S', 'D'], ['u', 'l', 'd', 'r']], cluster = n => `<div class="who w${n}" aria-hidden="true">${KEYS4[n].map((k, i) => `<span class="q${i}">${cap(k)}</span>`).join('')}<i class="wf">${icon.bottle}</i><i class="ws">${icon.siren}</i><i class="wr"></i></div>`;
+/** the four games, chosen by picture; the names are for screen readers and grown-ups */
+const MODES = [['race', 'Race'], ['police', 'Police: catch the bad guys'], ['outlaw', 'Outlaws: get away from the police'], ['fire', 'Fire: put out the fires']];
 const SWATCH = { gloss: 'gloss', metallic: 'metallic', matte: 'matte', chrome: 'chrome' };
 
 export class UI {
@@ -32,6 +32,7 @@ export class UI {
     // each car remembers its own paint job
     this.paint = s.paint && typeof s.paint === 'object' ? s.paint : {};
     this.state = { carId: car?.id, color: car?.defaultColor ?? colors[0]?.hex, finish: finishes.includes('metallic') ? 'metallic' : finishes[0], levelId: has(levels, 'id', s.levelId) ? s.levelId : levels[0]?.id, mode: MODES.some(m => m[0] === s.mode) ? s.mode : 'race', police: false };
+    this.together = !!s.two?.together; this.driver = 0; if (this.fire) { this.before = this.state.carId; this.state.carId = TRUCK; }
     this._usePaint(); this.paint2 = s.two?.paint && typeof s.two.paint === 'object' ? s.two.paint : {}; const spare = cars.find(c => c.id !== car?.id && c.cls !== car?.cls) ?? cars[0];
     /** the second player's car; `two` = two people are playing now (a race, or the picker before it) */
     this.mate = { carId: has(cars, 'id', s.two?.carId) ? s.two.carId : spare?.id, color: spare?.defaultColor, finish: this.state.finish, police: false }; this._usePaint(1); this.two = false; this.dirs = [0, 0]; this.tapsOf = [new DoubleTap(), new DoubleTap()]; this.hs = [{}, {}]; this.bottles = [new Bottle(), new Bottle()]; this.moved = true;
@@ -45,15 +46,15 @@ export class UI {
   _usePaint(n = 0) { const s = this.look(n), c = this.cars.find(c => c.id === s.carId), p = (n ? this.paint2 : this.paint)[s.carId]; s.color = p && this.colors.some(k => k.hex === p[0]) ? p[0] : c?.defaultColor ?? s.color; s.finish = p && this.finishes.includes(p[1]) ? p[1] : this.finishes.includes('metallic') ? 'metallic' : this.finishes[0]; s.police = !!p?.[2]; }
   /** remember this car's paint, finish and police choice */
   _keep(n = 0) { const s = this.look(n); (n ? this.paint2 : this.paint)[s.carId] = [s.color, s.finish, s.police]; }
-  /** everything the game needs to start: `mate` is the second player's car, or null */
-  get choice() { return { ...this.state, mate: this.two ? { ...this.mate } : null }; }
+  /** everything the game needs to start: `mate` is the second player's car, or null; `crew` = two people in one car */
+  get choice() { return { ...this.state, mate: this.two && !this.crew ? { ...this.mate } : null, crew: this.crew }; }
   /** Two people at one keyboard need a wide screen and a mouse-and-keyboard computer: not on phones, tablets or upright windows */
   get canTwo() { return matchMedia('(pointer: fine) and (min-width: 900px) and (min-aspect-ratio: 5/4)').matches; }
   get car() { return this.cars.find(c => c.id === this.state.carId); }
   /** is the player's car a police version right now? Rescue vehicles have their own lights instead */
   get isPolice() { return this._police(0); }
   _police(n) { const s = this.look(n), m = this.state.mode; return !this.cars.find(c => c.id === s.carId)?.siren && (m === 'police' || (m !== 'outlaw' && s.police)); }
-  _save() { try { localStorage.setItem(KEY, JSON.stringify({ carId: this.state.carId, levelId: this.state.levelId, mode: this.state.mode, paint: this.paint, two: { carId: this.mate.carId, paint: this.paint2 }, settings: this.settings })); } catch { } }
+  _save() { try { localStorage.setItem(KEY, JSON.stringify({ carId: this.fire ? this.before : this.state.carId, levelId: this.state.levelId, mode: this.state.mode, paint: this.paint, two: { carId: this.mate.carId, paint: this.paint2, together: this.together }, settings: this.settings })); } catch { } }
   _fire(n, ...a) { try { this.on[n]?.(...a); } catch (e) { console.error(e); } }
   _snd(n) { this._fire('sound', n); }
   $(s) { return this.el.querySelector(s); }
@@ -64,7 +65,7 @@ export class UI {
   _build() {
     const btn = (cls, act, label, body, x = '') => `<button type="button" class="${cls}" data-act="${act}" aria-label="${esc(label)}" ${x}>${body}</button>`, pair = act => btn('pair', act, 'Two players, side by side', `<span class="half p1">${pairIcon.one}</span><span class="half p2">${pairIcon.two}</span>`, 'role="switch"');
     const side = n => `<div class="side n${n}" data-n="${n}" ${n ? 'hidden' : ''}><div class="energy"><i></i><i></i></div>${cluster(n)}<div class="siren" role="button" aria-label="Lights and siren" hidden><i></i>${icon.siren}</div>
-  <div class="boost" role="button" aria-label="Boost"></div></div>`; /* its picture, the bottle, is drawn by ../bottles.js in the game canvas underneath */
+  <div class="boost" role="button" aria-label="Boost"></div>${toolButton}</div>`; /* its picture, the bottle, is drawn by ../bottles.js in the game canvas underneath */
     this.el.innerHTML = `
 <section class="scr menu" hidden><div class="shade"></div><div class="swipe"></div>
   ${logo(this.fullTitle)}
@@ -91,7 +92,7 @@ export class UI {
     <div class="pkinds">${this.classes.map((k, i) => btn('cls', 'pclass', k.name, classIcon[k.id] ?? esc(k.name), `data-i="${i}" data-n="${n}"`)).join('')}</div>
     ${btn('arrow al', 'pprev', 'Previous car', icon.left + cap(KEYS4[n][1]), `data-n="${n}"`)}${btn('arrow ar', 'pnext', 'Next car', icon.right + cap(KEYS4[n][3]), `data-n="${n}"`)}
     <div class="ppaint"><span class="pcap">${cap(KEYS4[n][0])}${cap(KEYS4[n][2])}</span>${this.colors.map((c, i) => btn('blob', 'ppaint', c.name, `<i style="--c:${esc(c.hex)}"></i>`, `data-i="${i}" data-n="${n}"`)).join('')}</div></div>`).join('')}
-  ${pair('one')}${btn('go', 'gotwo', 'Go! Start the race', `<i class="go-bg"></i>${lettering('GO!', { palette: 'cream', cls: 'go-word', depth: 11 })}<span class="go-arr">${icon.right}${icon.right}</span>`)}</section>
+  <div class="jobs">${cluster(0)}${cluster(1)}</div>${shareSwitch}${pair('one')}${btn('go', 'gotwo', 'Go! Start the race', `<i class="go-bg"></i>${lettering('GO!', { palette: 'cream', cls: 'go-word', depth: 11 })}<span class="go-arr">${icon.right}${icon.right}</span>`)}</section>
 <div class="toasts" aria-live="polite"></div>
 <div class="count" hidden><div class="lamps"><i></i><i></i><i></i></div><div class="num"></div></div>
 <section class="scr loading" hidden><div class="ld-pic"></div><div class="ld-shade"></div>${logo(this.fullTitle)}<div class="ld-road"><i class="ld-fill"></i><span class="ld-car"></span><span class="ld-flag">${icon.flag}</span></div><p class="ld-text"></p></section>
@@ -105,7 +106,7 @@ export class UI {
   <div class="set q"><span><b>Picture quality</b><small>Lower this if the game stutters.</small></span><div class="seg" role="group" aria-label="Picture quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(q => `<button type="button" data-act="quality" data-k="${q}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div></div>
   <section class="controls" aria-label="Controls"><h3>Controls</h3><ul>${controls()}</ul><div class="keyonly2"><h3>Two players: left + right</h3><ul>${pairKeys()}</ul></div></section></div></div></section>
 <div class="here" aria-hidden="true" hidden><i></i>${icon.here}</div>`;
-    const q = s => this.$(s), sides = [...this.el.querySelectorAll('.side')].map(e => ({ el: e, boost: e.querySelector('.boost'), siren: e.querySelector('.siren'), who: e.querySelector('.who') })); this.d = { sides, pick: q('.pick'), menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), left: q('.left'), siren: sides[0].siren, lap: q('.lap b'), boost: sides[0].boost, sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
+    const q = s => this.$(s), sides = [...this.el.querySelectorAll('.side')].map(e => ({ el: e, boost: e.querySelector('.boost'), siren: e.querySelector('.siren'), who: e.querySelector('.who'), tool: e.querySelector('.tool') })); this.d = { sides, pick: q('.pick'), menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), left: q('.left'), siren: sides[0].siren, lap: q('.lap b'), boost: sides[0].boost, sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
     q('.name input').value = this.settings.name; this._name(this.settings.name); this._sync();
   }
   /** new name: redraw both logos and the tab title; signs on the tracks pick it up at the next race */
@@ -119,8 +120,8 @@ export class UI {
     const s = this.state, on = (sel, f) => this.el.querySelectorAll(sel).forEach((e, i) => { const v = f(e, i); e.classList.toggle('on', v); if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', v); });
     on('.deck .blob', (e, i) => this.colors[i].hex === s.color); on('.fin', (e, i) => this.finishes[i] === s.finish); on('.track', (e, i) => this.levels[i].id === s.levelId); const kind = this.cars.find(c => c.id === s.carId)?.cls; this.lastCar[kind] = s.carId; on('.classes .cls', (e, i) => this.classes[i].id === kind); on('.pips i', (e, i) => { e.hidden = this.classes.length > 1 && this.cars[i].cls !== kind; return this.cars[i].id === s.carId; }); on('.seg button', e => e.dataset.k === this.settings.quality); on('.mode', e => e.dataset.k === s.mode);
     const own = !!this.car?.siren, pol = this.$('.pol'); pol.hidden = own || s.mode === 'outlaw'; pol.classList.toggle('forced', s.mode === 'police'); pol.setAttribute('aria-checked', this.isPolice); pol.setAttribute('aria-disabled', s.mode === 'police'); this.$('.try').hidden = !own && !this.isPolice; this.d.menu.dataset.mode = s.mode;
-    this.$('.driver').setAttribute('aria-checked', !!this.settings.autodrive); this.el.classList.toggle('can2', this.canTwo); for (const e of this.el.querySelectorAll('.pair')) e.setAttribute('aria-checked', this.two);
-    for (const n of [0, 1]) { const m = this.look(n), k = this.cars.find(c => c.id === m.carId)?.cls, P = this.$(`.pk.n${n}`); P.style.setProperty('--paint', m.color); this.d.sides[n].el.style.setProperty('--pc', m.color); this.$(`.leave.n${n}`).style.setProperty('--pc', m.color); const mark = (sel, f) => P.querySelectorAll(sel).forEach((e, i) => { const v = f(i); e.classList.toggle('on', v); e.setAttribute('aria-pressed', v); }); mark('.blob', i => this.colors[i].hex === m.color); mark('.cls', i => this.classes[i].id === k); (this.last2 ??= [{}, {}])[n][k] = m.carId; }
+    this.$('.driver').setAttribute('aria-checked', !!this.settings.autodrive); this.el.classList.toggle('can2', this.canTwo); for (const e of this.el.querySelectorAll('.pair:not(.share)')) e.setAttribute('aria-checked', this.two); this._roles();
+    for (const n of [0, 1]) { const m = this.look(n), k = this.cars.find(c => c.id === m.carId)?.cls, pc = this.crew ? ['#ff8a10', '#19a7e8'][n] : m.color /* one car: each person still has a color */, P = this.$(`.pk.n${n}`); P.style.setProperty('--paint', m.color); this.d.sides[n].el.style.setProperty('--pc', pc); this.$(`.leave.n${n}`).style.setProperty('--pc', pc); const mark = (sel, f) => P.querySelectorAll(sel).forEach((e, i) => { const v = f(i); e.classList.toggle('on', v); e.setAttribute('aria-pressed', v); }); mark('.blob', i => this.colors[i].hex === m.color); mark('.cls', i => this.classes[i].id === k); (this.last2 ??= [{}, {}])[n][k] = m.carId; }
     this.$('.carname').textContent = this.cars.find(c => c.id === s.carId)?.name ?? ''; this.el.style.setProperty('--paint', s.color); this.el.querySelectorAll('[role=switch][data-k]').forEach(e => e.setAttribute('aria-checked', !!this.settings[e.dataset.k]));
   }
 
@@ -148,9 +149,9 @@ export class UI {
     if (matchMedia('(pointer: coarse)').matches) this.el.classList.add('touch-on'); window.addEventListener('resize', () => this.el.classList.toggle('can2', this.canTwo)); window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') this.el.classList.add('touch-on'); }, true);
     // race: every finger is tracked on its own so steer + boost work together
     const hud = this.d.hud, side = e => (e.clientX < innerWidth / 2 ? -1 : 1);
-    hud.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); const t = e.target; try { t.releasePointerCapture?.(e.pointerId); } catch { } if (t.closest('[data-act=pause]')) return this._pause(); const n = +(t.closest('.side')?.dataset.n ?? 0); if (t.closest('.siren')) return this._siren(n); if (t.closest('.boost')) { this.touches.set(e.pointerId, 'boost'); this._boost(n); } else if (!this.two) { this.touches.set(e.pointerId, side(e)); this._press(side(e), e); } this._steer(); });
-    window.addEventListener('pointermove', e => { const v = this.touches.get(e.pointerId); if (v === -1 || v === 1) { const n = side(e); if (n !== v) { this.taps.reset(); this.touches.delete(e.pointerId); this.touches.set(e.pointerId, n); this._steer(); } } });
-    const off = e => { const v = this.touches.get(e.pointerId); if (v === -1 || v === 1) this.taps.release(v, e.timeStamp); if (this.touches.delete(e.pointerId)) this._steer(); }; window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off);
+    hud.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); const t = e.target; try { t.releasePointerCapture?.(e.pointerId); } catch { } if (t.closest('[data-act=pause]')) return this._pause(); const n = +(t.closest('.side')?.dataset.n ?? 0); if (t.closest('.siren')) return this._siren(n); if (t.closest('.t-swap')) this._siren(n); else if (t.closest('.tool')) { this.two ? this._boost(n) : this._hose(e); } else if (t.closest('.boost')) { this.touches.set(e.pointerId, 'boost'); this._boost(n); } else if (!this.two) { this.touches.set(e.pointerId, side(e)); this._press(side(e), e); } this._steer(); });
+    window.addEventListener('pointermove', e => { const v = this.touches.get(e.pointerId); if (v === 'hose') return this._hoseMove(e); if (v === -1 || v === 1) { const n = side(e); if (n !== v) { this.taps.reset(); this.touches.delete(e.pointerId); this.touches.set(e.pointerId, n); this._steer(); } } });
+    const off = e => { const v = this.touches.get(e.pointerId); if (v === -1 || v === 1) this.taps.release(v, e.timeStamp); if (v === 'hose') this._hoseOff(); if (this.touches.delete(e.pointerId)) this._steer(); }; window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off);
     window.addEventListener('blur', () => this._release()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this._release(); if (this.screen === 'hud') this._pause(); } });
 
     // where the highlight is: it shows once a key is used and goes away for a mouse or a finger
@@ -160,18 +161,18 @@ export class UI {
 
     const K = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }, WAY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }, BOOST = ['Space', 'ArrowUp', 'KeyW'], SIREN = ['ArrowDown', 'KeyS'], ENTER = ['Enter', 'NumpadEnter'], ESC = ['Escape', 'KeyP'], who = c => this._who(c);
     const letGo = () => { this.keyBtn?.classList.remove('down'); this.keyBtn = null; };
-    window.addEventListener('keyup', e => { if (K[e.code]) this.tapsOf[who(e.code)].release(K[e.code], e.timeStamp); if (this.keys.delete(e.code)) this._steer(); if (BOOST.includes(e.code)) this.d.sides[who(e.code)].boost.classList.remove('down'); if (e.code === 'Space' && e.target.closest?.('.hr-ui button')) e.preventDefault(); letGo(); });
+    window.addEventListener('keyup', e => { if (K[e.code]) this.tapsOf[who(e.code)].release(K[e.code], e.timeStamp); if (this.keys.delete(e.code)) this._steer(); if (BOOST.includes(e.code)) { const n = who(e.code), q = this.d.sides[n]; q.boost.classList.remove('down'); q.tool.classList.remove('down'); if (this.crew) this._fire('hold', false, n); } if (e.code === 'Space' && e.target.closest?.('.hr-ui button')) e.preventDefault(); letGo(); });
     window.addEventListener('blur', letGo);
     window.addEventListener('keydown', e => {
       const c = e.code; if (e.isComposing || e.metaKey || ((e.ctrlKey || e.altKey) && !(this.two && this.screen === 'hud' && c.startsWith('Arrow')))) return; /* an elbow on Ctrl must not stop the partner's arrows */ const enter = ENTER.includes(c) || e.key === 'Enter', go = c === 'Space' || enter, eat = () => e.preventDefault(), typing = e.target.closest?.('.hr-ui input');
       if (this.screen === 'hud') {
-        if (K[c]) { eat(); if (!e.repeat) { this.keys.delete(c); this.keys.add(c); this._press(K[c], e, who(c)); this._steer(); } } else if (BOOST.includes(c)) { eat(); if (!e.repeat) this._boost(who(c)); }
+        if (K[c]) { eat(); if (!e.repeat) { this.keys.delete(c); this.keys.add(c); this._press(K[c], e, who(c)); this._steer(); } } else if (BOOST.includes(c)) { eat(); if (!e.repeat) { this._boost(who(c)); if (this.crew) this._fire('hold', true, who(c)); } }
         else if (SIREN.includes(c)) { eat(); if (!e.repeat) this._siren(who(c)); }
         else if (enter || ESC.includes(c)) { eat(); if (!e.repeat && !(enter && performance.now() < this.enterFrom)) { this._keysOn(true); this._pause(); } } return; // a key still held from the menu only repeats, so it can't pause
       }
       const scope = this._scope(); if (!scope) { if (go || WAY[c] || c === 'Tab') eat(); return; }
       if (scope === this.d.pick) { // the one screen where the keys don't move a highlight: two people choose at once, each with their own four keys
-        if (c === 'Tab') return this._keysOn(true); if (WAY[c]) { eat(); if (e.repeat) return; const n = c.startsWith('Arrow') ? 1 : 0; return K[c] ? this._swap(n, K[c]) : this._repaint(n, WAY[c] === 'u' ? -1 : 1); }
+        if (c === 'Tab' && !e.shiftKey && this.state.mode === 'police') { eat(); return e.repeat ? undefined : this._share(); } if (c === 'Tab') return this._keysOn(true); if (WAY[c]) { eat(); if (e.repeat) return; const n = c.startsWith('Arrow') && !this.crew ? 1 : 0; if (K[c] && this.fire) return this._repaint(0, K[c]); return K[c] ? this._swap(n, K[c]) : this._repaint(n, WAY[c] === 'u' ? -1 : 1); }
         const at = scope.contains(document.activeElement) && this.keysOn ? document.activeElement : this._home(); if (go) { eat(); if (e.repeat) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } else if (c === 'Escape' && !e.repeat) { eat(); this._keysOn(true); this._act('one'); } return;
       }
       if (typing) { // letters, Space, Left and Right belong to the text box
@@ -227,13 +228,13 @@ export class UI {
   /** a steering arrow goes down: the second of two quick taps on the same side is a spin */
   _press(dir, e, n = 0) { if (this.tapsOf[n].press(dir, e.timeStamp, this.settings.autodrive !== false)) this._fire('spin', dir, n); }
   _steer() {
-    const D = [0, 0]; for (const k of this.keys) D[this._who(k)] = k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1; for (const v of this.touches.values()) if (v !== 'boost') D[0] = v; // the newest press wins
+    const D = [0, 0]; for (const k of this.keys) D[this._who(k)] = k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1; for (const v of this.touches.values()) if (v === 1 || v === -1) D[0] = v; // the newest press wins
     const held = [...this.touches.values()].includes('boost'); if (!held && this._boostTouch) for (const q of this.d.sides) q.boost.classList.remove('down'); this._boostTouch = held;
     D.forEach((d, n) => { if (d === this.dirs[n]) return; this.dirs[n] = d; if (!n) { this.d.sl.classList.toggle('on', d < 0); this.d.sr.classList.toggle('on', d > 0); } this._fire('steer', d, n); });
   }
-  _release() { for (const t of this.tapsOf) t.reset(); this.keys.clear(); this.touches.clear(); this._steer(); for (const q of this.d.sides) q.boost.classList.remove('down'); this.press?.b.classList.remove('down'); this.press = null; }
-  _boost(n = 0) { const b = this.d.sides[n].boost; b.classList.add('down'); this._fire('boost', n); }
-  _siren(n = 0) { const b = this.d.sides[n].siren; if (b.hidden) return; b.classList.remove('kick'); void b.offsetWidth; b.classList.add('kick'); this._fire('siren', n); }
+  _release() { if ([...this.touches.values()].includes('hose')) this._hoseOff(); if (this.crew) for (const n of [0, 1]) this._fire('hold', false, n); for (const t of this.tapsOf) t.reset(); this.keys.clear(); this.touches.clear(); this._steer(); for (const q of this.d.sides) { q.boost.classList.remove('down'); q.tool.classList.remove('down'); } this.press?.b.classList.remove('down'); this.press = null; }
+  _boost(n = 0) { const b = this.d.sides[n][n === this.helper ? 'tool' : 'boost']; b.classList.add('down'); this._fire('boost', n); }
+  _siren(n = 0) { if (this.crew) return this._fire('siren', n); const b = this.d.sides[n].siren; if (b.hidden) return; b.classList.remove('kick'); void b.offsetWidth; b.classList.add('kick'); this._fire('siren', n); }
   /** race screen: does this car have lights and a siren, and are they on? */
   setSiren(has, on, n = 0) { const b = this.d.sides[n].siren; b.hidden = !has; this.d.sides[n].el.classList.toggle('nosiren', !has); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', !!on); }
   /** two players: whose side is whose, as the keys that drive it, for a few seconds */
@@ -256,13 +257,13 @@ export class UI {
     const s = this.state, i = +b?.dataset.i, now = performance.now();
     if (['go', 'gotwo', 'again', 'nexttrack', 'home', 'quit', 'restart', 'resume', 'join', 'leave'].includes(a)) { if (now < (this.quiet ?? 0)) return; this.quiet = now + 450; }
     switch (a) {
-      case 'prev': case 'next': { const n = this.cars.length, k = this.cars.findIndex(c => c.id === s.carId); s.carId = this.cars[(k + (a === 'next' ? 1 : n - 1)) % n].id; this._usePaint(); this._snd('select'); const e = this.$(a === 'next' ? '.ar' : '.al'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); return this._garage(); }
+      case 'prev': case 'next': { if (this.fire) return; const n = this.cars.length, k = this.cars.findIndex(c => c.id === s.carId); s.carId = this.cars[(k + (a === 'next' ? 1 : n - 1)) % n].id; this._usePaint(); this._snd('select'); const e = this.$(a === 'next' ? '.ar' : '.al'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); return this._garage(); }
       case 'class': { const k = this.classes[i].id; if (this.cars.find(c => c.id === s.carId)?.cls === k) { this._snd('click'); return; } s.carId = this.lastCar[k] ?? this.cars.find(c => c.cls === k).id; this._usePaint(); this._snd('select'); return this._garage(); }
       case 'paint': s.color = this.colors[i].hex; this._keep(); this._snd('click'); return this._garage();
       case 'finish': s.finish = this.finishes[i]; this._keep(); this._snd('click'); return this._garage();
       case 'police': if (s.mode === 'police') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return this._fire('testSiren'); } s.police = !s.police; this._keep(); this._snd('select'); return this._garage();
       case 'trysiren': return this._fire('testSiren');
-      case 'mode': if (s.mode === b.dataset.k) return this._snd('click'); s.mode = b.dataset.k; this._snd('select'); return this._garage();
+      case 'mode': if (s.mode === b.dataset.k) return this._snd('click'); this._mode(b.dataset.k); this._snd('select'); return this._garage();
       case 'customize': this._snd('select'); this._sync(); return this._show('custom');
       case 'done': this._snd('click'); this._show('menu'); this._center(); if (this.keysOn) this.$('.cust').focus({ preventScroll: true }); return;
       case 'level': return this._level(i);
@@ -271,11 +272,12 @@ export class UI {
       case 'pair': if (!this.canTwo) return; this.two = true; this._snd('select'); this._show('pick'); return this._garage();
       case 'one': this.two = false; this._snd('click'); this._show('menu'); this._garage(); this._center(); if (this.keysOn) this.$('.deck .pair').focus({ preventScroll: true }); return;
       case 'gotwo': this.two = true; return this._race();
+      case 'share': return this._share();
       case 'pprev': case 'pnext': return this._swap(+b.dataset.n, a === 'pnext' ? 1 : -1);
       case 'ppaint': { const n = +b.dataset.n; this.look(n).color = this.colors[i].hex; this._keep(n); this._snd('click'); return this._garage(); }
       case 'pclass': { const n = +b.dataset.n, k = this.classes[i].id, m = this.look(n); if (this.cars.find(c => c.id === m.carId)?.cls === k) return this._snd('click'); m.carId = this.last2[n][k] ?? this.cars.find(c => c.cls === k).id; this._usePaint(n); this._snd('select'); return this._garage(); }
       case 'join': if (!this.canTwo) return; this.two = true; this._save(); this._sync(); this._snd('select'); this.showHUD(); this.cue(); return this._fire('join', this.choice);
-      case 'leave': { const n = +b.dataset.n; if (!n) { const { carId, color, finish, police } = this.state; Object.assign(this.state, this.mate); Object.assign(this.mate, { carId, color, finish, police }); [this.paint, this.paint2] = [this.paint2, this.paint]; } /* whoever stays keeps the car they are in */ this.two = false; this._save(); this._sync(); this._snd('click'); this.showHUD(); return this._fire('leave', n, this.choice); }
+      case 'leave': { const n = +b.dataset.n; if (!n && !this.crew) { const { carId, color, finish, police } = this.state; Object.assign(this.state, this.mate); Object.assign(this.mate, { carId, color, finish, police }); [this.paint, this.paint2] = [this.paint2, this.paint]; } /* whoever stays keeps the car they are in */ this.two = false; this._save(); this._sync(); this._snd('click'); this.showHUD(); return this._fire('leave', n, this.choice); }
       case 'nexttrack': s.levelId = this.nextLevel.id; return this._race();
       case 'again': case 'restart': this._snd('select'); this.showHUD(); return this._fire('restart');
       case 'home': case 'quit': this._snd('click'); this.two = false; this.showMenu(); return this._fire('quit');
@@ -289,13 +291,13 @@ export class UI {
   }
 
   /* ---------------- screens ---------------- */
-  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; d.hud.classList.toggle('two', this.two); this.moved = true; d.pause.classList.toggle('two', this.two); this.el.classList.toggle('duo', this.two); d.sides[1].el.hidden = !this.two;
+  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; d.pause.classList.toggle('two', this.two); this._roles();
     if (n === 'hud') this.enterFrom = performance.now() + 600; const h = this._home(); if (h) h.focus({ preventScroll: true }); else if (this.el.contains(document.activeElement)) document.activeElement.blur(); if (this.keysOn) this._here(); }
   showMenu() { this._sync(); this._show('menu');  this._center(); this._photo(); }
   /** how the little side-view car is dressed */
   _look(n = 0) { const c = this.cars.find(c => c.id === this.look(n).carId), police = this._police(n); return { police, bar: police || !!c?.siren, sack: this.state.mode === 'outlaw', voice: c?.voice, color: this.look(n).color }; }
   showLoading(frac = 0, text = '') {
-    if (this.screen !== 'loading') { this.$('.ld-pic').innerHTML = picture(this.level, true); this.$('.ld-car').innerHTML = (this.two ? [0, 1] : [0]).map(n => sideCar(this.look(n).color, 'sidecar', this._look(n))).join(''); this._show('loading'); }
+    if (this.screen !== 'loading') { this.$('.ld-pic').innerHTML = picture(this.level, true); this.$('.ld-car').innerHTML = (this.two && !this.crew ? [0, 1] : [0]).map(n => sideCar(this.look(n).color, 'sidecar', this._look(n))).join(''); this._show('loading'); }
     const f = clamp(frac), e = this.$('.ld-road'); e.style.setProperty('--f', f.toFixed(3)); if (this.h.lt !== text) this.$('.ld-text').textContent = this.h.lt = text;
   }
   showHUD() { this._show('hud'); }
@@ -313,7 +315,7 @@ export class UI {
   }
   showResults({ place = 1, time, best, stats, mode = 'race', caught, targets } = {}) {
     const n = Math.max(1, Math.round(place)), fmt = t => { t = Math.max(0, +t); return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
-    const chase = mode !== 'race', mate = this.two ? this._look(1) : null; /* one trophy, both cars, and not a word about who was first */ this.d.res.dataset.mode = mode; this.$('.rs-place').innerHTML = chase ? '' : lettering(n, { palette: ['cream', 'gold', 'silver', 'bronze'][n] ?? 'ice', suffix: ORD(n), depth: 12 }); this.$('.rs-podium').innerHTML = chase ? chaseEnd(mode, { win: n === 1, caught, targets, ...this._look(), mate }) : podium(n, this.state.color, this._look(), mate);
+    const chase = mode !== 'race', mate = this.two && !this.crew ? this._look(1) : null; /* one trophy, both cars, and not a word about who was first */ this.d.res.dataset.mode = mode; this.$('.rs-place').innerHTML = chase ? '' : lettering(n, { palette: ['cream', 'gold', 'silver', 'bronze'][n] ?? 'ice', suffix: ORD(n), depth: 12 }); this.$('.rs-podium').innerHTML = chase ? chaseEnd(mode, { win: n === 1, caught, targets, ...this._look(), mate }) : podium(n, this.state.color, this._look(), mate);
     this.$('.rs-time').innerHTML = Number.isFinite(time) ? icon.watch + `<span>${fmt(time)}</span>` : ''; this.$('.nexttrack .pic').innerHTML = picture(this.nextLevel);
     this.d.res.dataset.place = n; this._show('results'); this.quiet = performance.now() + 900; /* a child still hammering BOOST must not skip the party */ this._confetti();
   }
@@ -331,8 +333,8 @@ export class UI {
 
   /* ---------------- 60 Hz: write only what changed ---------------- */
   updateHUD(o) {
-    const h = this.h, d = this.d, left = o.left ?? null;
-    if (left !== h.left0) { if (left == null || h.left0 == null || left > h.left0) { d.left.innerHTML = left ? `<i>${icon.sack}</i>`.repeat(left) : ''; } else for (const e of [...d.left.children].filter(e => !e.matches('.bye')).slice(left)) { e.classList.add('bye'); setTimeout(() => e.remove(), 700); } h.left0 = left; d.left.setAttribute('aria-label', `${left} left to catch`); } // one picture for each bad guy still out there
+    const h = this.h, d = this.d, left = o.left ?? null; if (o.mode !== h.mode) h.left0 = undefined;
+    if (left !== h.left0) { if (left == null || h.left0 == null || left > h.left0) { d.left.innerHTML = left ? `<i>${icon[o.mode === 'fire' ? 'blaze' : 'sack']}</i>`.repeat(left) : ''; } else for (const e of [...d.left.children].filter(e => !e.matches('.bye')).slice(left)) { e.classList.add('bye'); setTimeout(() => e.remove(), 700); } h.left0 = left; d.left.setAttribute('aria-label', `${left} left to ${o.mode === 'fire' ? 'put out' : 'catch'}`); } // one picture for each bad guy still out there
     if (o.mode !== h.mode) { h.mode = o.mode; d.hud.dataset.mode = o.mode ?? 'race'; }
     if (o.place != null && o.place !== h.place) { const better = h.place && o.place < h.place; h.place = o.place; d.place.innerHTML = lettering(o.place, { palette: ['cream', 'gold', 'silver', 'bronze'][o.place] ?? 'cream', suffix: ORD(o.place) }); d.place.classList.remove('up'); if (better) { void d.place.offsetWidth; d.place.classList.add('up'); } }
     if (o.lap != null) { const v = Math.min(Math.max(1, o.lap), o.laps ?? 99) + (o.laps ? '/' + o.laps : ''); if (v !== h.lap) { h.lap = v; d.lap.innerHTML = lettering(v, { palette: 'cream', depth: 5, stroke: 10 }); } }
@@ -347,4 +349,5 @@ export class UI {
   /** a new race, or somebody joined or left: show the next count as it is, without a fuss */
   fresh() { for (const b of this.bottles) b.hud = -1; this.moved = true; }
 }
+Object.defineProperties(UI.prototype, Object.getOwnPropertyDescriptors(crewUI));
 export default UI;

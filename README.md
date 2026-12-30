@@ -31,7 +31,7 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 - **The player always wins,** unless a grown-up says otherwise.
 - **Blue nitrous bottles.** Drive through them, crash into rivals and land tricks to fill the boost, then light the fuse.
 - **Flames that match your paint.** Green car, green fire. Pink car, pink fire. This is important.
-- **Three games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Or be the outlaw and bump the police cars away.
+- **Four games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Be the outlaw and bump the police cars away. Or drive the fire truck and put out every fire.
 - **Two players, one keyboard.** Split screen, same team, no arguing about who won.
 - **A spin move.** Tap left or right twice and whirl into everyone.
 - **Lights and sirens** on every car, if you want them, and a button to turn them off, if a grown-up wants that.
@@ -79,7 +79,9 @@ W, A, S and D work like the arrow keys, and P like Esc in a race. The same list 
 
 ### Two players, one keyboard
 
-On a computer, press the button with two cars. Each of you picks a car and a paint with your own keys, then you race side by side as one team, in all three games. Somebody can join or leave from the pause screen.
+On a computer, press the button with two cars. Each of you picks a car and a paint with your own keys, then you race side by side as one team. Somebody can join or leave from the pause screen.
+
+In Fire you share the fire truck: one drives, the other works the hose. In Police you can choose that too, with a suction cup that reels in the bad guys (press Tab, or the picture at the bottom left). The helper aims with their left and right keys, sprays or shoots with their boost key, and swaps seats with their siren key.
 
 | | Left player | Right player |
 |---|---|---|

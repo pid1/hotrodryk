@@ -50,6 +50,29 @@ Compare with this after changing nitrous, speed or crashes: `node tools/balance.
 | Outlaw 2P fair, children | 92% | 95% | 39% | 51% |
 | Outlaw 2P fair, mashers | 100% | 99% | 50% | 57% |
 
+## One car, two jobs
+
+Fire, and Police with the suction cup. Wins and boosting averaged over all twelve tracks, 25 races each: `node tools/crewsim.mjs <track> [fire|police]`. A good helper aims at the nearest fire or bad guy and presses when the ring is on it.
+
+| Game and people | Wins | Boosting |
+|---|---|---|
+| Fire hands off, masher, stuck left, swapping seats (always wins) | 100% | 0-77% |
+| Fire fair, hands off | 3% | 0% |
+| Fire fair, child | 65% | 36% |
+| Fire fair, masher | 84% | 76% |
+| Fire fair, steers to the side of the fire | 100% | 0% |
+| Fire I'll drive, idle | 1% | 0% |
+| Fire I'll drive, child | 73% | 22% |
+| Fire 2P fair, idle | 2% | 0% |
+| Fire 2P fair, two children | 46% | 36% |
+| Fire 2P fair, a good helper | 98% | 36% |
+| Police partner, any (always wins) | 100% | 0-57% |
+| Police partner fair, idle | 49% | 0% |
+| Police partner fair, children | 100% | 39% |
+| Police partner fair, a good helper | 100% | 39% |
+
+Two children do a little worse in Fire than one with the pump: a small hand on the hose misses more. Always wins hides that; if it matters without it, raise `HAND` in `game/js/crew/rules.js`.
+
 What keeps it in hand:
 
 - A crash pays at most once every 3 seconds (`CRASH_REST` in `game/js/race.js`). Without it a hunter in Outlaws boosted 97% of the time.
