@@ -18,6 +18,8 @@ const blade = (a, r0, r1, w) => { // one curved turbine blade
 };
 const ring = (r, y = 0) => `M${r} ${y}A${r} ${r} 0 1 1 ${-r} ${y}A${r} ${r} 0 1 1 ${r} ${y}Z`;
 
+const FATB = 'M-46 -26C-46 -52 -18 -58 -16 -72V-84H16V-72C18 -58 46 -52 46 -26V56C46 68 38 76 26 76H-26C-38 76 -46 68 -46 56Z';
+
 export const LOGOS = {
   // A: a flame cut into three arrowheads: "go!", and the three boosts of the meter
   A: [
@@ -36,6 +38,13 @@ export const LOGOS = {
     { d: 'M-37 -30C-37 -54 -17 -60 -14 -70V-84H14V-70C17 -60 37 -54 37 -30V42C37 54 29 61 17 61H-17C-29 61 -37 54 -37 42Z', fill: F([[0, '#6fd0ff'], [.35, '#1a6cff'], [1, '#0a22b0']], -80, 60), h: .95 },
     { d: 'M-20 -92H20V-78H-20Z', stroke: 5, fill: INK, h: .9 }, { d: 'M-20 -92H20V-78H-20Z', fill: F([[0, '#fff0b0'], [1, '#e08a10']], -92, -78), h: 1, m: 1 }, { d: 'M-37 -26H37V-17H-37Z', fill: '#eaf6ff', h: 1 }, { d: 'M-37 38H37V47H-37Z', fill: '#eaf6ff', h: 1 },
     { d: lick(0, 14, .56), fill: '#eaf6ff', h: 1.04 }, { d: lick(0, 20, .27), fill: '#1a5cff', h: .98 },
+  ],
+  // W: the winged bottle again, redrawn bold for the bottle on the road: two big feathers a side and a golden bottle, so it stands out on blue
+  W: [
+    ...[INK, null].flatMap(ink => [['M24 -26C50 -66 88 -80 118 -68C113 -36 94 -14 70 -6C54 -1 38 0 22 0Z', 0], ['M24 6C52 8 78 6 100 3C89 32 64 48 44 50C36 50 28 48 22 46Z', 1]].flatMap(([d, i]) => [false, true].map(m => ({ d, mir: m, ...(ink ? { stroke: 22, fill: INK, h: .22 } : { fill: F([[0, '#ffffff'], [.6, '#e4efff'], [1, '#9db4d8']], -76 + i * 78, 4 + i * 48), h: .6 + i * .06 }) })))),
+    { d: FATB, stroke: 22, fill: INK, h: .3 }, { d: FATB, fill: F([[0, '#fff0a0'], [.35, '#ffc31a'], [1, '#ff6a08']], -70, 74), h: .95 },
+    { d: 'M-22 -96H22V-76H-22Z', stroke: 10, fill: INK, h: .9 }, { d: 'M-22 -96H22V-76H-22Z', fill: F([[0, '#ffffff'], [1, '#a9bbd6']], -96, -76), h: 1 },
+    { d: lick(0, 24, .86), fill: '#1238c8', h: 1.04 }, { d: lick(0, 34, .42), fill: '#8ff0ff', h: 1.08 },
   ],
   // C: a turbo wheel wearing a crown of three flames
   C: [

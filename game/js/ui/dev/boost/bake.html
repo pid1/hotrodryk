@@ -134,6 +134,23 @@ const SC = {
    // three sockets for the fire crest
    for(int i=0;i<3;i++){float a=i==0?2.12:i==1?1.50:.90;vec3 c=vec3(cos(a),sin(a),0.);vec3 q=w-vec3(.06,.02,0.)-vec3(-.02,.18,.16);float R=i==2?.62:.60;vec3 k=q-c*(R);float y=dot(k,c),x=dot(k,vec3(-c.y,c.x,0.));float r=length(vec2(x,k.z));h=U(h,length(max(abs(vec2(r-.13,y))-vec2(.01,.05),0.))-.03,3.);h=U(h,max(r-.13,abs(y+.03)-.04),17.);}
    return h;}`,
+  // ---------------- the wide fire bottle: three separate glass chambers (boost_bottle.html). Chamber i runs from y = -.92 + .6i, .40 tall
+  stack: `#define NOSH false
+  ${MATSTD}H map(vec3 p){p.xy=rot(A2)*p.xy;p.yz=rot(.13)*p.yz;H h=H(1e3,0.);float R=length(p.xz),y=p.y;
+   {vec2 w=vec2(R-.92,abs(y+1.215)-.205);h=U(h,length(max(w+.09,0.))+min(max(w.x,w.y)+.09,0.)-.09,8.);} h=U(h,length(vec2(R-.90,y+1.40))-.045,1.);
+   h=U(h,max(R-.80,max(y-.84,-1.02-y)),4.);float c=clamp(floor((y+1.02)/.6),0.,2.),d=y-(-.72+.6*c);h=U(h,length(max(abs(vec2(R-.875,abs(d)-.200))-vec2(.018,.016),0.))-.030,1.);
+   {vec2 w=vec2(R-.89,abs(d)-.205);h=U(h,length(max(w+.10,0.))+min(max(w.x,w.y)+.10,0.)-.10,7.);}
+   {float r=y<.80?.90:mix(.90,.27,smoothstep(.76,1.14,y));vec2 w=vec2(R-r,max(y-1.12,.80-y));h=U(h,(length(max(w+.03,0.))+min(max(w.x,w.y)+.03,0.)-.03)*.55,8.);} h=U(h,length(max(abs(vec2(R-.27,y-1.13))-vec2(.02,.045),0.))-.025,3.);
+   {float r=.18+.12*smoothstep(1.18,1.42,y);float e=max(abs(R-r)-.03,max(y-1.42,1.1-y))*.8;e=min(e,length(vec2(R-r,y-1.42))-.04);h=U(h,e,3.);h=U(h,max(R-r,max(y-1.33,1.1-y))*.8,4.);}
+   {vec3 q=p-vec3(.42,1.13,0.);float e=max(length(q.yz)-.06,abs(q.x)-.18);h=U(h,e,1.);q.x-=.21;q=q.yxz;e=length(vec2(length(q.xz)-.13,q.y))-.042;h=U(h,e,9.);h=U(h,max(min(box2(q.xz,vec2(.13,.022),.01),box2(q.xz,vec2(.022,.13),.01)),abs(q.y)-.02),9.);}
+   {vec3 q=p-vec3(0,-1.215,.90);float e=box2(q.xy,vec2(.50,.25),.16);h=U(h,extr(e,q.z,.09,.03),6.);h=U(h,length(vec2(e,q.z-.08))-.032,1.);}
+   return h;}`,
+  // three lamps bolted to the bottle's side, level with the chambers
+  lamps: `#define NOSH false
+  ${MATSTD}H map(vec3 p){p.xy=rot(A2)*p.xy;p.yz=rot(.13)*p.yz;H h=H(1e3,0.);for(int i=0;i<3;i++){vec3 q=p-vec3(-1.13,-.72+.6*float(i),.30);float r=length(q.xy);h=U(h,length(max(abs(vec2(r-.215,q.z))-vec2(.012,.06),0.))-.035,1.);h=U(h,max(r-.21,abs(q.z+.02)-.05),4.);vec3 k=q-vec3(0,0,-.06);h=U(h,max(length(k)-.215,-k.z)*.9,20.);h=U(h,box3(q-vec3(.22,0,-.06),vec3(.14,.07,.05),.02),2.);}return h;}`,
+  // the round push plate behind the bottle: this is what the thumb aims at
+  plate: `#define NOSH false
+  ${MATSTD}${BUTTON}H map(vec3 p){return button(p,1.,20.);}`,
   // ---------------- the bottle you pick up on the road, with a logo label. Same outline as fx.js
   pickup: `#define NOSH false
   ${MATSTD}float pr(float y){return y<.16?.42:y<.27?mix(.42,.41,(y-.16)/.11):y<.39?mix(.41,.37,(y-.27)/.12):y<.49?mix(.37,.29,(y-.39)/.10):mix(.29,.12,clamp((y-.49)/.09,0.,1.));}
@@ -158,9 +175,12 @@ const EXTRA = {
    if(m==14.)return M(vec3(.18,.01,.02),0.,.5,0.);if(m==19.5)return M(vec3(.95,.16,.16),0.,.35,1.);if(m==16.)return M(vec3(1.,.98,.9),0.,.25,1.);
    if(m==15.){vec3 f=s-vec3(.58,.06,-.16);f.xz=rot(-.55)*f.xz;float fr=length(f.xy);return M(mix(vec3(.0,.42,.42),vec3(1.,.36,.05),smoothstep(.12,.36,fr)),0.,.4,1.);}
    if(m==17.)return M(vec3(.02,.02,.04),0.,.5,1.);return matStd(m,w);}`,
+  stack: DOME + `M mat(float m,vec3 p,inout vec3 n){M b=matStd(m,p);if(m==6.){vec3 q=p;q.xy=rot(A2)*q.xy;b=M(vec3(.006,.012,.07),0.,.3,1.);vec3 k=n;b=emblem(q,k,vec3(0,-1.325,0),.375,b);n=normalize(n+(k-n)*.6);}return b;}`,
+  lamps: `M mat(float m,vec3 p,inout vec3 n){if(m==20.)return M(vec3(.02,.05,.03),0.,.08,1.);return matStd(m,p);}`,
+  plate: `M mat(float m,vec3 p,inout vec3 n){if(m==20.){float r=length(p.xy);return M(mix(vec3(.02,.035,.11),vec3(.006,.008,.03),smoothstep(.1,.75,r)),0.,.35,1.);}return matStd(m,p);}`,
   pickup: `M mat(float m,vec3 p,inout vec3 n){M b=matStd(m,p);if(m==18.){vec3 q=p;q.xy=rot(.22)*q.xy;q.yz=rot(.22)*q.yz;q.y+=.08;b=M(mix(vec3(.004,.03,.42),vec3(.01,.14,.95),smoothstep(-.8,.5,q.y)),0.,.25,1.);
-     float a=atan(q.x,q.z);vec2 u=vec2(a*.42/.36*.5+.5,(q.y+.30)/.36*.5+.5);float y=q.y;float bd=step(abs(y-.115),.018)+step(abs(y+.655+.06),.0)+step(abs(y+.62),.018);b.a=mix(b.a,vec3(.9,.96,1.),clamp(bd,0.,1.));
-     if(y<.09&&y>-.6&&A1<.5)b.a=mix(b.a,b.a*.55,.6);
+     float a=atan(q.x,q.z);float hs=A1>1.5?.47:.36;vec2 u=vec2(a*.42/hs*.5+.5,(q.y+(A1>1.5?.255:.30))/hs*.5+.5);float y=q.y;float bd=step(abs(y-.115),.018)+step(abs(y+.655+.06),.0)+step(abs(y+.62),.018);b.a=mix(b.a,vec3(.9,.96,1.),clamp(bd,0.,1.));
+     if(y<.09&&y>-.6&&A1<.5)b.a=mix(b.a,b.a*.55,.6);if(y<.09&&y>-.6&&A1>1.5)b.a=vec3(.006,.012,.09);
      if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.&&q.z>0.){vec4 k=textureLod(LC,u,1.5);vec4 r=textureLod(LR,u,1.5);vec3 c=pow(k.rgb/max(k.a,.001),vec3(2.2));b.a=mix(b.a,c,k.a);if(k.a>.5&&r.g>.5){b.metal=.0;b.coat=1.;}vec3 T=normalize(vec3(cos(a),0,-sin(a)));bump(n,p,u,T,vec3(0,1,0),.8);}}return b;}`,
 };
 const PLAIN = `M mat(float m,vec3 p,inout vec3 n){return matStd(m,p);}`;

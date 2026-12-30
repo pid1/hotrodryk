@@ -49,7 +49,7 @@ vec4 pic(sampler2D s,vec2 q,vec4 v){vec2 u=(q-v.xy)/v.zw*.5+.5,e=smoothstep(vec2
 // one tongue of fire: q.y along it, base at 0
 float tongue(vec2 q,float len,float w,float s){float v=q.y/len;if(v<-.25||v>1.6)return -1.;vec2 a=nz(vec2(s,q.y*.22-T*.62))-.5;q.x+=a.x*w*2.1*sat(v)+a.y*w*.8*sat(v);
   float n=nz(vec2(q.x*.42/max(w,.05)*.30+s*1.7,q.y*.34-T*1.15)).r,m=nz(vec2(q.x*1.1+s,q.y*.75-T*1.9)).g;float f=(n*.62+m*.38-.5)*2.;
-  float pr=w*1.75*pow(sat(v+.10),.42)*pow(sat(1.12-v),.85);float h=1.12-abs(q.x)/max(pr,.001)-.30*v+f*(.30+.95*sat(v));return min(h,(v+.12)*9.);}
+  float pr=w*1.75*pow(sat(v+.10),.42)*pow(sat(1.12-v),.85);float h=1.12-abs(q.x)/max(pr,.001)-.30*v+f*(.30+.95*sat(v));return min(h,min((v+.12)*9.,(1.12-v)*6.));}
 vec3 lightOf(vec3 L,vec3 a,float b,float who){return L*L;}
 `;
 const BODY = {

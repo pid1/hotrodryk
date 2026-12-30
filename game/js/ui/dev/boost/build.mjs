@@ -1,11 +1,13 @@
-// node game/js/ui/dev/boost/build.mjs [bake] [ss]   makes ../boost_designs.html. "bake" also redraws the solid parts first (needs a server: PORT, default 5185).
-// Backgrounds come from game/shots/bd_{day,night}_{wide,up}.png: real screenshots with the boost button hidden.
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { JOBS } from './jobs.mjs';
+// node game/js/ui/dev/boost/build.mjs [designs|bottle] [bake[:name,name]] [ss]   makes ../boost_designs.html (default) or ../boost_bottle.html. "bake" also redraws the solid
+// parts first (needs a server: PORT, default 5185). Backgrounds come from game/shots/bd_{day,night}_{wide,up}.png: real screenshots with the boost button hidden.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { JOBS as FIRST, BOTTLE_JOBS } from './jobs.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), shots = path.resolve(here, '../../../../shots'), tmp = shots + '/bd_parts'; fs.mkdirSync(tmp, { recursive: true });
-const [mode, ss = '4'] = process.argv.slice(2);
+const args = process.argv.slice(2), page = ['designs', 'bottle'].includes(args[0]) ? args.shift() : 'designs', [mode, ss = '4'] = args, bottle = page === 'bottle', JOBS = bottle ? BOTTLE_JOBS : FIRST;
 if (mode?.startsWith('bake')) { const only = mode.split(':')[1]?.split(','), { chromium } = await import('playwright'), b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('console', m => console.log(m.text())); await p.goto(`http://localhost:${process.env.PORT ?? 5185}/js/ui/dev/boost/bake.html`); await p.waitForFunction('window.READY');
   for (const [k, j] of Object.entries(JOBS)) if (!only || only.some(o => k.startsWith(o))) { const u = await p.evaluate(([j, s]) => bakeURL(j, s), [j, +ss]); fs.writeFileSync(`${tmp}/${k}.webp`, Buffer.from(u.split(',')[1], 'base64')); } await b.close(); }
 const uri = (f, t) => `data:image/${t};base64,` + fs.readFileSync(f).toString('base64'), pics = Object.fromEntries(Object.keys(JOBS).map(k => [k, uri(`${tmp}/${k}.webp`, 'webp')]));
 const bgs = {}; for (const k of ['day_wide', 'night_wide', 'day_up', 'night_up']) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${shots}/bd_${k}.png`, '-map_metadata', '-1', '-q:v', '5', `${tmp}/${k}.jpg`]); bgs[k] = uri(`${tmp}/${k}.jpg`, 'jpeg'); }
-const js = fs.readFileSync(here + '/meters.js', 'utf8').replace(/^export /gm, ''), app = fs.readFileSync(here + '/page.js', 'utf8'), html = fs.readFileSync(here + '/page.html', 'utf8').replace('/*SCRIPT*/', () => `const PICS_DATA=${JSON.stringify(pics)},BGS=${JSON.stringify(bgs)};\n${js}\n${app}`);
-fs.writeFileSync(path.resolve(here, '../boost_designs.html'), html); console.log('boost_designs.html', (html.length / 1e6).toFixed(2) + ' MB');
+const read = f => fs.readFileSync(here + '/' + f, 'utf8'), js = read('meters.js').replace(/^export /gm, '') + (bottle ? read('bottle.js') : ''), app = read(bottle ? 'bottle_page.js' : 'page.js');
+let shell = read('page.html'); if (bottle) shell = shell.replace('Boost meter: four designs', 'Fire bottle: four ways to say ready').replace(/data-go="([A-D])">[A-D]/g, (_, l) => { return `data-go="B${'ABCD'.indexOf(l) + 1}">B${'ABCD'.indexOf(l) + 1}`; }).replace('<button data-v="up">', '<button data-v="half">Split</button><button data-v="up">');
+const html = shell.replace('/*SCRIPT*/', () => `const PICS_DATA=${JSON.stringify(pics)},BGS=${JSON.stringify(bgs)};\n${js}\n${app}`);
+fs.writeFileSync(path.resolve(here, `../boost_${page}.html`), html); console.log(`boost_${page}.html`, (html.length / 1e6).toFixed(2) + ' MB');

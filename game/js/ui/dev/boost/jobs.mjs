@@ -12,3 +12,9 @@ export const JOBS = {
   ...Object.fromEntries([['Sleep', 0, 1], ['Awake', .42, 0], ['Roar', 1, .12]].flatMap(([n, a1, a2]) => [['drg' + n, { k: 'dragon', v: drg, w: 600, a1, a2 }], ['drg' + n + 'L', { k: 'dragon', v: drg, w: 300, a1, a2, pass: 3, lp: n === 'Roar' ? [DJ, DL[1], DL[2]] : DL }]])),
   ...Object.fromEntries('ABCD'.split('').flatMap(l => [['logo' + l, { k: 'badge', v: [0, 0, 1, 1], w: 520, logo: l }], ['pick' + l, { k: 'pickup', v: [0, 0, .82, 1.22], w: 420, logo: l }]])),
 };
+/** the second page, boost_bottle.html: one wide bottle, four ways to show a ready boost */
+const st = [-.12, -.02, 1.52, 1.72], SL = [-.72, -.12, .48].map(y => [Math.sin(.12) * -y, y, 1.15]);
+export const BOTTLE_JOBS = {
+  plate: { k: 'plate', v: btn, w: 480 }, stFront: { k: 'stack', v: st, w: 700, a2: .12, pass: 1, logo: 'W' }, stLight: { k: 'stack', v: st, w: 350, a2: .12, pass: 3, lp: SL, logo: 'W' }, lamps: { k: 'lamps', v: st, w: 700, a2: .12 },
+  logoW: { k: 'badge', v: [0, 0, 1, 1], w: 520, logo: 'W' }, pickW: { k: 'pickup', v: [0, 0, .82, 1.22], w: 420, logo: 'W', a1: 2 },
+};
