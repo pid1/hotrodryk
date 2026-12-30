@@ -18,7 +18,7 @@
 
 Pick a car. Paint it any color you like. Press **GO**.
 
-That's the whole tutorial. The car steers itself, the ramps are enormous, and the big flame button makes everything faster and more on fire. Somewhere
+That's the whole tutorial. The car steers itself, the ramps are enormous, and the big fire bottle makes everything faster and more on fire. Somewhere
 around the next bend there's a volcano, a dragon made of lanterns, or a pretzel the size of a house.
 
 Hot Rodryk is made for kids who are too small to read and too fast to wait. It was vibe-coded with AI by a dad for his kid, and now it's yours too.
@@ -64,7 +64,7 @@ every color, and all of them are there from the start.
 
 | | Touch | Keyboard |
 |---|---|---|
-| Boost | The big flame button | Space or Up |
+| Boost | The big fire bottle | Space or Up |
 | Steer (optional) | The arrow buttons | Left and Right |
 | Spin, to knock cars away | Tap an arrow button twice, quickly | Press Left or Right twice, quickly |
 | Lights and siren, in a car that has them | The round light button | Down |

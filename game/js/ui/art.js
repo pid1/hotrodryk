@@ -1,5 +1,5 @@
 // Every picture in the interface: icons, the three postcard scenes, the little side-view car, trophy and podium.
-import { nextId, outline } from './letters.js'; import { shotUrl } from './shots.js';
+import { nextId, outline } from './letters.js'; import { wingedSvg } from '../lib/winged.js'; import { shotUrl } from './shots.js';
 const svg = (vb, body, cls = '') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
 const R = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const flameD = 'M52 2C60 22 84 34 84 62C84 84 68 98 50 98C31 98 16 84 16 64C16 50 24 42 28 30C34 36 37 41 38 47C46 38 54 22 52 2Z', flameIn = 'M52 44C56 56 68 62 68 76C68 88 60 95 50 95C40 95 32 88 32 77C32 69 37 64 40 57C43 60 45 63 45 66C50 60 53 53 52 44Z';
@@ -40,7 +40,7 @@ export const icon = {
   whirl: svg('0 0 100 100', '<path d="M50 8A42 42 0 0 1 92 50H78A28 28 0 0 0 30 30L40 41L6 46L8 11L20 21A42 42 0 0 1 50 8ZM50 92A42 42 0 0 1 8 50H22A28 28 0 0 0 70 70L60 59L94 54L92 89L80 79A42 42 0 0 1 50 92Z"/>'),
   steer: svg('0 0 100 100', '<path fill-rule="evenodd" d="M50 4A46 46 0 1 0 50 96A46 46 0 1 0 50 4ZM50 18A32 32 0 0 1 81 43H19A32 32 0 0 1 50 18ZM18.5 56H36L44 81.500A32 32 0 0 1 18.500 56ZM56 81.500L64 56H81.500A32 32 0 0 1 56 81.500Z"/>'),
   tap: svg('0 0 100 100', '<path d="M36 40V14A9 9 0 0 1 54 14V42L80 49A12 12 0 0 1 88 62L83 88A10 10 0 0 1 73 96H48A12 12 0 0 1 39 92L16 66A8.500 8.500 0 0 1 28 54L36 61Z"/>'),
-  fire: svg('0 0 100 100', `<path d="${flameD}" fill="#ff4b12"/><path d="${flameIn}" fill="#ffe14a"/>`),
+  bottle: wingedSvg(), // boost
   flame: `<path d="${flameD}" fill="#ff4b12"/><path d="${flameIn}" fill="#ffe14a"/>`,
 };
 
