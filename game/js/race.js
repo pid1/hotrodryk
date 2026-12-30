@@ -179,7 +179,7 @@ export class Race {
     if (P.length < 2 || this.mode === 'police') for (const m of P) m.car.place = place; this.emit('finish', { place, time: this.t - this.t0, mode: this.mode, caught: fire ? this.crew.fires.length - this.left : this.caught, targets: fire ? this.crew.fires.length : n });
   }
   /** where the team is: the better of its places, without saying whose it is */
-  get place() { return Math.min(...this.players.map(m => m.car.place)); }
+  get place() { if (this.over && this.mode === 'fire') return this.left ? 2 : 1; /* first = every fire is out, whoever is ahead on the road */ return Math.min(...this.players.map(m => m.car.place)); }
   /* ---------------- police: a few bad guys ahead, one always near ---------------- */
   get left() { return this.mode === 'fire' ? this.crew.left : this.o.count - this.players.length - this.caught; }
   /** line them up: the nearest one is next. Not before `from` (so a chase lasts), and by `due` they come to you ("always wins"). */

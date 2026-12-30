@@ -29,6 +29,8 @@ export function lineUp(world, { count = 12, kinds = TRACK_FIRES[world.level?.id]
   for (const g of [3.2, 2, 1]) for (let s = from, i = out.length; out.length < count && s < to; s += 16) if (far(s, gap * g)) { const kind = kinds[i % kinds.length], size = sizes[i % sizes.length], p = spotAt(world, s, i % 2 ? -1 : 1, kind, size); if (p) { out.push({ kind, size, s, ...p }); i++; } } // a slot without room (a long tunnel, say): make it up elsewhere, in the widest gaps first
   return out.sort((a, b) => a.s - b.s);
 }
+/** places found earlier (places.js, written by tools/fires.mjs): searching takes a second or more. list = [[s, d, how far above the road's own plane, kind, size], ...] */
+export const atPlaces = (world, list) => list.map(([s, d, up, kind, size]) => { const p = world.track.at(s, d, 0), f = world.track.frame(s), side = Math.sign(d); return { kind, size, s, d, side, pos: p.setY(p.y + up), yaw: Math.atan2(-f.tan.x - f.right.x * side * .75, -f.tan.z - f.right.z * side * .75) }; });
 function spotAt(world, s, side, kind, size, { yaw = null, float = TRACK_FIRES[world.level?.id]?.float } = {}) {
   const T = world.track, r = PROPS[kind].r * size, turn = (f, sd) => yaw ?? Math.atan2(-f.tan.x - f.right.x * sd * .75, -f.tan.z - f.right.z * sd * .75); if (float) { const d = side * (T.width / 2 + r + float), f = T.frame(s); return { pos: T.at(s, d, .1), yaw: turn(f, side), side, d }; } // nothing to stand on: it hovers
   const R = new THREE.Raycaster(), D = V().set(0, -1, 0), f = T.frame(s), o = V(), skip = m => m.isPoints || m.isSprite || (m.material?.transparent && !m.material.depthWrite), [floor, walls] = nearby(world.root, f.pos, 26, skip);

@@ -1,7 +1,7 @@
 // node tools/crewsim.mjs <track,track> [fire|police] [seeds]   the games where two people share one car, played by all sorts of people: wins, what was left, time, share of the race spent boosting, rivals shoved,
 // cup grabs / shots, catches, and frames with an impossible position. 'police' = the partner with the suction cup. Rows without "fair" or "drive" have Always wins on: one loss there fails. The rest shows that it can be lost.
-// The fires stand where each track really has them (tools/fires.json, written by fires.mjs).
-import fs from 'fs'; import { course } from './headless.mjs'; import { LEVEL_IDS } from './levels.mjs'; const { Race } = await import('../game/js/race.js'), PLACES = JSON.parse(fs.readFileSync(new URL('fires.json', import.meta.url))), N = +(process.argv[4] ?? 25); let fail = 0;
+// The fires stand where each track really has them (game/js/crew/places.js, written by fires.mjs).
+import { course } from './headless.mjs'; import { LEVEL_IDS } from './levels.mjs'; const { Race } = await import('../game/js/race.js'), { PLACES } = await import('../game/js/crew/places.js'), N = +(process.argv[4] ?? 25); let fail = 0;
 const mash=(n)=>(r,k)=>k%40===n*20&&r.boost(n), child=n=>(r,k)=>{if(k%270===n*90)r.boost(n);const q=(k+n*70)%150;if(q===0)r.setSteer((k/150*7|0)%2?1:-1,n);if(q===24)r.setSteer(0,n)}, both=(a,b)=>(r,k)=>{a?.(r,k);b?.(r,k)};
 // a helper who really plays: looks where the nearest fire is, presses that way, sprays when the ring is on
 const good=n=>(r,k)=>{ if(k%9)return; const c=r.crew,p=r.player; let b=null,bd=99; if(c.tool==='water'){for(const f of c.fires)if(f.lit&&!f.out){const d=r.track.delta(p.s,f.s);if(d>-5&&d<bd){bd=d;b=[d,f.d-p.d]}}}else for(const o of r.cars)if(!o.player&&!o.out&&o.s>p.s&&o.s-p.s<bd){bd=o.s-p.s;b=[bd,o.d-p.d]} const a=b?c._side(...b):0; r.setSteer(b&&Math.abs(a-c.aim)>.25?Math.sign(a-c.aim):0,n); if(b&&c.locked)r.boost(n)};

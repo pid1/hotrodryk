@@ -64,24 +64,36 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - **Drift is only for show:** nothing in the race rules reads the angle (`slip`), so it can't make a car slower or harder to steer. Heavy cars slide less, rally and muscle cars more
   (`LOOSE` in `main.js`). Smoke from the tires stays slight: it never hides the road or the car.
 
-**The three games** (`state.mode`, picked by picture on the menu)
-- **Race** is the original. Changes for the other two must leave it exactly as it was: `node tools/same.mjs` compares it with the last commit.
+**The four games** (`state.mode`, picked by picture on the menu)
+- **Race** is the original. Changes for the others must leave it exactly as it was: `node tools/same.mjs` compares it with the last commit.
 - **Police:** you always drive a police version or a rescue vehicle. Seven bad guys with a masked money sack on the roof flee ahead. Any touch catches one: coins fly, it
   spins and pulls over. There is always one within reach. The race ends just after the last catch, or at the line.
 - **Outlaws:** two police cars drive ahead of you, one beside you, the rest close behind, and they swap places. Boost into them and they tumble, then come
   straight back; one left far behind joins again from the side of the road ahead. You are never alone for more than 4 seconds (`tools/company.mjs`). Reach the finish to get away. A bump slows you for a moment.
+- **Fire:** always in the fire truck (the car from before comes back afterwards). Twelve small fires stand beside the road, a hay bale or an ice cream cart, never a home, and nobody
+  ever needs rescuing. Put them all out before the finish. Each goes down in three clear steps, then steam, confetti and flowers. The hose aims and sprays by itself, so a child who touches
+  nothing wins; on a touch screen a water button takes over (hold to spray, slide to aim). Other cars are ordinary traffic and are only pushed aside. With "always wins" on, no fire is ever left.
+  - Rules: `crew/rules.js`, no drawing. Pictures and sound: `crew/stage.js`. The places are found by `node tools/fires.mjs <url> <track>`, which writes `crew/places.js`:
+    **run it after changing anything within 20 m of a road, and for every new track**, then look at its twelve pictures. A track without places is searched while loading, a second or more.
 - Comic, never menacing: no weapons, no injuries, nobody is arrested or locked up, losing looks friendly. With "always wins" off, boosting and
   steering a little should win about half the time or more; doing nothing usually loses. The sacks are play money for show: never a score, a currency or a prize.
 - **Lights and siren are one switch.** Its round button shows only on touch screens, in a car that has them; with a keyboard and mouse there is a key and nothing on screen. On at the start of Police, off at the start of the others; the last choice is kept until
   the page closes. At most two other sirens are heard, quietly, fading with distance.
 - Flashing light, on the car or on the road, comes from the car's own `sirenColor()`: under 3 flashes a second, a slow glow with reduced motion. Never add a second flashing effect.
 
-**Two players, one keyboard** (co-op, in all three games; competing comes later)
+**One car, two jobs** (Fire always, and Police when the two choose it in the picker: a picture switch, or Tab)
+- One full-size view. The driver steers, boosts and has the siren. The helper aims with their left and right keys, works the tool with their boost key and **swaps seats** with their siren key.
+  A tap is enough: 3 seconds of water, or one shot. The ring helps the aim a lot, and is the color of whoever aims.
+- Fire's tool is the hose. A person on it puts fires out nearly twice as fast as the pump alone. Police's tool is a **suction cup**: it sticks to a bad guy and reels them in for the usual
+  catch, and springs back from a miss. It is a toy, not a weapon.
+- A seat nobody uses works by itself after 6 seconds. `race.crew` holds all of it; `race.players` has one entry, and `state.mate` is null while `state.crew` is true.
+
+**Two players, one keyboard** (co-op, two cars in Race, Police and Outlaws; competing comes later)
 - The screen splits in two. Left player: A and D steer, W or Space boosts, S switches lights and siren. Right player: the arrows do the same. Two quick taps spin. Enter, Esc
   and P pause for both. Boosts are taps, never holds: many keyboards can't report several held keys at once.
 - **One team.** One shared trophy with both cars, one place on screen (the better of the two), and nobody is ever told who was first. Players only bump each other softly: they
   can't smash, catch or spin each other. Whoever is behind quietly gets a little faster; whoever is ahead is never slowed. The first one home celebrates until the other arrives.
-- Eight cars in every game, both players' included. Police: six bad guys, any catch counts for both, and each player has one of their own to chase. Outlaws: three police cars each.
+- Eight cars in these games, both players' included. Police: six bad guys, any catch counts for both, and each player has one of their own to chase. Outlaws: three police cars each.
 - "Drive for me" and "always wins" apply to both. Someone who presses nothing for 6 seconds is driven along, so a race never waits for somebody who left.
 - The one car / two cars button is on the menu (one press on GO is still one player) and on the pause screen: anybody can join or leave without losing the race. Whoever stays keeps
   their car. Only screens wide enough to split, with a mouse or trackpad, show it: not phones or tablets.
@@ -89,14 +101,13 @@ If something private does get in, stop and tell the maintainer straight away. Do
   color, and they fade at GO.
 - Two views cost nearly twice as much, so two players get one quality step less than one would; already on Low, three quarters of the resolution. No slow motion for two. A car between a
   camera and its own car is not drawn in that view.
-- Everything that belongs to a person is in `Player` (`race.js`), and every key, event and view carries a player number. A competitive game needs only another ending. A "crew" game
-  (one vehicle, two jobs) needs one view, and `boost`, `spin` and `steer` of player 1 sent to another job.
+- Everything that belongs to a person is in `Player` (`race.js`), and every key, event and view carries a player number. A competitive game needs only another ending.
 - **Tracks:** a second view asks your `update()` again with `dt = 0`, or your own `look(t, player)`. Hide, light and simplify by the `player` you are given. Whatever remembers the last frame or
   runs on its own clock must leave that alone when `dt` is 0, or it fires twice, or never.
 
 **On screen during a race**
 - Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and on touch devices the steering arrows and the siren button
-  in a car that has one. Police shows the bad guys still to catch as small pictures instead of the position; Outlaws shows no position.
+  in a car that has one. Police shows the bad guys still to catch, and Fire the fires still burning, as small pictures instead of the position; Outlaws shows no position.
 - **The boost button is a bottle** with three glass chambers, one per boost, bottom first. It counts nitrous bottles: nine fill it, three make a boost. A chamber
   with one or two bottles holds calm amber fire; the third makes its rings white-hot and its fire roar: count the glowing rings to count the boosts. A boost
   burns three bottles' worth down in **blue** from the very top, leaving empty glass. Bottles fly in from where they were earned (`ui.gain`): one from the road, three for a trick. No numbers or words.
@@ -107,7 +118,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
   "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
   is used. The menu starts on GO, pause on Keep racing, results on Next track.
-- Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The menu keeps the car, the three games, the tracks and GO. Each car
+- Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The menu keeps the car, the four games, the tracks and GO. Each car
   remembers its own look.
 - Upright and wide are both fully supported. Never ask the player to rotate the device.
 - Controls are for small fingers: 72 px minimum for main controls, 44 px for paint swatches. Icons before words; he may not read yet.
@@ -278,7 +289,7 @@ At least 8 rounds of: change, capture, look critically, compare with photos and 
 banners), `tools/shot.mjs`, `tools/play.mjs`, `tools/boost.mjs`. Check high and low, wide and 390x844 upright. Keep commands under a minute, run a few checks at
 a time, and run timing measurements alone.
 
-Done means: `tools/sim.mjs <id>` wins 25/25 in every "always wins" row, `tools/e2e.mjs <number>` passes, `tools/leak.mjs` is flat, `tools/portrait.mjs 390x844` passes.
+Done means: `tools/sim.mjs <id>` wins 25/25 in every "always wins" row, `tools/fires.mjs <url> <id>` finds twelve good places, `tools/e2e.mjs <number>` passes, `tools/leak.mjs` is flat, `tools/portrait.mjs 390x844` passes.
 
 ### Reporting back
 For agents working for a lead: under 300 words: what is where (lap fractions), budgets per quality, tests with results, what you didn't test, what is weak, shared changes you'd like.
@@ -344,13 +355,15 @@ With `npm start` running:
 | Changed | Run |
 |---|---|
 | Anything | `node tools/e2e.mjs 0`, then `1`, `2` and so on (one per track in `LEVELS`, safe to run together) |
-| Race rules or a track's route | `node tools/sim.mjs <track> [race\|police\|outlaw]` (all three without a game): every "always wins" row must be 25/25. `node tools/same.mjs`: Race is unchanged |
+| Race rules or a track's route | `node tools/sim.mjs <track> [race\|police\|outlaw\|fire]` (all four without a game): every "always wins" row must be 25/25. `node tools/same.mjs`: Race is unchanged |
 | Always wins | `node tools/stress.mjs <track,track> 150`: many more seeds than sim.mjs; one loss is a fail |
 | "Always wins", settings during a race | `node tools/late.mjs <track,track>`: switched on at many points of the race, it must still win |
 | Nitrous, speed, crashes, how hard it is | `node tools/balance.mjs <track> [git ref] [race\|police\|outlaw]`: time spent boosting and wins, before and after |
 | Spin, drift, tire smoke | `node tools/spin.mjs <url> <track,track> [car] [WxH] [low\|high] [reduced]` and look at the pictures; `node tools/taps.mjs` for accidental spins |
 | Outlaws | `node tools/company.mjs`: is there always someone to hit? `node tools/lights.mjs <url> neon`: can you spot them at night? |
-| One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
+| Fire, or one car with two jobs | `node tools/crewsim.mjs <track> fire` and `police`; `node tools/crewplay.mjs <url> <track>` plays both with real keys and touch; `node tools/leak.mjs <url> <track>` |
+| The side of a road, or a new track | `node tools/fires.mjs <url> <track>` and look at the pictures |
+| One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`, `fire`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
 | UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |

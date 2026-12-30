@@ -2,11 +2,11 @@
 //   const crew = new CrewStage({ scene, world, race, cars, audio, quality, night });     crew.update(dt) after the cars are placed     crew.event(name, data) for every race event
 //   crew.seats() after somebody sat down or got up     crew.dispose()       firePlaces(world) while loading: where this track's fires stand
 import * as THREE from 'three';
-import { CrewKit } from './kit.js'; import { Water } from './water.js'; import { Fires, TRACK_FIRES, lineUp } from './fires.js'; import { Grabber } from './grabber.js'; import { AimCue } from './aim.js'; import { FIRES } from './rules.js';
+import { CrewKit } from './kit.js'; import { Water } from './water.js'; import { Fires, TRACK_FIRES, lineUp, atPlaces } from './fires.js'; import { PLACES } from './places.js'; import { Grabber } from './grabber.js'; import { AimCue } from './aim.js'; import { FIRES } from './rules.js';
 /** the ring takes the color of whoever aims: the left player's, the right player's. On its own it is orange */
 const RING = [[1, .55, 0], [.02, .55, 1]], V = () => new THREE.Vector3();
-/** found once for each track, because it takes a moment */
-export const firePlaces = world => world.firePlaces ??= lineUp(world, { count: FIRES, gap: 90 });
+/** from places.js; a track that isn't in it yet is searched, once, which takes a second or two. After changing the roadside of a track, run tools/fires.mjs */
+export const findPlaces = world => lineUp(world, { count: FIRES, gap: 90 }), firePlaces = world => world.firePlaces ??= PLACES[world.level.id] ? atPlaces(world, PLACES[world.level.id]) : findPlaces(world);
 export class CrewStage {
   constructor({ scene, world, race, cars, audio, quality, night }) {
     Object.assign(this, { race, cars, audio, vel: V(), at: V() }); const set = TRACK_FIRES[world.level.id] ?? { props: ['hay'], water: 'water' }; this.f = { pos: V(), tan: V(), right: V(), up: V() };

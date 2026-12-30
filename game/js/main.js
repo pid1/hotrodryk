@@ -49,7 +49,7 @@ const carInfo = id => CARS.find(c => c.id === id) ?? CARS[0], asPolice = s => !c
 /** what player n chose */
 const lookOf = n => (n ? { ...state, ...state.mate } : state);
 const sirenOn = n => sirenPick[n] ?? (race?.mode === 'police' || race?.mode === 'fire');
-function setSiren(n) { const has = hasSiren(n); if (has) cars[n].setSiren?.(sirenOn(n)); ui.setSiren(has, has && sirenOn(n), n); }
+function setSiren(n) { const has = hasSiren(n); if (has) cars[n].setSiren?.(sirenOn(n)); if (race.crew) { if (!n) for (const i of [0, 1]) ui.setSiren(has, has && sirenOn(0), i); } else ui.setSiren(has, has && sirenOn(n), n); } // one car: its lights are for whoever drives
 function toggleSiren(n = 0) { if (mode !== 'race' || paused || n >= race.players.length || !hasSiren(n)) return; sirenPick[n] = !sirenOn(n); setSiren(n); audio.sfx(sirenPick[n] ? 'sirenOn' : 'sirenOff'); }
 /** two people in one car: whoever isn't driving swaps seats with the key that is the siren for the driver */
 function crewKey(n) { const c = race?.crew; if (!(c?.seats > 1) || n === c.driver) return false; if (mode === 'race' && !paused) c.take('swap', n); return true; }
@@ -161,7 +161,7 @@ function chase(v, dt, rdt) {
   }
   if (v.fin > 0) { const a = .5 + v.fin * .55, r = 7.5 * (1 + tallness() * .45); T.frame(p.s, F); CP.copy(own.group.position); CL.copy(CP).addScaledVector(F.up, .55); CP.addScaledVector(F.right, Math.sin(a) * r * .8).addScaledVector(F.tan, Math.cos(a) * r).addScaledVector(F.up, 1.5 + Math.sin(v.fin * .4) * .6); const k = smoothstep(0, 1.1, v.fin); if (views.length > 1) camera.position.addScaledVector(F.tan, p.v * dt); /* no slow motion for two: ride along */ camera.position.lerpVectors(camera.position, CP, k < 1 ? k * .3 : 1); camera.up.copy(UP); camera.lookAt(CL); setFov(damp(camera.fov, 52, 3, rdt)); return; }
   const b = p.boosting ? 1 : p.padT > 0 ? .5 : 0; camS.d = damp(camS.d, p.d * .86, 5.5, dt); camS.h = damp(camS.h, p.h * (p.air ? .72 : .95), p.air ? 4.5 : 9, dt); camS.dist = damp(camS.dist, 6.1 + b * .9 + (p.air ? 1.6 : 0) - sp * .3, 4, dt); camS.fov = damp(camS.fov, 57 + sp * 11 + b * 13, 4.5, dt); camS.roll = damp(camS.roll, clamp(T.curvature(p.s) * 6 + p.steer * .035, -.07, .07), 4, dt); camS.lx = damp(camS.lx, T.curvature(p.s + 25) * 160, 3, dt);
-  const up = tallness(), tall = Math.max(0, own.dims.height - 1.25) + (crew?.grab ? .5 : 0); T.at(p.s - camS.dist * (1 + up * .32) - tall * 1.1, camS.d, 2.05 + up * .75 + tall * 1.05 + camS.h + (p.air ? .5 : 0), CP); // see over tall trucks
+  const up = tallness(), tall = Math.max(0, own.dims.height - 1.25) + (crew?.grab ? 1.1 : 0); T.at(p.s - camS.dist * (1 + up * .32) - tall * 1.1, camS.d, 2.05 + up * .75 + tall * 1.05 + camS.h + (p.air ? .5 : 0), CP); // see over tall trucks
   T.at(p.s + 13, p.d * lerp(.8, .93, up) + clamp(camS.lx, -1.6, 1.6), 1 - up * .9 + camS.h * .85, CL); v.shake = damp(v.shake, 0, 4.2, rdt); const a = v.shake * .16 + Math.max(0, sp - .62) * .03; CP.x += Math.sin(t * 71) * a; CP.y += Math.sin(t * 83 + 1) * a; CP.z += Math.cos(t * 67) * a; T.frame(p.s, F); camera.position.copy(CP); camera.up.copy(F.up).addScaledVector(F.right, camS.roll); camera.lookAt(CL); setFov(camS.fov);
 }
 const tallness = () => clamp((1.05 - camera.aspect) / .55); // 0 = wide screen, 1 = phone held upright

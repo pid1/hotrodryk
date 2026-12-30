@@ -324,3 +324,4 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 @media (max-height:500px){.hr-ui.touch-on .solo[data-mode=fire] .n0 .tool{width:84px;height:84px;right:calc(var(--sr) + 164px)}.hr-ui .hud[data-mode=fire] .left i{width:26px;height:26px}}
 @media (max-aspect-ratio:1/1){.hr-ui .hud[data-mode=fire] .left i{width:clamp(26px,7vw,48px);height:clamp(26px,7vw,48px)}.hr-ui.touch-on .solo[data-mode=fire] .n0 .tool{width:clamp(76px,19vw,120px);height:clamp(76px,19vw,120px);right:calc(var(--sr) + 4vw);bottom:calc(var(--sb) + 26px + clamp(132px,38vw,220px))}}
 .hr-ui.can2 .modes{gap:calc(15*var(--u));padding-right:calc(222*var(--u))}.hr-ui.can2 .mode{width:calc(168*var(--u))} /* four games and one-or-two cars in one row */
+@media (max-height:340px){.hr-ui .hud[data-mode=fire] .left{grid-template-columns:repeat(12,auto)}} /* one row, clear of the arrow */
