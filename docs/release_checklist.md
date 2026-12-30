@@ -4,6 +4,8 @@
 
 1. `npm run check:private`, then read the whole diff.
 2. Run the checks in [AGENTS.md](../AGENTS.md#checking-your-work) for what changed.
+   Always run everything the `check` job in `.github/workflows/ci.yml` runs, `node tools/company.mjs` included, **before** the tag. 1.3.0 went out with that one
+   failing (two simulated players were left alone on the road slightly too long; 1.4.0 fixed it).
 3. If a track or car changed how it looks: `node tools/cards.mjs` for the track's photo, then `node tools/press.mjs` for the README and website
    pictures. File names stay the same. Look at every picture: no real player's name, nothing in front of the car.
 4. If a track or car was added, renamed or removed, update these lists. They are the only places outside the game that name or count them:
