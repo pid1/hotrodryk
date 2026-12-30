@@ -1,0 +1,27 @@
+// Steam, smoke, spray and foam as soft lit billows; soft ground shadows under people and animals.
+import * as THREE from 'three'; import { fogUniforms } from '../../lib/atmosphere.js'; import { tileFbm, clamp, smoothstep } from '../../lib/noise.js'; import { SUN } from './lit.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), dyn = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.usage = THREE.DynamicDrawUsage; return a; };
+function puffTex() { const N = 96, D = new Uint8Array(N * N * 4), H = (u, v) => { const x = u * 2 - 1, y = v * 2 - 1, r = Math.hypot(x, y); return clamp((1 - r) * 1.5 + (tileFbm(u, v, 4, 5, 3) - .5) * 1.7 * (1 - r * .4)) * smoothstep(1, .8, r); }; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = (i + .5) / N, v = (j + .5) / N, e = 1 / N, h = H(u, v), x = u * 2 - 1, y = v * 2 - 1, o = (j * N + i) * 4; D[o] = clamp(((H(u - e, v) - H(u + e, v)) * 5 + x * .75) * .5 + .5) * 255; D[o + 1] = clamp(((H(u, v - e) - H(u, v + e)) * 5 + y * .75) * .5 + .5) * 255; D[o + 3] = smoothstep(.02, .75, h) * 255; } const t = new THREE.DataTexture(D, N, N); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
+export class Puffs {
+  constructor(n, root) {
+    this.n = n; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.a = dyn(n, 4); this.b = dyn(n, 4); this.c = dyn(n, 3); g.setAttribute('ia', this.a); g.setAttribute('ib', this.b); g.setAttribute('ic', this.c);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { ...fogUniforms(), t: { value: puffTex() }, L: { value: SUN } }, vertexShader: `attribute vec4 ia,ib; attribute vec3 ic; varying vec2 u; varying vec4 q; varying vec3 col,Lv; uniform vec3 L;
+#include <fog_pars_vertex>
+void main(){ u=position.xy*.5+.5; q=ib; col=ic; float c=cos(ib.y),s=sin(ib.y); vec4 mvPosition=viewMatrix*vec4(ia.xyz,1.); mvPosition.xy+=mat2(c,s,-s,c)*position.xy*ia.w; Lv=(viewMatrix*vec4(L,0.)).xyz; Lv.xy=mat2(c,-s,s,c)*Lv.xy; gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`, fragmentShader: `varying vec2 u; varying vec4 q; varying vec3 col,Lv; uniform sampler2D t;
+#include <common>
+#include <fog_pars_fragment>
+void main(){ vec4 p=texture2D(t,u); float a=smoothstep(q.w*.5,q.w*.5+.85,p.a)*q.x; if(a<.004) discard; vec3 n=vec3(p.xy*2.-1.,0.); n.z=sqrt(max(.05,1.-dot(n.xy,n.xy))); float l=smoothstep(-.45,1.,dot(normalize(n),Lv)), back=pow(max(0.,-Lv.z),3.)*(1.-p.a)*.5; vec3 c=col*(vec3(.52,.60,.76)*(.8+.2*n.y)+vec3(1.05,.98,.86)*(l*.75+.10+back)); gl_FragColor=vec4(c,a);
+#include <fog_fragment>
+}` });
+    this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'puffs'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 20; this.p = Array.from({ length: n }, () => ({ life: 0 })); this.k = 0; root.add(this.mesh);
+  }
+  emit(x, y, z, o) { const p = this.p[this.k++ % this.n]; Object.assign(p, { x, y, z, vx: 0, vy: 0, vz: 0, s0: 1, s1: 4, life: 3, a: .6, r: Math.random() * 6.28, vr: (Math.random() - .5) * .6, c: [1, 1, 1], drag: .6 }, o); p.max = p.life; }
+  update(dt) { let k = 0; const A = this.a.array, B = this.b.array, C = this.c.array; for (const p of this.p) { if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) continue; const f = Math.exp(-p.drag * dt), t = 1 - p.life / p.max, j = k * 4; p.vx *= f; p.vz *= f; p.vy *= Math.exp(-p.drag * .5 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.vr * dt; A[j] = p.x; A[j + 1] = p.y; A[j + 2] = p.z; A[j + 3] = p.s0 + (p.s1 - p.s0) * (1 - (1 - t) ** 1.8); B[j] = p.a * smoothstep(0, .06, t) * (1 - t) ** 1.2; B[j + 1] = p.r; B[j + 3] = t; C.set(p.c, k * 3); k++; } this.mesh.geometry.instanceCount = k; this.mesh.visible = k > 0; if (k) this.a.needsUpdate = this.b.needsUpdate = this.c.needsUpdate = true; }
+}
+/** long soft shadows under animals and people where the shadow map does not reach */
+export class Blobs {
+  constructor(n, root) { this.n = n; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.a = dyn(n, 4); g.setAttribute('ia', this.a); const l = Math.hypot(SUN.x, SUN.z), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { D: { value: new THREE.Vector2(-SUN.x / l, -SUN.z / l) } }, vertexShader: `attribute vec4 ia; uniform vec2 D; varying vec2 u; void main(){ u=position.xz; vec2 p=D*(position.x*1.7+1.25)*ia.w+vec2(-D.y,D.x)*position.z*.75*ia.w; gl_Position=projectionMatrix*viewMatrix*vec4(ia.x+p.x,ia.y+.09,ia.z+p.y,1.); }`, fragmentShader: `varying vec2 u; void main(){ float r=length(vec2(u.x,u.y)); float a=smoothstep(1.,.25,r)*.50; if(a<.01) discard; gl_FragColor=vec4(.10,.05,.06,a); }` }); this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'blobs'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; root.add(this.mesh); this.k = 0; }
+  start() { this.k = 0; } put(x, y, z, r) { if (this.k < this.n) this.a.array.set([x, y, z, r], this.k++ * 4); } end() { this.mesh.geometry.instanceCount = this.k; this.mesh.visible = this.k > 0; if (this.k) this.a.needsUpdate = true; }
+}

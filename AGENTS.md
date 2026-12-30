@@ -1,0 +1,296 @@
+# Hot Rodryk: guide for contributors
+
+Read this first, whether you are a person or an AI coding agent. It holds the design principles, the decisions already made, and how work is
+checked. [CONTRACT.md](CONTRACT.md) holds the code interfaces (levels, cars, UI, audio). If the two disagree, this file wins; fix the other one.
+
+## What this is
+
+An arcade racer that runs in a browser, made for a young child. It should feel like a big arcade cabinet: huge jumps, boosts, spectacular places.
+It exists because the games kids like in this genre are full of purchases and pressure. This one has none.
+The rules below follow from [Quiet Software](https://github.com/pid1/kunnandi/blob/main/articles/quiet_software.md): no ads, up-sells, gambling, gamification or
+addictive patterns. The engines may be loud; the software isn't.
+
+Three things decide every argument, in this order:
+
+1. **A small child can enjoy it alone.** Pressing GO is enough: the car drives itself and he still wins.
+2. **It looks spectacular.** Aim for a AAA mobile racer, not "good for a web page".
+3. **It runs smoothly on the device in his hands,** which is often a phone.
+
+## Never
+
+- No shop, currency, ads, loot, energy, timers, streaks, unlocks, accounts, external links or "come back tomorrow". Every car, color and track is
+  available from the start.
+- No tracking or analytics. The public game sends nothing and has no code that could. [Performance metrics](#performance-metrics) exist only in copies
+  people run themselves.
+- No copying. No real car makers, models, badges, grilles or liveries; nothing lifted from another game; no existing characters or tunes.
+  "A rally car in the spirit of a famous one" means its own shape, name and livery. Genre ideas (nitro, ramps, neon city) are fine.
+- No downloaded assets, fonts or CDNs, and no network requests to anyone else. Models, textures, music and sound are all generated in code.
+- Nothing scary, violent or sad. Creatures are big and exciting, never threatening. Smashed rivals tumble away and carry on.
+- Nothing private in the repository. See below.
+
+## This is a public repository
+
+Treat everything committed, pushed, or written in an issue, pull request or commit message as published to the world for good. Deleting it later
+doesn't take it back: history, forks and caches keep it. This applies to every person and every AI session, on every commit.
+
+**Never include**
+- Names, addresses, emails, photos, routines or any other detail about the maintainer's family, players or contributors. The game's title and default
+  name setting contain a first name: leave it there, add nothing to it, and don't explain whose it is.
+- Passwords, keys, tokens, account or zone ids, `.env` files, private hostnames, home-network addresses, device names or ids.
+- Local paths such as a home folder, raw performance metrics, logs, or screenshots showing a desktop, browser tabs, bookmarks or notifications.
+- Anything learned from a private conversation, another project, or a connected account (mail, calendar, chat), even if it seems harmless.
+- Text, code or art you don't have the right to share under this project's license.
+
+**Before every commit**
+1. Read the whole diff and the list of new files, including pictures and their metadata. Add files by name, not with `git add -A`.
+2. Run `npm run check:private`. Then search the diff yourself for the items above, and prove the search works by first finding something you know is there.
+3. Write the commit message and pull request for strangers. Describe the change, not who asked for it or why at home.
+4. If unsure, leave it out and ask the maintainer.
+
+If something private does get in, stop and tell the maintainer straight away. Don't try to hide it with another commit; a leaked key must be replaced.
+
+## Design principles
+
+**Play**
+- One big button (boost) and optional steering. Every new feature must work for someone who never touches it.
+- With "always wins" on (the default), the player wins every race, including hands-off or holding one direction. This is tested, not hoped for.
+- Obstacles and set pieces never block, stop or punish. The T. rex is driven *between the legs* of.
+- Self-driving and "always wins" are switches behind the gear, for a grown-up to turn off later.
+
+**On screen during a race**
+- Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and steering arrows on touch devices.
+- Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
+- Arrows appear only on touch devices. Wide screen: level with each other, vertically centered at the left and right edges. Upright: one row at the
+  bottom, left arrow, boost, right arrow.
+- Upright and wide are both fully supported. Never ask the player to rotate the device.
+- Controls are for small fingers: 72 px minimum for main controls, 44 px for paint swatches. Icons before words; he may not read yet.
+
+**Cars**
+- Each is a clear, different category with a silhouette a child can name. All cars share the same colors and finishes.
+- Realistic construction, finished edges. Check from ground level: nothing floating, spiky or sticking out under bumpers, sills and arches.
+- Effects belong to the car. Flames leave the actual exhaust pipes, in that car's own colors, and stay lined up through turns, jumps and rolls.
+
+**Tracks**
+- Each is a real sense of place with one headline moment a child will shout about, timed so he always sees it, plus two or three smaller ones.
+- Research before building, especially for a culture or tradition. Write the notes in `docs/`, and depict it with respect, joy and accurate detail.
+  *Marigold Night* (Día de los Muertos) is about the art and architecture: marigolds, sugar skulls, papel picado, candlelight. It is a warm neon
+  night with no rain.
+- Give every stretch its own silhouette. The first canyon was rejected for repeating one balanced-rock shape; use a landmark once.
+- The canyon is **prehistoric Moab, Utah**: real arches and fins, volcanoes, lava rivers every car jumps over, dinosaurs walking about, a dirt road.
+  No train, no paving.
+- *Old West* has the train, cowboys, horses, a longhorn herd and comic bandits (no gunplay), and one easter egg: a UFO quietly borrowing a cow.
+- Boost flames **match the paint the player picked**, not the car, so every color choice changes the fire. Rivals follow their paint too.
+- Boost pickups are **glowing blue nitrous bottles** (they replaced lightning bolts), to match the nitrous-style boost flames. Our own label, no real brand.
+- The name in the logo and on signs comes from a grown-up setting (`lib/name.js`), "Rodryk" by default. Use `playerName()` for any new sign; never type a name
+  into a track. It stays on the device and must never go into performance metrics.
+- *Germany* is affectionate and incredibly silly: giant steins, pretzels, bratwursts, river jumps, Alps and alphorns, plus Omi and Opi (never "Oma and Opa") waving from a bench. No military or wartime
+  imagery, no real breweries or brands.
+- *America* is a cheerful Fourth of July postcard: landmarks, eagles, rockets and famous aircraft flying past. Aircraft are unarmed and only do air-show passes, never near buildings.
+  Presidents are long-gone historical ones, as friendly giants. No living politicians, parties, slogans or campaign imagery.
+- *Star Station* is a race around a space station above a planet, with rockets launching. Bright and exciting, never lonely or scary.
+- Easter eggs are welcome: small, funny, off to the side, never needed.
+- Things close to the road edge give the feeling of speed. Spend detail there before the horizon.
+
+### Decided already: don't bring these back
+Tried, then removed on request:
+
+| Removed | Why |
+|---|---|
+| Speedometer | Visual clutter |
+| Progress bar along the top | Noisy, did nothing useful |
+| "BIG AIR", "BARREL ROLL", "SMASH", "BOOST +1" pop-ups | Distracting. The effects and sounds stay |
+| Headlight beams on the road | Didn't look good. The lamps themselves still glow |
+| "Rotate your phone" message | Upright is supported |
+| Steering arrows on desktop | Not needed with a keyboard |
+
+## Running it
+
+Needs a current Node.js.
+
+```bash
+npm install
+```
+```bash
+npx playwright install chromium webkit
+```
+```bash
+npm start
+```
+
+Then open <http://localhost:5180>. There is no build step while developing: edit and refresh.
+
+| Command | What it does |
+|---|---|
+| `npm start` | Dev server for `game/` on port 5180. Most test tools expect it to be running |
+| `npm run build` | Writes `dist/web` (separate files) and `dist/hot-rodryk.html` (one offline file). Replaces `dist/`, so it also changes a running LAN copy |
+| `npm run lan` | Serves `dist/web` to your home network on port 8080, and collects performance metrics in a local file |
+| `npm run telemetry` | Shows what your own devices reported (`-- --watch` for live) |
+| `npm run build:site` | Builds the hosted version into `build/site` |
+| `npm run hosted` | Runs the hosted version on this computer |
+| `node tools/press.mjs` | Retakes every picture in the README and on the website. See [the release checklist](docs/release_checklist.md) |
+| `npm run check:private` | Looks for private details in everything git would include. Run before every commit |
+| `npm test` | Tests that the public builds send nothing, and that the home-network metrics tool follows its rules |
+
+URL switches: `?perf` shows speed readings, `?q=high|medium|low` forces quality, `?seed=5&fixed` makes a repeatable run. `game/viewer.html` shows a
+single car or a spot on a track; its options are listed at the top of the file. In the page, `window.__game` exposes the running game to tests.
+
+## Where things are
+
+```
+game/js/main.js        game loop, cameras, quality tiers, loading, wiring
+game/js/race.js        race rules, self-driving, rivals. No rendering, so it can be simulated quickly
+game/js/cars.js        car list, paint, wheels      cars/<id>.js = one design each; the rest of cars/ is the shared toolkit
+game/js/levels/<id>.js one track each, with its parts in levels/<id>/
+game/js/flames.js, fx.js   boost fire; smoke, sparks, light trails
+game/js/lib/           shared: road, track math, sky, atmosphere, noise, post-processing, world setup and clean-up
+game/js/ui/            menus and race display (HTML/CSS/SVG)       game/js/audio.js   all music and sound
+tools/                 servers, tests, measuring and screenshot scripts; each has a usage line at the top
+game/img/              photos of the tracks for the menu and loading screen, taken by tools/cards.mjs
+docs/                  research notes for cars and tracks, hosting, the release checklist; docs/media/ is taken by tools/press.mjs
+wrangler.toml          hosting (static files on Cloudflare)
+marketing/   facts and pictures for the landing page
+game/shots/, dist/, telemetry/   generated, not in git
+```
+
+**Adding a track:** see [Building a track](#building-a-track). In short: write `levels/<id>.js`; import it and add it to `LEVELS` in `main.js` (tests and
+tools read that list); write its song in `audio.js`; add it to `ui/demo.html`; and when it looks right, photograph it for the menu and loading screen
+with `node tools/cards.mjs`.
+
+**Adding a car:** write `cars/<id>.js`; add it to `DEFS` in `cars.js`; give it a flame size, pipe directions and light-trail positions in `FLAME` in
+`flames.js`; check it in the garage (tall ones move the camera), and with every finish. **Adding a paint:** add its fire to `FIRE` in the same file.
+
+## Building a track
+
+What we have learned building the others. `CONTRACT.md` has the technical interface.
+
+### Rules
+- **Own only your files:** `game/js/levels/<id>.js`, `game/js/levels/<id>/*`, `docs/<id>_research.md`, and screenshots in `game/shots` with your own prefix.
+  Need a shared change (`lib/`, `main.js`, `race.js`, `fx.js`)? Work around it and say exactly what you want in your report.
+- **Never break the game.** `main.js` imports every track, so one bad import stops everything for everybody. Write new files first, switch the track file to
+  them when they load, then `node --check` and a page load. If another track is broken, work in a scratch copy on a spare port with that import removed.
+- Everything is made in code. No downloads, real brands, copied characters, or real and family names. Signs with a name use `playerName()` from `lib/name.js`.
+- Do not commit, publish, or stop servers you didn't start. A dev server normally runs on http://localhost:5180.
+
+### Design
+- Research real places, machines, animals and light first. Note sources with links.
+- One lap is about 60 to 90 seconds. Plan 6 to 9 stretches, each with its own silhouette and a surprise. Use each landmark once: repeats were rejected.
+- One headline moment every lap, timed to the player so it is always seen. One small, funny easter egg off to the side.
+- Thrilling, bright and friendly. Never scary, sad or violent. Nothing can hurt, stop or slow the car, and nobody can fall off or get stuck.
+- The road reads instantly at speed: clear edges, clear bends. `levels/coast/roadskin.js` shows how a track gives the road its own surface.
+- Boost pickups are glowing blue bottles and flames match the car's paint: keep both easy to see.
+- Lamps and glows must not blow out to white. Nothing important hides behind the car or the boost button (bottom right).
+- Trees, animals and people look cheap most easily. Check them against photos, up close. Watch scale: some plants once came out 20 m tall by mistake.
+
+### Hooks
+`dust: [r,g,b]`, `dirt: true` (dust from the wheels everywhere), `night: true`; from what `build()` returns: `obstacles`, `rex`, `roarAt`, `update`. After the build, the game
+adds `onSfx(name)` to that object: call it from `update()` for one-off sounds in `audio.js`, sparingly.
+
+### Budgets
+Per frame in the real game with cars, at the worst view on the lap. `tools/perf.mjs` adds up calls across frames, so reset `renderer.info` yourself.
+
+| Quality | Draw calls | Triangles |
+|---|---|---|
+| High | 220 | 850k |
+| Medium | 140 | 450k |
+| Low | 90 | 220k |
+
+Cars and effects use most of the low budget, so the track alone should stay near **30 calls and 100k triangles on low**. Merge, instance, share one atlas, and animate
+crowds, plants and water on the GPU; `levels/muertos` is a good example. `build()` takes at most 12 s at 6x CPU slowdown (`tools/load.mjs`) and yields between
+steps. Memory must not grow (`tools/leak.mjs`).
+
+### Work loop
+At least 8 rounds of: change, capture, look critically, compare with photos and the best arcade racers. Useful: `tools/spot.mjs` (exact points on the lap, no
+banners), `tools/shot.mjs`, `tools/play.mjs`, `tools/boost.mjs`. Check high and low, wide and 390x844 upright. Keep commands under a minute, run a few checks at
+a time, and run timing measurements alone.
+
+Done means: `tools/sim.mjs <id>` wins 25/25 in all five "always wins" rows, `tools/e2e.mjs <number>` passes, `tools/leak.mjs` is flat, `tools/portrait.mjs 390x844` passes.
+
+### Reporting back
+For agents working for a lead: under 300 words: what is where (lap fractions), budgets per quality, tests with results, what you didn't test, what is weak, shared changes you'd like.
+
+### Menu picture and song
+- Cards and loading screens are **real photos of the track**, not drawings: drawings didn't show what the game looks like. Choose a spot with
+  `node tools/cards.mjs <id> try "<lap fractions>" <car> <paint>`, then take it by giving one fraction. Show the track's headline moment, with a car
+  whose paint stands out. Retake it whenever the track's look changes. Until a photo exists, the card falls back to a drawing in `ui/art.js`.
+- Every track has its own song in `audio.js`: original, or a tune old enough to be in the public domain, arranged by us (America plays the national anthem, Germany
+  splices four folk songs). Take the notes from a published score, never from memory, and list it in `docs/music_sources.md`. A section can use `bar: 12` for waltz time. Songs are checked by `node game/js/ui/dev/audio_test.mjs`.
+- The track row in the menu slides sideways, so any number of tracks fits.
+
+### Ultra quality
+Automatic picks Ultra only on very fast graphics cards (speed test under 1.5 ms). It is High drawn at up to 4K and scaled down, with finer light and shadow, full-detail
+rivals and longer sight. Tracks still receive `quality: 'high'`, plus `ultra: true`: use it to add density or reflections. Never make Ultra the only way something looks good.
+
+### Working in parallel
+One agent or person per track, each in its own files. The lead owns the shared files, reviews pictures as well as numbers, tests a clean copy without unfinished tracks,
+and ships each track as soon as it is ready instead of waiting for the others.
+
+## Performance
+
+Slowness on real devices has been the biggest complaint, so budgets are part of the design. Full frame, worst view on the lap, everything included:
+
+| Quality | Typical device | Draw calls | Triangles |
+|---|---|---|---|
+| high | desktop graphics card | 220 | 850k |
+| medium | laptop, strong tablet | 140 | 450k |
+| low | phone | 90 | 220k |
+
+- One car: high 70k triangles and 14 calls, low 15k and 6. Rivals always use the low version.
+- Check a whole lap with `node tools/budget.mjs <track> low` (and `medium`, `high`). A few spots are still over; don't add more. `tools/carcost.mjs` shows what the cars cost.
+- Rivals further off than `FAR` in `main.js` are drawn as one simple mesh (`cars/far.js`). A new car gets this by itself; compare it with the full one.
+- Phones are limited by **how many objects and triangles** are drawn, more than by resolution. Merge, instance and cull before lowering sharpness.
+- Loading: a track's `build()` stays under 12 s with the processor slowed 6× (`tools/load.mjs`), and yields between steps so the bar moves.
+- Everything a track uploads must be freed when leaving it. `lib/world.js` does this; `tools/leak.mjs` proves it.
+- Nothing should compile or upload for the first time during a race. Warm it up on the loading screen (`tools/start.mjs` finds the freezes).
+- Measure honestly: uncapped, at real screen sizes, old and new in the same minute, best of three, with nothing else running. "60 fps" from a small
+  capped window on a fast computer means nothing. `perf.mjs` and `ablate.mjs` time frames; confirm draw counts with `?perf`, because `perf.mjs` can
+  add them up across frames.
+
+### Performance metrics
+Real devices tell us more than a fast development machine. People who run the game themselves can collect readings on their own network:
+[docs/measuring.md](docs/measuring.md). The rules are strict because the players are children:
+
+- **Never in the public game.** The hosted and offline builds contain no metrics code, setting or address, and this project runs no collector. `npm test`
+  checks this. Don't add one.
+- In the copies that have it, it is off until someone turns it on. `npm run lan` starts it on through a visible flag, and says so.
+- Always show where readings are going. An address that came from a link is never saved.
+- Only what helps fix performance, from the fixed list in `metrics_schema.js`. Never names, free text, location, cookies or a lasting id. Adding a field needs
+  the maintainer's agreement and a change to docs/measuring.md.
+- Never commit the log or paste raw readings in public.
+
+Use these readings to choose what to fix.
+
+## Checking your work
+
+Look at it. Passing tests don't mean it looks right. Take screenshots, compare them with a photo or a top mobile racer, name the three weakest
+things, fix them, and repeat. Check wide and upright, high and low quality, straights and turns.
+
+With `npm start` running:
+
+| Changed | Run |
+|---|---|
+| Anything | `node tools/e2e.mjs 0`, then `1`, `2` and so on (one per track in `LEVELS`, safe to run together) |
+| Race rules or a track's route | `node tools/sim.mjs <track>`: every "always wins" row must be 25/25 |
+| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
+| Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
+| A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
+| Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
+| The name setting, logo or settings sheet | `node tools/name.mjs` |
+| The kinds-of-car row, or adding a car | `node tools/classes.mjs` |
+| Performance metrics or hosting | `npm test` |
+| Boost or flames | `node tools/boost.mjs <car> <track>`; `node tools/flames.mjs <car> <track>` for all twelve paints |
+| A build | `node tools/boot.mjs <url or file>` (Chromium and WebKit) |
+
+The tools start Chromium with Mac graphics settings (`--use-angle=metal`); on Linux or Windows change that flag. Simulators and emulated phones are
+not real phones: say so when something hasn't been tried on one.
+
+Fix a failing test's cause. Change the test only when the design really changed, and say which decision changed it.
+
+## Working together
+
+- Keep changes focused. Several people or agents may be working at once: edit only the files your task needs, and say so if you need a shared one
+  (`lib/`, `main.js`, `race.js`).
+- Don't add dependencies or a build step for development without agreeing it first.
+- Agents: don't commit, push, publish or deploy unless the maintainer asks, and follow [the public repository rules](#this-is-a-public-repository)
+  every time you do. Stop only processes you started. Ask before deleting something you didn't make.
+- Report plainly: what changed, what you tested, what you didn't, and what is still weak.
+- When the maintainer makes a design decision, add it here in the same change, so nobody has to say it twice.

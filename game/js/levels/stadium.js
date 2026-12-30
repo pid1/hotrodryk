@@ -1,0 +1,4 @@
+// MONSTER STADIUM: a night of crushed cars, stunt trucks and a very loud crowd. Research and sources: docs/stadium_research.md. The parts live in stadium/.
+import { route } from "./stadium/route.js"; import { build } from "./stadium/build.js";
+export default { id: 'stadium', name: 'Monster Stadium', tagline: 'Crushed cars, giant trucks and a roaring crowd', swatch: ['#ff5a1f', '#ffd23a', '#3b2a7a'], laps: 2, music: 'stadium', night: true, dirt: true, dust: [.5, .34, .2], track: { points: route(), width: 17, bank: .35 },
+  ramps: [{ at: .1615, d: 0, width: 10, len: 85, height: 3.2 }, { at: .405 }, { at: .572 }, { at: .745 }], pads: [{ at: .105, d: 2 }, { at: .245, d: -3 }, { at: .5, d: 3 }, { at: .66, d: -3 }, { at: .87, d: 0 }], road: { asphalt: 0x6b4a30, line: 0xb98a5c, edge: 0xffb74d }, rampStyle: { glow: 0xe0480c, body: 0x5a2a78 }, padStyle: { color: 0x14b8c8 }, build };

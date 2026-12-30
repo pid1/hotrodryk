@@ -1,0 +1,6 @@
+// node tools/leak.mjs [url]  cycles tracks twice; memory for the SAME track must not grow between rounds
+import { chromium } from 'playwright'; import { LEVEL_IDS } from './levels.mjs'; const url = process.argv[2] ?? 'http://localhost:5180/'; const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto(url + '?q=low'); await p.waitForFunction('window.__game?.mode==="menu"'); await p.waitForTimeout(4000);
+const ids = (process.argv[3]?.split(',') ?? LEVEL_IDS), rounds = +(process.argv[4] ?? 3), R = {};
+for (let r = 0; r < rounds; r++) for (const id of ids) { await p.evaluate(i => { __game.start({ levelId: i }); }, id); await p.waitForFunction('__game.mode==="race"', null, { timeout: 60000 }); await p.evaluate('__game.skip(5)'); await p.waitForTimeout(150); (R[id] ??= []).push(await p.evaluate('[__game.info.memory.textures,__game.info.memory.geometries]')); }
+for (const id in R) { const a = R[id], g = a.at(-1).map((v, i) => v - a[1][i]); console.log(g.some(v => v > 6) ? 'GROWS' : 'ok   ', id, JSON.stringify(a)); }
+await b.close();

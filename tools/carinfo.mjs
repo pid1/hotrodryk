@@ -1,0 +1,4 @@
+import { chromium } from 'playwright'; const port = process.argv[2] ?? '5180', ids = process.argv[3]?.split(',');
+const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto(`http://localhost:${port}/viewer.html?car=blazewing`); await p.waitForFunction('window.READY');
+console.log(await p.evaluate(async (ids) => { const m = await import('./js/cars.js'), o = []; for (const c of m.CARS) { if (ids && !ids.includes(c.id)) continue; for (const q of ['high', 'low']) { const k = m.createCar(c.id, { quality: q }), i = k.info; o.push(`${c.id} ${q}: total ${i.total} paint ${i.paint} parts ${i.parts} glass ${i.glass} tyre ${i.tyre} rim ${i.rim} cal ${i.caliper} build ${i.build | 0}ms`); k.dispose(); } } return o.join('\n'); }, ids)); await b.close();

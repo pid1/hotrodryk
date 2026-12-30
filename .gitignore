@@ -1,0 +1,26 @@
+node_modules/
+.DS_Store
+
+# generated
+/dist/
+/build/
+/game/shots/
+/.wrangler/
+
+# reports from real devices: never commit these
+/telemetry/
+*.jsonl
+*.log
+
+# secrets and local settings
+.env
+.env.*
+.dev.vars*
+.claude/settings.local.json
+.claude/worktrees/
+
+# editors
+.vscode/
+.idea/
+*.swp
+*~

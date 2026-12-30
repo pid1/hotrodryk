@@ -1,0 +1,21 @@
+// tiny static server: node tools/serve.mjs [port] [dir] [host] [--telemetry] [--metrics-on]   host 0.0.0.0 = whole LAN; GETs files inside dir only.
+// --telemetry: also accepts performance metrics at /metrics, from this page or from a copy of the game on another computer in the home, and appends
+//   them to telemetry/log.jsonl. Write-only over the network; read them with tools/telemetry.mjs. See docs/measuring.md
+// --metrics-on: "Send performance metrics" starts switched on for pages from this server. Without it, it starts off.
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { clean, MAX_BYTES } from '../game/js/metrics_schema.js';
+const tel = process.argv.includes('--telemetry'), started = process.argv.includes('--metrics-on'), A = process.argv.filter(a => !a.startsWith('--')), home = path.resolve(fileURLToPath(new URL('..', import.meta.url))), root = path.resolve(home, A[3] ?? 'game'), port = +(A[2] ?? 5180), T = { html: 'text/html', webp: 'image/webp', svg: 'image/svg+xml', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', mp3: 'audio/mpeg' };
+const LOG = process.env.METRICS_LOG || home + '/telemetry/log.jsonl', MAX = 30e6; if (tel) fs.mkdirSync(path.dirname(LOG), { recursive: true }); let budget = 400; setInterval(() => budget = 400, 60000).unref();
+// which pages may send: this server's own, and ones served from this computer or a home network. A website out on the internet can't fill the log
+const near = o => { try { const { protocol, hostname: h } = new URL(o); return /^https?:$/.test(protocol) && (h === 'localhost' || h === '[::1]' || !/[.:]/.test(h) || /\.(local|lan|home\.arpa)$/.test(h) || /^(127|10)\.\d+\.\d+\.\d+$|^192\.168\.\d+\.\d+$|^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(h)); } catch { return false; } };
+function collect(q, r) {
+  const o = q.headers.origin; if (o && o !== 'http://' + q.headers.host && !near(o)) return r.writeHead(403).end(); if (o) { r.setHeader('access-control-allow-origin', o); r.setHeader('vary', 'origin'); }
+  if (q.method === 'OPTIONS') return r.writeHead(204, { 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-allow-private-network': 'true', 'access-control-max-age': '600' }).end();
+  if (!/^application\/json/.test(q.headers['content-type'] ?? '')) return r.writeHead(403).end(); if (--budget < 0) return r.writeHead(429).end(); let b = '', big = false;
+  q.setEncoding('utf8'); q.on('data', d => { b += d; if (b.length > MAX_BYTES && !big) { big = true; r.writeHead(413).end(); q.destroy(); } }); q.on('error', () => { }); q.on('end', () => { if (big) return; let a; try { a = JSON.parse(b); } catch { return r.writeHead(400).end(); } a = clean(a); if (!a) return r.writeHead(400).end();
+    try { if (fs.existsSync(LOG) && fs.statSync(LOG).size > MAX) fs.renameSync(LOG, LOG + '.old'); fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), ...a }) + '\n'); } catch (e) { console.error(e.message); } r.writeHead(204).end(); });
+}
+http.createServer((q, r) => {
+  let p; try { p = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { return r.writeHead(400).end(); } if (tel && p === '/metrics' && (q.method === 'POST' || q.method === 'OPTIONS')) return collect(q, r); if (q.method !== 'GET' && q.method !== 'HEAD') return r.writeHead(405).end();
+  const f = path.join(root, p.replace(/\/$/, '/index.html')); if (!f.startsWith(root + path.sep)) return r.writeHead(403).end();
+  fs.readFile(f, (e, b) => { if (e) return r.writeHead(404).end(); if (started && f === root + '/index.html') b = b.toString().replace('<head>', '<head><meta name="metrics" content="on">'); r.writeHead(200, { 'content-type': T[f.split('.').pop()] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(b); });
+}).listen(port, A[4] ?? '127.0.0.1', () => console.log('http://localhost:' + port + (tel ? `\nPerformance metrics: collecting at http://localhost:${port}/metrics, written to ${LOG} on this computer.` : '') + (started ? '\nPerformance metrics are ON for every device that opens this copy. Turn them off on a device behind the gear, or start without --metrics-on.' : tel ? '\nEach device sends nothing until someone turns it on behind the gear.' : '')));

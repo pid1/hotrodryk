@@ -1,0 +1,39 @@
+{
+ "name": "hot-rodryk",
+ "version": "1.0.0",
+ "description": "An arcade racing game for young children that runs in a browser. No purchases, ads or tracking.",
+ "scripts": {
+  "start": "node tools/serve.mjs 5180",
+  "sim": "node tools/sim.mjs",
+  "build": "node tools/build.mjs",
+  "lan": "node tools/serve.mjs 8080 dist/web 0.0.0.0 --telemetry --metrics-on",
+  "telemetry": "node tools/telemetry.mjs",
+  "build:site": "node tools/build.mjs build/site --site",
+  "hosted": "wrangler dev",
+  "test": "node --test tools/test/*.test.mjs",
+  "check:private": "node tools/private_check.mjs",
+  "deploy": "wrangler deploy"
+ },
+ "keywords": [
+  "game",
+  "racing",
+  "arcade",
+  "kids",
+  "children",
+  "threejs",
+  "webgl",
+  "browser-game"
+ ],
+ "author": "Jonathan Roemer",
+ "license": "BSD-3-Clause",
+ "type": "module",
+ "dependencies": {
+  "three": "0.187.0"
+ },
+ "devDependencies": {
+  "esbuild": "0.28.2",
+  "playwright": "1.66.0",
+  "wrangler": "4.176.0"
+ },
+ "private": true
+}

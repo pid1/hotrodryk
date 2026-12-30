@@ -1,0 +1,24 @@
+# The hosted game: static files on Cloudflare. There is no server code, no database and nothing that collects.
+#
+# This is the ONE place that sets the public address of the game. The build reads it below. To rename, change "hotrodryk" everywhere in one go:
+#   grep -rl hotrodryk . --exclude-dir=node_modules --exclude-dir=.git
+name = "hotrodryk"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Writes build/site. It never touches dist/, which may be in use by `npm run lan`.
+[build]
+command = "npm run build:site"
+
+[assets]
+directory = "./build/site"
+not_found_handling = "404-page"
+
+# Off on purpose: the project keeps no request logs.
+[observability]
+enabled = false
+
+[[routes]]
+pattern = "hotrodryk-app.pid1.space"
+custom_domain = true

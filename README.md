@@ -1,0 +1,134 @@
+<p align="center"><a href="https://hotrodryk-app.pid1.space"><img src="docs/media/banner.jpg" alt="Hot Rodryk: a yellow truck with flaming exhausts chasing a giant T. rex through red rock country" width="880"></a></p>
+
+<h3 align="center">A racing game where you drive between a T. rex's legs, and nobody asks for your credit card.</h3>
+
+<p align="center"><a href="https://hotrodryk-app.pid1.space"><img src="docs/media/play.svg" alt="Play Hot Rodryk in your browser" width="260"></a></p>
+
+<p align="center">Free. Runs in the browser on a phone, tablet or computer. Nothing to install.</p>
+
+<p align="center"><img src="docs/media/hero.jpg" alt="A green monster truck with flames shooting from its stacks races toward an erupting volcano" width="880"></p>
+
+| | |
+|:---:|:---:|
+| ![An orange car racing under a glowing lantern dragon in a neon city](docs/media/dragon.jpg) | ![A red truck racing under giant ketchup and mustard bottles](docs/media/sausage.jpg) |
+| ![A purple hot rod under a flying spirit jaguar, between fields of marigolds](docs/media/jaguar.jpg) | ![A pink race car on a space station above a planet](docs/media/space.jpg) |
+| ![A green monster truck heading for red rock arches](docs/media/arches.jpg) | ![A blue hot rod on a dirt road while a flying saucer borrows a cow](docs/media/ufo.jpg) |
+
+## About this game
+
+Pick a car. Paint it any color you like. Press **GO**.
+
+That's the whole tutorial. The car steers itself, the ramps are enormous, and the big flame button makes everything faster and more on fire. Somewhere
+around the next bend there's a volcano, a dragon made of lanterns, or a pretzel the size of a house.
+
+Hot Rodryk is made for kids who are too small to read and too fast to wait. It was vibe-coded with AI by a dad for his kid, and now it's yours too.
+
+<p align="center"><img src="docs/media/clip.gif" alt="An orange car jumps off a bridge ramp and flips while a whale leaps out of the sea beside it" width="560"></p>
+
+## What's in it
+
+- **Press GO and it drives itself.** Steering is optional. So is reading.
+- **The player always wins,** unless a grown-up says otherwise.
+- **Blue nitrous bottles.** Drive through them, fill the boost, light the fuse.
+- **Flames that match your paint.** Green car, green fire. Pink car, pink fire. This is important.
+- **Jumps, flips and barrel rolls.** Bumped rivals tumble away and carry on racing.
+- **A T. rex** you drive underneath. It's fine about it.
+- **A UFO** quietly borrowing a cow. Nobody in the Old West has noticed.
+- **A very long dachshund.** You'll know it when you see it.
+- **Your own name on the logo** and on signs around the tracks. It's behind the gear.
+
+## The tracks
+
+| | |
+|---|---|
+| ![](game/img/coast.webp)<br>**Sunbolt Coast.** Palm trees, sea cliffs and one very big splash. | ![](game/img/neon.webp)<br>**Lantern Harbour.** Neon rain, a river of lights and a flying lantern dragon. |
+| ![](game/img/canyon.webp)<br>**Dino Lava Leap.** Volcanoes, stone arches, dinosaurs, and rivers of lava to jump. | ![](game/img/muertos.webp)<br>**Marigold Night.** Glowing flowers, sugar skulls and a flying spirit jaguar. |
+| ![](game/img/west.webp)<br>**Thunder Gulch.** Race the steam train, spot the bandits, watch the sky. | ![](game/img/space.webp)<br>**Star Station.** Rockets, robots and a race above the world. |
+| ![](game/img/reef.webp)<br>**Undersea City.** Splash into the city under the sea. | ![](game/img/snow.webp)<br>**Snowy Peak.** Race the avalanche under the northern lights. |
+| ![](game/img/site.webp)<br>**Construction Site.** Diggers, a wrecking ball and the biggest jump of all. | ![](game/img/stadium.webp)<br>**Monster Stadium.** Crushed cars, giant trucks and a roaring crowd. |
+| ![](game/img/germany.webp)<br>**Wurst Case Scenario.** Pretzels, polka and a very, very long dachshund. | ![](game/img/america.webp)<br>**Star-Spangled Speedway.** Presidents in sunglasses, a rocket launch and a very big pie. |
+
+## The cars
+
+<p align="center"><img src="docs/media/cars.jpg" alt="The garage lineup: two hypercars, a hot rod, a muscle car with a chrome grin, a rally car, an off-roader, and three monster trucks shaped like a dinosaur, a woolly mammoth and a crab" width="880"></p>
+
+Pick a kind first: Hypercars, Muscle & Hot Rods, Rally & Off-Road, and Monster Trucks. Then pick the one that looks fastest to you. All of them are original, all of them come in
+every color, and all of them are there from the start.
+
+## Controls
+
+| | Touch | Keyboard |
+|---|---|---|
+| Boost | The big flame button | Space, Enter, Up or W |
+| Steer (optional) | The arrow buttons | Left and Right, or A and D |
+| Pause | The button at the top right | Esc or P |
+| Choose a kind of car | Tap its name | Keep pressing Left or Right |
+| Choose a car | Arrow buttons, or swipe | Left and Right |
+| Choose a track | Tap its picture | Up and Down |
+| Start | GO | Space or Enter |
+
+Phones and tablets work upright or sideways.
+
+## For grown-ups
+
+- **Nothing to buy.** No shop, no coins, no unlocks.
+- **No ads, no accounts, no tracking.**
+- **No daily rewards, streaks or notifications.** When the race is over, it's over.
+- **Behind the gear:** turn off self-driving or always-wins when your racer is ready, set the name, mute the music, lower the picture quality.
+- **It collects nothing.** The game sends nothing, to us or anyone else. The whole [privacy page](PRIVACY.md) takes a minute to read.
+
+It needs a browser with WebGL 2, which most have had for years. It has been played on iPhone, Mac and Linux. Windows and real Android phones haven't been
+tried yet, so if you have one, tell us how it goes.
+
+## Why it's like this
+
+The engines are loud. The software is quiet.
+
+[Quiet software](https://github.com/pid1/kunnandi/blob/main/articles/quiet_software.md) has no ads, no up-sells, no gambling, and no "exploitative,
+manipulative, or addictive design patterns". The free racing games kids love tend to be built out of exactly those, and the noise costs the most in
+things children touch. So this one leaves them out: nothing to buy, no coins, no streaks, no daily anything, no accounts, and nothing sent to anyone.
+
+The article ends with the useful part: "If the market does not provide it, we can build it ourselves." With AI, a parent can. One did.
+
+## Make it yours
+
+Your kid has different opinions about dinosaurs. Good. Take this and build the one they need.
+
+- **Two minutes:** open the gear and put your kid's name on the logo and the signs.
+- **An evening:** fork it, change the colors, move the ramps, make the T. rex bigger.
+- **A weekend:** [add a track](docs/building_a_track.md) or a car. Submarine level? Moon buggy? Garbage trucks?
+- **Then share it,** if you like. Pull requests are welcome, and so are ideas from people who can't tie their shoes yet.
+
+Point your favorite AI coding tool at [AGENTS.md](AGENTS.md). It explains how everything works and what the game will never do. People should start with
+[CONTRIBUTING.md](CONTRIBUTING.md), which is shorter.
+
+## Under the hood
+
+You need a current [Node.js](https://nodejs.org) (it's developed on version 26).
+
+```bash
+npm install
+npm start
+```
+
+Open <http://localhost:5180>, edit a file, refresh. There is no build step while you work.
+
+```bash
+npm run build
+```
+
+That makes `dist/hot-rodryk.html`, the whole game in one file. Double-click it on a plane.
+
+| Folder | What's inside |
+|---|---|
+| `game/` | The game. `js/levels` has the tracks, `js/cars` has the cars |
+| `tools/` | Servers, tests and screenshot scripts |
+| `docs/` | Research notes, [building a track](docs/building_a_track.md), [hosting your own copy](docs/hosting.md), [measuring performance on your own network](docs/measuring.md) |
+
+It's JavaScript and [three.js](https://threejs.org). The models, textures, music and sounds are made in code, so there are no asset files to hunt for.
+The tests are listed in [AGENTS.md](AGENTS.md#checking-your-work).
+
+## License
+
+[BSD 3-Clause](LICENSE): use it, change it, share it, keep the notice. three.js and one library inside it have their own licenses, in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

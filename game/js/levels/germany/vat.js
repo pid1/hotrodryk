@@ -1,0 +1,49 @@
+// Animated creatures without bones: every pose of every clip is modelled on the CPU while loading, stored in one float texture, and played back per instance in the vertex shader. One draw call per species.
+import * as THREE from 'three'; import { lit } from './lit.js'; import { hex } from './kit.js';
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], len = a => Math.hypot(a[0], a[1], a[2]), nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** records rings of points. The same calls must be made for every pose, so the surface always has the same triangles. */
+export class Sculpt {
+  constructor() { this.first = true; this.I = []; this.part = []; this.ao = []; this.begin(); }
+  begin() { this.P = []; this.part.length = 0; this.ao.length = 0; }
+  pt(p, part, ao) { this.P.push(p[0], p[1], p[2]); this.part.push(part); this.ao.push(ao); return this.P.length / 3 - 1; }
+  /** rings: [centre, side axis, up axis, rx, ryUp, ryDown?, part?, ao?] ; n points around; closed ends */
+  tube(R, part, n, { cap0 = true, cap1 = true, ao = 1, sq = 1 } = {}) {
+    const o = this.P.length / 3; for (const r of R) { const [c, a, b, rx, ru, rd = ru, pt = part, A = ao] = r; for (let k = 0; k < n; k++) { const t = k / n * Math.PI * 2, s = Math.sin(t), q = Math.cos(t), x = Math.sign(s) * Math.abs(s) ** sq * rx, y = Math.sign(q) * Math.abs(q) ** sq * (q > 0 ? ru : rd); this.pt([c[0] + a[0] * x + b[0] * y, c[1] + a[1] * x + b[1] * y, c[2] + a[2] * x + b[2] * y], pt, A * (.80 + .20 * (q * .5 + .5))); } }
+    const m = R.length, flip = this.first && R.reduce((s, r, j) => j ? s + dot(cross(r[1], r[2]), sub(r[0], R[j - 1][0])) : 0, 0) > 0; if (this.first) for (let j = 0; j < m - 1; j++) for (let k = 0; k < n; k++) { const a = o + j * n + k, b = o + j * n + (k + 1) % n, c = a + n, d = b + n; flip ? this.I.push(a, c, b, b, c, d) : this.I.push(a, b, c, b, d, c); }
+    for (const [e, j] of [[cap0, 0], [cap1, m - 1]]) if (e) { const r = R[j], q = this.pt(r[0], r[6] ?? part, r[7] ?? ao); if (this.first) for (let k = 0; k < n; k++) { const a = o + j * n + k, b = o + j * n + (k + 1) % n; (j > 0) !== flip ? this.I.push(a, b, q) : this.I.push(b, a, q); } } return this;
+  }
+  /** tube along joints p[] with radii r[] (number or [side, front]) ; side = side axis */
+  limb(p, r, part, n, side, o = {}) { const R = p.map((c, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], t = nrm(sub(b, a)), f = nrm(cross(t, side)), s = nrm(cross(f, t)), q = r[i]; return [c, s, f, q[0] ?? q, q[1] ?? q, q[1] ?? q, o.parts?.[i] ?? part, o.aos?.[i] ?? 1]; }); return this.tube(R, part, n, o); }
+  ball(c, r, part, n = 6, k = 4, sy = 1, sz = 1) { const R = []; for (let j = 0; j <= k; j++) { const a = -Math.PI / 2 + Math.PI * j / k, q = Math.max(.02, Math.cos(a)) * r; R.push([[c[0], c[1] + Math.sin(a) * r * sy, c[2]], [0, 0, 1], [1, 0, 0], q * sz, q, q]); } return this.tube(R, part, n, { cap0: false, cap1: false }); }
+  /** open strip of quads between two point rows, both faces */
+  strip(A, B, part, ao = 1) { const o = this.P.length / 3, n = A.length; for (let s = 0; s < 2; s++) for (let i = 0; i < n; i++) { this.pt(A[i], part, ao); this.pt(B[i], part, ao); } if (this.first) for (let i = 0; i < n - 1; i++) { const q = o + i * 2, w = o + n * 2 + i * 2; this.I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2, w, w + 2, w + 1, w + 1, w + 2, w + 3); } return this; }
+}
+export const NF = 16; // poses per clip
+/** make(sculpt, clip, phase 0-1). clips = number of clips. Returns {geo, tex, uniforms, F} */
+export function bakePoses(make, clips, frames = NF) {
+  const S = new Sculpt(); let nv = 0, D, N; for (let c = 0; c < clips; c++) for (let f = 0; f < frames; f++) {
+    S.begin(); make(S, c, f / frames); if (S.first) { nv = S.P.length / 3; D = new Float32Array(nv * clips * frames * 4); N = new Float32Array(nv * 3); S.first = false; S.rest = S.P.slice(); } if (S.P.length / 3 !== nv) throw new Error(`pose ${c}/${f}: ${S.P.length / 3} points, expected ${nv}`);
+    N.fill(0); const P = S.P, I = S.I; for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3, b = I[k + 1] * 3, d = I[k + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[a], vy = P[d + 1] - P[a + 1], vz = P[d + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const q of [a, b, d]) { N[q] += x; N[q + 1] += y; N[q + 2] += z; } }
+    const o = (c * frames + f) * nv * 4; for (let i = 0; i < nv; i++) { let x = N[i * 3], y = N[i * 3 + 1], z = N[i * 3 + 2]; const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= l; y /= l; z /= l; if (z < 0) { const a = (1 - Math.abs(y)) * (x < 0 ? -1 : 1), b = (1 - Math.abs(x)) * (y < 0 ? -1 : 1); x = a; y = b; } D[o + i * 4] = P[i * 3]; D[o + i * 4 + 1] = P[i * 3 + 1]; D[o + i * 4 + 2] = P[i * 3 + 2]; D[o + i * 4 + 3] = Math.round((x * .5 + .5) * 255) * 256 + Math.round((y * .5 + .5) * 255); }
+  }
+  const tex = new THREE.DataTexture(D, nv, clips * frames, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(S.rest, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(nv * 3).fill(1), 3, true)); g.setAttribute('part', new THREE.Float32BufferAttribute(S.part.flatMap((p, i) => [p, S.ao[i]]), 2)); g.setIndex(S.I); return { geo: g, tex, frames };
+}
+/** rows of 16 colours ('#hex' or [hex, pattern 0-1]) -> palette texture */
+export function palette(rows) { const D = new Uint8Array(rows.length * 16 * 4); rows.forEach((r, j) => { for (let i = 0; i < 16; i++) { const e = r[i] ?? '#888888', h = Array.isArray(e) ? e[0] : e, c = hex(h), o = (j * 16 + i) * 4; for (let k = 0; k < 3; k++) D[o + k] = Math.sqrt(c[k]) * 255; D[o + 3] = Array.isArray(e) ? e[1] * 255 : 0; } }); const t = new THREE.DataTexture(D, 16, rows.length, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
+const PLAY = `ivec2 q=ivec2(gl_VertexID,int(iA.x+.5)*FR); float ph=fract(iA.y)*float(FR); int f0=int(ph), f1=f0+1==FR?0:f0+1; vec4 A=texelFetch(tV,q+ivec2(0,f0),0), B=texelFetch(tV,q+ivec2(0,f1),0); float ft=fract(ph); transformed=mix(A.xyz,B.xyz,ft);`;
+export class Herd {
+  /** n instances of a baked creature. rows = palettes */
+  constructor(baked, rows, n, { bake, noise, low, cast = false, name }) {
+    const g = this.g = baked.geo.clone(), U = { tV: { value: baked.tex }, tPal: { value: palette(rows) }, tNz: { value: noise } }; this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.a.usage = THREE.DynamicDrawUsage; g.setAttribute('iA', this.a); const dec = `#define FR ${baked.frames}\nattribute vec2 part; attribute vec4 iA; uniform sampler2D tV,tPal; vec3 oct(float w){ vec2 e=vec2(floor(w/256.),mod(w,256.))/255.*2.-1.; vec3 v=vec3(e,1.-abs(e.x)-abs(e.y)); if(v.z<0.) v.xy=(1.-abs(v.yx))*vec2(v.x<0.?-1.:1.,v.y<0.?-1.:1.); return normalize(v); }`;
+    const m = lit(bake, 'herd' + low, { uniforms: U, wrap: .22, vp: dec + ' varying vec4 vC2; varying vec3 vC3,vRe; varying float vAo;', vb: PLAY + ' objectNormal=normalize(mix(oct(A.w),oct(B.w),ft)); int rw=int(iA.z+.5); vC2=texelFetch(tPal,ivec2(int(part.x+.5),rw),0); vC2.rgb*=vC2.rgb; vC3=texelFetch(tPal,ivec2(15,rw),0).rgb; vC3*=vC3; vRe=position+vec3(iA.w*3.7,iA.w*1.9,iA.w*5.3); vAo=part.y;',
+      fp: 'varying vec4 vC2; varying vec3 vC3,vRe; varying float vAo; uniform sampler2D tNz;', fa: `vec3 cc=vC2.rgb; if(vC2.a>.01){ float n=texture2D(tNz,vRe.zy*.17+vRe.x*.05).r*.72+texture2D(tNz,vRe.yz*.45+vRe.x*.13).g*.32; cc=mix(cc,vC3,smoothstep(1.02-vC2.a,1.06-vC2.a,n)); } diffuseColor.rgb=cc*(.88+.24*texture2D(tNz,vRe.zy*1.3+vRe.x).g);`, ao: 'vAo*(.62+.38*smoothstep(-1.,.4,wN.y))' });
+    const o = this.mesh = new THREE.InstancedMesh(g, m, n); o.name = name; o.frustumCulled = false; o.receiveShadow = !low; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; this.n = n; this.k = 0; this.M = o.instanceMatrix.array;
+    if (cast) { o.castShadow = true; const d = new THREE.MeshDepthMaterial(); d.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + dec).replace('#include <begin_vertex>', 'vec3 transformed;\n' + PLAY); }; d.customProgramCacheKey = () => 'herdDepth' + baked.frames; o.customDepthMaterial = d; }
+  }
+  start() { this.k = 0; }
+  /** place one: position, heading (tangent x,z), slope, clip, phase, palette row, seed, scale */
+  put(x, y, z, yaw, clip, phase, row, seed = 0, sc = 1, pitch = 0, roll = 0) { if (this.k >= this.n) return; const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll), M = this.M, o = this.k * 16; // Y * X * Z
+    M[o] = (c * cr + s * sp * sr) * sc; M[o + 1] = cp * sr * sc; M[o + 2] = (-s * cr + c * sp * sr) * sc; M[o + 4] = (-c * sr + s * sp * cr) * sc; M[o + 5] = cp * cr * sc; M[o + 6] = (s * sr + c * sp * cr) * sc; M[o + 8] = s * cp * sc; M[o + 9] = -sp * sc; M[o + 10] = c * cp * sc; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z; M[o + 15] = 1; const a = this.a.array, q = this.k * 4; a[q] = clip; a[q + 1] = phase; a[q + 2] = row; a[q + 3] = seed; this.k++; }
+  end() { this.mesh.count = this.k; this.mesh.visible = this.k > 0; if (this.k) { this.mesh.instanceMatrix.needsUpdate = true; this.a.needsUpdate = true; } }
+}

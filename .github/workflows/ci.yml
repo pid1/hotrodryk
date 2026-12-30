@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: npm
+
+      - run: npm ci
+
+      - name: Nothing private
+        run: npm run check:private
+
+      - name: Syntax
+        run: git ls-files '*.js' '*.mjs' | grep -v '^game/vendor/' | xargs -n 1 node --check
+
+      - name: Build
+        run: npm run build && npm run build:site
+
+      # "Always wins" must hold on every track, hands off or not.
+      - name: Race simulations
+        shell: bash
+        run: |
+          node tools/sim.mjs coast,neon,canyon,muertos,west,space,reef,snow,site,stadium,germany,america | tee sim.txt
+          rows=$(grep -E '^ (hands off|boost masher|random steering|stuck left|manual no hands) ' sim.txt)
+          [ "$(echo "$rows" | wc -l)" -eq 60 ] && ! echo "$rows" | grep -v 'wins 25/25'
+
+      # The public builds send nothing, and the home-network collector keeps its rules. No Cloudflare account or secrets.
+      - name: Privacy
+        run: npm test
+
+      # The browser tests need a real graphics card, so they are run by hand. See AGENTS.md.

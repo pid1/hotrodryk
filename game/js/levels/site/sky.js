@@ -1,0 +1,20 @@
+// A big blue afternoon with tall fair-weather clouds. The clouds are marched once on the graphics chip while loading; each frame only reads the picture.
+import * as THREE from 'three';
+export const SUN = new THREE.Vector3(-.50, .60, .52).normalize();
+const FRAG = `varying vec2 v; uniform vec3 uS; 
+float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float s=0.,a=.5;for(int i=0;i<OCT;i++){s+=a*n3(p);p=p*2.13+vec3(7.1,3.7,5.3);a*=.5;}return s;}
+float den(vec3 p){ float t=(p.y-.95)/2.6; if(t<0.||t>1.)return 0.; vec2 c=p.xz*.44+vec2(3.1,8.4); float cov=n3(vec3(c,1.7))*.62+n3(vec3(c*2.3,4.2))*.38; float top=smoothstep(.55,.82,cov); float shape=top*1.05-t*(.55+.9*(1.-top))-.10*smoothstep(.06,0.,t); if(shape<-.3)return 0.; float d=shape+(fb(p*vec3(1.6,1.9,1.6))-.5)*1.05; return clamp(d*5.,0.,1.); }
+void main(){ float el=v.y*v.y*1.5708,az=v.x*6.28318; vec3 d=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el)); float y=d.y,sd=max(dot(d,uS),0.);
+ vec3 c=mix(vec3(.60,.78,.93),vec3(.20,.47,.86),smoothstep(0.,.26,y)); c=mix(c,vec3(.045,.19,.58),smoothstep(.14,.85,y)); c+=vec3(1.,.78,.50)*(pow(sd,5.)*.16+pow(sd,40.)*.35); c=mix(c,vec3(.93,.86,.74),.45*exp(-y*16.));
+ vec3 L=vec3(0.); float T=1.; if(y>.012){ float t0=.95/y,t1=min(3.5/y,t0+9.); if(t0<17.){ float dt=(t1-t0)/float(STEPS),j=h1(vec3(gl_FragCoord.xy,3.)); for(int i=0;i<STEPS;i++){ vec3 p=d*(t0+(float(i)+j)*dt); float q=den(p); if(q>.01){ float l=0.; for(int k=1;k<=LS;k++) l+=den(p+uS*float(k)*float(k)*.075)*float(k)*.075; float hh=(p.y-.95)/2.6; vec3 sun=vec3(1.55,1.40,1.18)*(exp(-l*7.)*.40+exp(-l*2.2)*.20)*(1.+pow(sd,6.)*.3); vec3 sky=mix(vec3(.60,.68,.80),vec3(.80,.90,1.04),hh)*.90; float a=1.-exp(-q*dt*11.); vec3 e=sun+sky; e=mix(e,c*1.05+.02,1.-exp(-(t0+float(i)*dt)*.055)); L+=T*a*e; T*=1.-a; if(T<.02)break; } } } }
+ c=c*T+L; gl_FragColor=vec4(c,1.); }`;
+export function buildSky(R, quality) {
+  const low = quality === 'low', w = low ? 1024 : 2048, h = low ? 384 : 768; const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping });
+  const m = new THREE.ShaderMaterial({ defines: { STEPS: low ? 30 : 64, LS: low ? 3 : 5, OCT: low ? 3 : 5 }, uniforms: { uS: { value: SUN } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG, depthTest: false, depthWrite: false }), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), c = new THREE.Camera(); q.frustumCulled = false; s.add(q);
+  const old = R.getRenderTarget(), sh = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.render(s, c); R.setRenderTarget(old); R.shadowMap.autoUpdate = sh; m.dispose(); q.geometry.dispose();
+  const dm = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: rt.texture }, uS: { value: SUN } }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=q.xyww; }',
+    fragmentShader: `varying vec3 d; uniform sampler2D t; uniform vec3 uS; void main(){ vec3 n=normalize(d); float el=max(asin(clamp(n.y,-1.,1.)),0.); vec2 u=vec2(atan(n.z,n.x)/6.28318,sqrt(el/1.5708)); u.x=fract(u.x); vec3 c=textureLod(t,vec2(u.x,max(u.y,.012)),0.).rgb; float s=max(dot(n,uS),0.); c+=vec3(1.,.86,.62)*(smoothstep(.99955,.9998,s)*9.+pow(s,900.)*.8); if(n.y<0.) c=mix(c,vec3(.52,.40,.27),smoothstep(0.,-.10,n.y)); gl_FragColor=vec4(c,1.); }` });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), dm); mesh.frustumCulled = false; mesh.renderOrder = -1000; mesh.name = 'sky'; return { mesh, dispose: () => rt.dispose() };
+}
