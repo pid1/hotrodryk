@@ -62,3 +62,16 @@ Play with a paired Xbox controller, or any pad the browser reports with the "sta
 - **Rumble** where the browser supports it: small, for boosts and bumps, with a switch in settings.
 - **Check first:** some browsers only allow controllers on secure (https) pages, so the plain http home-network address may not work.
 - **Testing:** simulated pads in the automatic tests, then a real controller in Chrome, Firefox and Safari.
+
+## Boost meter (next release)
+A fire bar is the favorite of four designs being compared. It must make a part charge obvious, and burn down in blue during a boost.
+Everything counts in nitrous bottles: the meter holds nine, and three make one boost.
+
+| What happens | Bottles |
+|---|---|
+| Pick up a bottle | 1 |
+| Crash another car (new) | 1 |
+| Land a trick off a jump | 3 |
+| Boost | uses 3 |
+
+Crashing by boosting or spinning both count, in all three games. Check that chained crashes don't turn into an endless boost, and that "I'll drive" can still be lost.
