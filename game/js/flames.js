@@ -7,6 +7,7 @@ const back = [0, .04, -1];
 export const FLAME = {
   blazewing: { len: 3.1, size: .3 }, starlance: { len: 3.7, size: .4 }, chromejaw: { len: 2.6, size: .25, tail: [.72, .68] }, gravelfox: { len: 2.9, size: .27, tail: [.78, .8] }, sandstomper: { len: 2.6, size: .32, tail: [.68, 1.02] },
   rumblesaur: { len: 2.3, size: .34, tail: [.82, 1.5], dir: x => [Math.sign(x) * .16, .62, -.8] }, tusker: { len: 2.3, size: .34, tail: [.82, 1.5], dir: x => [Math.sign(x) * .16, .62, -.8] }, pincher: { len: 2.3, size: .34, tail: [.82, 1.5], dir: x => [Math.sign(x) * .16, .62, -.8] },
+  cruiser: { len: 2.7, size: .26, tail: [.8, .78] }, firetruck: { len: 2.6, size: .36, tail: [1, 1.28], dir: x => [Math.sign(x) * .12, .86, -.5] }, ambulance: { len: 2.3, size: .3, tail: [.94, 1.18], dir: x => [Math.sign(x) * .8, .15, -.6] },
   quickfire: { len: 1.7, size: .24, tail: [.26, .74], dir: x => [Math.sign(x) * .42, .5, -.8] }
 };
 /** paint -> [flame, outer edge, light]. Tuned by eye so all twelve look different; any other colour gets a matching pair worked out from its hue. */

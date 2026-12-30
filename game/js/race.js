@@ -3,16 +3,20 @@ import { clamp, damp, rng, smoothstep } from './lib/noise.js';
 import { rampProfile } from './lib/road.js';
 export const G = 17, CRUISE = 70, BOOST_V = 106, BOOST_T = 2.7, CAR_L = 4.7, CAR_W = 2.1;
 const PI2 = Math.PI * 2;
+/** race = a plain race. police = you catch the bad guys fleeing ahead. outlaw = police cars chase you: reach the finish first. */
+export const MODES = ['race', 'police', 'outlaw'], COUNT = { race: 8, police: 8, outlaw: 6 };
+/** Outlaws: metres ahead of you (or behind) for each place in the chase */
+const SLOT = [11, 23, -3.2, -11, -17, -23];
 class Car {
-  constructor(i, player) { Object.assign(this, { i, player, s: 0, d: 0, h: 0, v: 0, dv: 0, vy: 0, air: false, airT: 0, airDur: 1, stunt: null, stuntP: 0, boostT: 0, charges: player ? 3 : 0, steer: 0, yaw: 0, roll: 0, pitch: 0, target: 0, think: 0, spin: 0, smash: 0, brake: 0, slip: 0, padT: 0, finished: 0, place: i + 1, hitCd: 0, scrape: 0 }); }
+  constructor(i, player) { Object.assign(this, { i, player, s: 0, d: 0, h: 0, v: 0, dv: 0, vy: 0, air: false, airT: 0, airDur: 1, stunt: null, stuntP: 0, boostT: 0, charges: player ? 3 : 0, steer: 0, yaw: 0, roll: 0, pitch: 0, target: 0, think: 0, spin: 0, smash: 0, brake: 0, slip: 0, padT: 0, finished: 0, place: i + 1, hitCd: 0, scrape: 0, out: 0, cool: 0, slow: 0 }); }
   get boosting() { return this.boostT > 0; }
 }
 export class Race {
-  /** opts: {laps, autodrive, alwaysWin, seed, count} emit(name,data) */
+  /** opts: {mode, laps, autodrive, alwaysWin, seed, count} emit(name,data) */
   constructor(track, ramps, pads, opts, emit = () => { }) {
-    this.track = track; this.ramps = ramps; this.pads = pads; this.o = { laps: 2, autodrive: true, alwaysWin: true, seed: 7, count: 8, ...opts }; this.emit = emit; this.r = rng(this.o.seed); this.t = 0; this.state = 'grid'; this.half = track.width / 2 - 1.25; this.total = this.o.laps * track.length;
+    this.track = track; this.ramps = ramps; this.pads = pads; this.o = { laps: 2, autodrive: true, alwaysWin: true, seed: 7, mode: 'race', count: COUNT[opts.mode] ?? 8, ...opts }; this.mode = this.o.mode; this.caught = 0; this.lastCatch = -9; this.emit = emit; this.r = rng(this.o.seed); this.t = 0; this.state = 'grid'; this.half = track.width / 2 - 1.25; this.total = this.o.laps * track.length;
     this.cars = Array.from({ length: this.o.count }, (_, i) => new Car(i, i === 0)); this.player = this.cars[0];
-    this.cars.forEach((c, i) => { const slot = i === 0 ? this.o.count - 1 : i - 1; c.s = -6 - slot * 6.5; c.d = c.target = slot % 2 ? 2.9 : -2.9; c.skill = this.r(); c.phase = this.r() * 9; });
+    const p0 = -6 - (this.o.count - 1) * 6.5; this.cars.forEach((c, i) => { const slot = i === 0 ? this.o.count - 1 : i - 1; c.s = -6 - slot * 6.5; c.d = c.target = slot % 2 ? 2.9 : -2.9; c.skill = this.r(); c.phase = this.r() * 9; if (this.mode === 'outlaw') c.s = i ? -27 - (i - 1) * 6.5 : -6; if (this.mode === 'police' && i) c.s = p0 + 14 + i * 8; }); // the police start well behind you; bad guys start well ahead
     this.input = { steer: 0, boost: false }; this.idle = 0; this.manualT = 0; this.stats = { stunts: 0, smashes: 0, air: 0, boosts: 0, top: 0 };
     // charge pickups: rows of nitrous bottles away from ramps
     this.items = []; const L = track.length, rows = 9; for (let k = 0; k < rows; k++) { const s = L * (.07 + .88 * k / rows); if (ramps.some(q => { const e = track.delta(q.s, s); return e > -25 && e < 150; })) continue; const lane = [-4.6, 0, 4.6][Math.floor(this.r() * 3)]; for (let j = 0; j < 3; j++) this.items.push({ s: s + j * 11, d: lane, taken: -9, k }); }
@@ -29,33 +33,37 @@ export class Race {
       for (const r of this.ramps) { const q = T.delta(c.s, r.s); if (q > -r.len && q < 170) sc += Math.abs(d - r.d) < r.width / 2 - 1.3 ? 3.2 : (Math.abs(d - r.d) < r.width / 2 + 1.3 ? -3 : 0); }
       for (const p of this.pads) { const q = T.delta(c.s, p.s); if (q > 4 && q < 110 && Math.abs(d - p.d) < 1.6) sc += 1.6; }
       if (c.player) for (const it of this.items) { if (this.t - it.taken < 12) continue; const q = T.delta(c.s, it.s); if (q > 4 && q < 110 && Math.abs(d - it.d) < 1.3) sc += c.charges < 3 ? .8 : .25; }
-      for (const o of this.cars) if (o !== c) { const q = o.s - c.s; if (q > -5 && q < 34 && Math.abs(o.d - d) < 2.6) sc -= c.boosting ? -.5 : (o.v < c.v + 2 ? 2.6 : .7) * (1 - q / 60); }
+      for (const o of this.cars) if (o !== c && !o.out && !(c.player && this.mode === 'police')) { const q = o.s - c.s; if (q > -5 && q < 34 && Math.abs(o.d - d) < 2.6) sc -= c.boosting ? -.5 : (o.v < c.v + 2 ? 2.6 : .7) * (1 - q / 60); }
       for (const o of this.obstacles?.() ?? []) { const q = T.delta(c.s, o.s); if (q > -3 && q < 130 && Math.abs(d - o.d) < o.r + 1.9) sc -= 9; }
+      if (c.player && this.mode === 'police') { const o = this.quarry; if (o) { const q = o.s - c.s; if (q > -4 && q < 60) sc += 5 * Math.max(0, 1 - Math.abs(o.d - d) / 3); } } // after them!
       if (sc > bs) { bs = sc; best = d; }
     } return best;
   }
   step(dt) {
-    this.t += dt; if (this.state === 'grid') return; const T = this.track, p = this.player, prog = clamp(p.s / this.total); this.idle += dt;
+    this.t += dt; if (this.state === 'grid') return; const T = this.track, p = this.player, prog = clamp(p.s / this.total); this.idle += dt; if (this.mode === 'police') this._hunt(); else if (this.mode === 'outlaw') this._cops();
     for (const c of this.cars) {
+      if (c.out) { this._pullOver(c, dt); continue; }
       const K = T.curvature(c.s + c.v * .08); let want, steer = 0; c.hitCd -= dt; c.think -= dt; c.padT = Math.max(0, c.padT - dt); if (c.boostT > 0) { c.boostT = Math.max(0, c.boostT - dt); if (!c.boostT && c.player) this.emit('boostEnd'); }
       const auto = !c.player || this.o.autodrive || c.finished; const man = c.player && !c.finished ? this.input.steer : 0; if (c.player) this.manualT = man ? 1.3 : this.manualT - dt;
       // steering
-      if (man) { steer = man; c.target = c.d + man * 1.2; } else if (auto && !(c.player && this.manualT > 0)) { if (c.think <= 0 && !c.air) { c.think = .22 + this.r() * .2; c.target = this._lane(c); } steer = clamp((c.target - c.d) * .55 - c.dv * .06, -1, 1) * (c.player ? .8 : .62); }
+      if (man) { steer = man; c.target = c.d + man * 1.2; } else if (auto && !(c.player && this.manualT > 0)) { if (c.think <= 0 && !c.air) { c.think = .22 + this.r() * .2; c.target = this._lane(c); if (this.mode !== 'race' && !c.player) c.target = this._aim(c, c.target); } steer = clamp((c.target - c.d) * .55 - c.dv * .06, -1, 1) * (c.player ? .8 : .62); }
       c.steer = damp(c.steer, steer, man ? 11 : 6, dt); const lat = c.air ? 7 : 13.5; c.dv = damp(c.dv, c.steer * lat, c.air ? 3 : 7, dt);
       if (c.player && !auto && !c.air) c.dv -= K * c.v * c.v * .13 * dt * 7; // manual mode: bends push you gently outward
       c.d += c.dv * dt * smoothstep(0, 25, c.v); if (Math.abs(c.d) > this.half) { const sg = Math.sign(c.d); c.d = sg * this.half; if (c.dv * sg > 3 && c.player && !c.air && c.hitCd < 0) { this.emit('scrape', sg); c.hitCd = .35; } c.dv *= -.25; c.scrape = .25; if (c.player && !this.o.autodrive) c.v *= 1 - .25 * dt; } c.scrape -= dt;
       // speed
       if (c.player) {
-        want = CRUISE * (1 - Math.min(.09, Math.abs(K) * 6)); if (c.boosting) want = BOOST_V; else if (c.padT > 0) want = 90;
+        want = CRUISE * (1 - Math.min(.09, Math.abs(K) * 6)); if (c.boosting) want = BOOST_V; else if (c.padT > 0) want = 90; if (c.slow > 0) { c.slow -= dt; want *= .88; } // a nudge from a police car: a moment, never a stop
         if (auto && this.o.alwaysWin && !c.finished && this.idle > 5 && c.charges > 0 && !c.boosting && c.s > 60 && this.idle % 7.5 < dt && Math.abs(K) < .006) this.boost(true);
-      } else {
+        else if (this.mode === 'police' && auto && this.o.alwaysWin && this.idle > 5 && c.charges > 1 && !c.boosting && this._reach()) this.boost(true); // hands off, the car goes for it by itself
+      } else if (this.mode !== 'race') want = this._chase(c, prog);
+      else {
         const gap = this._gap(c, prog), err = p.s + gap - c.s; want = CRUISE - 1.5 + c.skill * 2 + Math.sin(this.t * .5 + c.phase) * 2;
         if (this.o.alwaysWin) { this.pv = damp(this.pv ?? CRUISE, Math.min(CRUISE, p.v), .12, dt); if (this.t > 8) want += Math.min(0, this.pv - CRUISE + 2); want += clamp(err * .24, -20, 40); if (err > 45 && c.boostT <= 0 && !c.air && c.smash <= 0 && this.t > 6) c.boostT = 1.6; if (prog > .8 && c.s > p.s - 6 && !p.finished) { want = Math.min(want, p.v - 9 - (prog - .8) * 50); c.boostT = 0; }; }
         else want = CRUISE + 1 + c.skill * 6 + clamp((p.s - c.s) * .035, -5, 14) + Math.sin(this.t * .4 + c.phase) * 2;
         if (c.smash > 0) want = 34; if (c.finished) want = 60;
       }
       if (c.finished) want = Math.min(want, 58);
-      const acc = c.v < want ? (c.boosting ? 46 : c.padT > 0 ? 34 : c.v < 40 ? 24 : 13) : (c.smash > 0 ? 40 : c.v > 78 ? 15 : 9); c.brake = c.v > want + 6 && c.v < 72 && !c.boosting && c.smash <= 0 ? 1 : 0; c.v += clamp(want - c.v, -acc * dt, acc * dt); if (this.t < 0) c.v = 0; c.s += c.v * dt;
+      const acc = c.v < want ? (c.boosting ? 46 : c.padT > 0 ? 34 : c.v < 40 ? 24 : 13) : (c.smash > 0 ? 40 : c.hard ? 30 : c.v > 78 ? 15 : 9); c.hard = false; c.brake = c.v > want + 6 && c.v < 72 && !c.boosting && c.smash <= 0 ? 1 : 0; c.v += clamp(want - c.v, -acc * dt, acc * dt); if (this.t < 0) c.v = 0; c.s += c.v * dt;
       // vertical
       const g = this.ground(c.s, c.d); if (!c.air) {
         const gh = g?.h ?? 0; if (c.onRamp && !g) { const r = c.onRamp; c.onRamp = null; if (T.delta(r.s, c.s) > r.len * .6) { c.air = true; c.airT = 0; c.vy = clamp(r.height * 2.6 + (c.v - 60) * .09, 7, 14.5); c.h = Math.max(c.h, r.height * .9); c.airDur = (c.vy + Math.sqrt(c.vy * c.vy + 2 * G * c.h)) / G; c.stunt = null; if (c.player) { this.emit('jump', c.airDur); if (man) this._stunt(c, man > 0 ? 'rollR' : 'rollL'); } else if (this.r() < .35) this._stunt(c, 'rollR'); } else c.h = 0; }
@@ -73,25 +81,84 @@ export class Race {
       // attitude
       const slide = c.air ? 0 : clamp(K * c.v * .42, -.3, .3) * smoothstep(.004, .009, Math.abs(K)); c.slip = damp(c.slip, slide, 3.5, dt); c.yaw = damp(c.yaw, Math.atan2(c.dv, Math.max(c.v, 20)) * 1.25, 9, dt); c.roll = damp(c.roll, clamp(-K * c.v * .09 - c.steer * .035, -.09, .09), 6, dt);
       const slope = c.air ? clamp(c.vy / 60, -.13, .16) : g ? .06 + g.r.height / g.r.len * .9 : 0; c.pitch = damp(c.pitch, slope, c.air ? 4 : 13, dt);
-      if (!c.finished && c.s >= this.total) { c.finished = this.t; if (c.player) { this.order(); this.emit('finish', { place: c.place, time: this.t - this.t0 }); } }
-      if (c.player) { this.stats.top = Math.max(this.stats.top, c.v); const lap = Math.floor(Math.max(0, c.s) / T.length); if (lap > (c.lap ?? 0)) { c.lap = lap; if (lap < this.o.laps) this.emit('lap', lap + 1); } }
+      if (!c.finished && c.s >= this.total) { c.finished = this.t; if (c.player) this._finish(); }
+      if (c.player) { if (this.mode === 'police' && !c.finished && this.endT && this.t > this.endT) { c.finished = this.t; this._finish(); } this.stats.top = Math.max(this.stats.top, c.v); const lap = Math.floor(Math.max(0, c.s) / T.length); if (lap > (c.lap ?? 0)) { c.lap = lap; if (lap < this.o.laps) this.emit('lap', lap + 1); } }
     }
     this.t0 ??= this.t; this._collide(dt); this.order();
+  }
+  _finish() {
+    const p = this.player, n = this.o.count - 1; this.order(); if (this.mode === 'police') p.place = this.caught === n ? 1 : 2; // in a chase, "first" means caught them all, or got away first
+    this.emit('finish', { place: p.place, time: this.t - this.t0, mode: this.mode, caught: this.caught, targets: n });
+  }
+  /* ---------------- police: a few bad guys ahead, one always near ---------------- */
+  get left() { return this.o.count - 1 - this.caught; }
+  /** line them up: the nearest one is next. Not before `from` (so a chase lasts), and by `due` they come to you ("always wins"). */
+  _hunt() {
+    const n = this.o.count - 1, L = this.cars.filter(c => !c.player && !c.out); if (!L.includes(this.quarry)) this.quarry = L.reduce((a, b) => !a || b.s < a.s ? b : a, null); const rest = L.filter(c => c !== this.quarry).sort((a, b) => a.s - b.s); rest.forEach((c, i) => { c.line = i + 1; }); if (this.quarry) this.quarry.line = 0;
+    const k = this.caught, prog = this.player.s / this.total; this.shy = prog < .03 + (this.o.alwaysWin ? .8 : .62) * k / (n - 1) || this.t - this.lastCatch < 4; this.due = this.o.alwaysWin ? Math.max(0, prog - (.08 + .84 * k / (n - 1))) : 0;
+  }
+  _reach() { const o = this.quarry, p = this.player; return o && !this.shy && !p.air && o.s - p.s > 3 && o.s - p.s < 42 && Math.abs(o.d - p.d) < 1.8; }
+  /** how fast a car in a chase wants to go */
+  _chase(c, prog) {
+    const p = this.player, easy = this.o.alwaysWin, wob = Math.sin(this.t * .7 + c.phase * 3), flat = Math.min(CRUISE + 2, p.v); let gap, base = flat;
+    if (this.mode === 'police') {
+      if (p.finished) return CRUISE + 8; const first = c.line === 0; gap = first ? (this.shy ? 34 : easy ? 17 : 12) + wob * 4 : 34 + c.line * 17 + wob * 5; if (this.shy || !first || c.s < p.s) base = p.v; // out of reach for now: they boost when you do
+      if (easy && this.due > 0 && (first || prog > .94)) gap = Math.max(2.5, 17 - this.due * 500 + (first ? 0 : c.line * 5)); else if (!easy) base = Math.max(base, Math.min(p.v, CRUISE - 2 + c.skill * 4));
+      const err = p.s + gap - c.s; if (!c.air && c.boostT <= .1 && this.t > 1.5 && (err > 24 || (err > 0 && (this.shy || !first || c.s < p.s) && p.v > c.v + 2))) c.boostT = .4; return Math.max(22, base + clamp(err * .7, gap < 3 ? -16 : -11, 34));
+    }
+    // outlaw: everyone has a place round you (see _cops) and hurries back to it
+    const ds = c.s - p.s, rem = (this.total - p.s) / Math.max(40, p.v); if (c.smash > 0) { c.cool = this.t + .2 + c.skill * .5; if (ds > -12) return easy && rem < 4.5 ? 24 : 30; c.boostT = Math.max(c.boostT, .1); return p.v - 8; } // tumbles past you, then picks itself up at once
+    if (p.finished) return 46; const front = c.role < 2;
+    gap = this.t < 1.5 ? -14 - c.role * 5 : SLOT[c.role] + wob * (front ? 2 : 1) + (front ? c.skill * 3 : 0);
+    if (easy && rem < 3.6) { // the last few seconds: they drop back beside you, and you are first
+      const q = -4.2 - c.role * 1.5 - ds, want = p.v - 3 + Math.min(36, Math.sqrt(14 * Math.max(0, q))) - (q < -1 ? 13 + Math.max(0, 1.5 - rem) * 20 + (ds > 20 ? 20 : 0) : 0); c.boostT = q > 14 && !c.air && c.v < want ? .1 : 0; c.hard = c.v > want; return Math.max(24, want);
+    }
+    if (!easy && prog > .88) { c.boostT = 0; const own = CRUISE + 1.5 + c.skill * 2.5; return ds > 12 ? Math.min(own, p.v - 1) : own; } // no more catching up: one good boost near the end beats them, doing nothing does not
+    const err = gap - ds; if (err > 5 && !c.air && c.boostT <= .1 && this.t > 1.5) c.boostT = .4;
+    const want = Math.max(ds > 45 ? 34 : 26, (ds > 2 ? flat : p.v) + clamp(err * .7, ds > 45 ? -30 : -16, 40)); c.hard = ds > -8 && c.v > want + 6; return want; // the ones in front don't run away from a boost: they are there to be hit
+  }
+  /** Outlaws: who is where. Two in front of you, one beside you, the rest close behind; a gap is filled by whoever is nearest, and they swap places now and then.
+   *  One that was left behind, out of sight, joins again from the side of the road ahead. */
+  _cops() {
+    const p = this.player, C = this.cars, n = C.length - 1, ok = c => c.smash <= 0 && this.t > c.cool; for (let i = 1; i <= n; i++) C[i].role ??= i - 1; const at = k => C.find(c => c.role === k), swap = (a, b) => { const k = a.role; a.role = b.role; b.role = k; };
+    if (this.t > (this.turn ??= 9)) { this.turn = this.t + 5 + this.r() * 3; const a = at(this.r() < .5 ? 0 : 1), b = at(2); if (a && b && ok(a) && ok(b)) swap(a, b); }
+    const last = this.total - p.s < p.v * 7; for (let k = 0; k < Math.min(3, n); k++) { const h = at(k); if (ok(h) && h.s - p.s > -30) continue; let best = null, bd = 1e9; for (let i = 1; i <= n; i++) { const c = C[i], q = Math.abs(c.s - p.s - SLOT[k]); if (c.role > (last ? 2 : k) && ok(c) && q < bd) { bd = q; best = c; } } if (best && (!ok(h) || bd < Math.abs(h.s - p.s - SLOT[k]))) swap(h, best); }
+    if (this.t < 3 || p.finished || (this.total - p.s) < p.v * 9 || this.t < (this.next ?? 0)) return; const s = p.s + 125 + this.r() * 25; if (C.some(c => c !== p && c.s > p.s + 40) || this.ground(s, 0) || this.ramps.some(q => { const e = this.track.delta(s, q.s); return e > -q.len - 20 && e < 60; })) return;
+    const c = C.find(c => c !== p && ok(c) && !c.air && c.s < p.s - 14 && c.role > 1) ?? C.find(c => c !== p && ok(c) && !c.air && c.s < p.s - 40); if (!c) return; this.next = this.t + 1.5;
+    c.side = this.r() < .5 ? -1 : 1; c.s = s; c.d = c.target = c.side * this.half; c.v = Math.max(30, p.v * .6); c.h = c.dv = c.boostT = c.padT = c.slip = 0; c.onRamp = null; c.warp = this.t; const f = at(1); if (c.role > 1 && f !== c && f.s < p.s + 4) swap(c, f);
+  }
+  /** where across the road it wants to be, given the lane it would pick by itself */
+  _aim(c, lane) {
+    const p = this.player, ds = c.s - p.s, H = this.half - .4, side = Math.sign(c.d - p.d || c.phase - 4.5);
+    if (this.mode === 'police') { if (c.line === 0 && this.o.alwaysWin && this.due > 0) return clamp(p.d, -H, H); if (c.line === 0 && !this.o.alwaysWin && ds > 0 && ds < 17 && Math.abs(c.d - p.d) < 2.4) return p.d + side * 4.2 > H || p.d + side * 4.2 < -H ? p.d - side * 4.2 : p.d + side * 4.2; return clamp(lane + Math.sin(this.t * .9 + c.phase) * 2.2, -H, H); } // zigzag, looking guilty
+    if (ds > 45) return (c.side || side) * this.half; if (ds > 6.5 && c.role < 2) return clamp(p.d + Math.sin(this.t * .6 + c.phase) * (c.role ? 3.4 : 2.4), -H, H); // in front of you: right where a boost will send it flying
+    if (ds > -20 && Math.abs(c.d - p.d) < 3.3) return p.d + side * 3.4 > H || p.d + side * 3.4 < -H ? p.d - side * 3.4 : p.d + side * 3.4; return lane; // come past beside you, not through you
+  }
+  _catch(b) {
+    const p = this.player, away = b.d - p.d, side = Math.abs(p.d) > this.half - 2.5 ? -Math.sign(p.d) : Math.sign(away || -p.d || 1); this.caught++; this.lastCatch = this.t; b.out = this.t; b.side = side; b.boostT = b.padT = b.brake = 0; b.stunt = null; b.v = Math.max(b.v, p.v) + 7; b.dv = side * 11; b.vy = 5; b.air = true; this.stats.caught = this.caught; if (!this.left) this.endT = this.t + 1.3; this.emit('catch', b);
+  }
+  /** caught: a silly spin, then it rolls to the side of the road and waits there */
+  _pullOver(c, dt) {
+    const k = this.t - c.out; c.v = Math.max(0, c.v - (k < .5 ? 8 : 30) * dt); c.s += c.v * dt; c.dv = damp(c.dv, 0, 1.6, dt); const edge = c.side * (this.half + .2); c.d = clamp(c.d + c.dv * dt, -this.half - .2, this.half + .2); if (k > .6) c.d = damp(c.d, edge, 2.2, dt);
+    c.vy -= G * dt; c.h += c.vy * dt; const g = this.ground(c.s, c.d)?.h ?? 0; if (c.h <= g) { c.h = g; c.vy = 0; c.air = false; } c.steer = c.slip = 0; c.yaw = damp(c.yaw, 0, 4, dt); c.roll = damp(c.roll, 0, 4, dt); c.pitch = damp(c.pitch, 0, 6, dt); c.brake = c.v > 1 ? 1 : 0; c.smash = 0;
   }
   /** Where each rival should sit relative to the player (metres), as the race unfolds: a pack to chase, then to beat. */
   _gap(c, p) { const k = c.i - 1, n = this.o.count - 1; const passAt = .1 + .66 * k / n; /* rival k gets overtaken around here */ const a = 30 + (n - k) * 6 + k * 13, x = (passAt - p); return x > 0 ? Math.min(a, 8 + x * 190) : Math.max(-26 - k * 9, x * 260 - 5); }
   _collide(dt) {
-    const C = this.cars; for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
-      const a = C[i], b = C[j], ds = b.s - a.s, dd = b.d - a.d; if (Math.abs(ds) > CAR_L || Math.abs(dd) > CAR_W || Math.abs(a.h - b.h) > 1.3 || a.smash > 0 || b.smash > 0) continue;
-      if (a.player && (a.boosting || a.padT > 0) && ds > -1 && !a.finished) { b.smash = 2.1; b.air = true; b.airT = 0; b.vy = 8.5; b.airDur = 1.1; b.stunt = null; b.h = .3; b.dv = Math.sign(dd || 1) * 9; b.v = a.v * .9; this.stats.smashes++; this.emit('smash', b); continue; }
+    const C = this.cars, left = this.total - this.player.s, late = this.mode === 'police' && this.o.alwaysWin && left < 420 ? 6 + (420 - left) * .03 + (left < 110 ? 45 : 0) : 0; // the last few seconds: near enough is a catch
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
+      const a = C[i], b = C[j], ds = b.s - a.s, dd = b.d - a.d; if (late && a.player && !b.out && !a.finished && Math.abs(ds) < late && Math.abs(dd) < late * .6) { this._catch(b); continue; } if (Math.abs(ds) > CAR_L || Math.abs(dd) > CAR_W || Math.abs(a.h - b.h) > 1.3 || a.smash > 0 || b.smash > 0 || a.out || b.out) continue;
+      if (a.player && this.mode === 'police') { if (!a.finished) this._catch(b); continue; } // any touch counts
+      const last = this.mode === 'outlaw' && this.o.alwaysWin && this.total - a.s < a.v * 4.5; // near the line any bump from behind knocks one aside, so nobody is pushed over it ahead of you
+      if (a.player && (a.boosting || a.padT > 0 || (last && ds > 1.5)) && ds > -1 && !a.finished) { b.smash = 2.1; b.air = true; b.airT = 0; b.vy = 8.5; b.airDur = 1.1; b.stunt = null; b.h = .3; b.dv = Math.sign(dd || 1) * 9; b.v = a.v * (last ? .6 : .9); this.stats.smashes++; this.emit('smash', b); continue; }
       const push = (CAR_W - Math.abs(dd)) * Math.sign(dd || 1); if (Math.abs(dd) > CAR_W * .45) { a.d -= push * .5; b.d += push * .5; const m = (a.dv + b.dv) / 2; a.dv = m - Math.sign(dd) * 2; b.dv = m + Math.sign(dd) * 2; }
       else { const f = ds > 0 ? b : a, r = ds > 0 ? a : b; if (r.v > f.v) { if (r.player) { f.v = r.v + 3; f.dv += Math.sign(f.d - r.d || 1) * 6; } else r.v = f.v - 2; } const ov = CAR_L - Math.abs(ds); if (!f.player) f.s += ov * .2; if (!r.player) r.s -= ov * .2; if (dd !== 0) f.d += Math.sign(f.d - r.d) * dt * 5; }
-      if ((a.player || b.player) && a.hitCd < 0) { a.hitCd = .5; this.emit('bump', b); }
+      if ((a.player || b.player) && a.hitCd < 0) { a.hitCd = .5; if (this.mode === 'outlaw' && a.player) { a.hitCd = 1.5; if (this.t - (this.slowed ?? -9) > 4) { a.slow = .5; this.slowed = this.t; } } this.emit('bump', b); }
     }
     for (const o of this.obstacles?.() ?? []) for (const c of C) { const q = this.track.delta(c.s, o.s), dd = c.d - o.d, w = o.r + 1; if (Math.abs(q) > o.r + 2.2 || Math.abs(dd) > w || c.h > 4) continue; const g = Math.sign(dd || -o.d || 1); c.d = o.d + g * (w + .02); c.dv = g * 7; if (c.player && c.hitCd < 0) { c.hitCd = .8; this.emit('stomp', o); } } // glance off, never stop
     for (const c of C) c.d = clamp(c.d, -this.half, this.half);
   }
-  order() { const o = [...this.cars].sort((a, b) => (a.finished && b.finished) ? a.finished - b.finished : a.finished ? -1 : b.finished ? 1 : b.s - a.s); o.forEach((c, i) => c.place = i + 1); }
+  order() { const o = this.cars.filter(c => !c.out).sort((a, b) => (a.finished && b.finished) ? a.finished - b.finished : a.finished ? -1 : b.finished ? 1 : b.s - a.s); o.forEach((c, i) => c.place = i + 1); }
   /** visual roll/pitch offsets from stunts or a smash */
-  tumble(c) { const e = x => x * x * (3 - 2 * x); if (c.smash > 0) return { roll: c.air ? c.spin * .8 : 0, pitch: 0, yaw: c.air ? c.spin : c.smash * 6 }; if (!c.stunt) return { roll: 0, pitch: 0, yaw: 0 }; const a = e(c.stuntP) * PI2; return c.stunt === 'flip' ? { roll: 0, pitch: -a, yaw: 0 } : { roll: c.stunt === 'rollR' ? a : -a, pitch: 0, yaw: 0 }; }
+  tumble(c) { const e = x => x * x * (3 - 2 * x); if (c.out) { const k = clamp((this.t - c.out) / 1.5); return { roll: 0, pitch: 0, yaw: c.side * PI2 * 2 * (1 - (1 - k) ** 2.2) }; } if (c.smash > 0) return { roll: c.air ? c.spin * .8 : 0, pitch: 0, yaw: c.air ? c.spin : c.smash * 6 }; if (!c.stunt) return { roll: 0, pitch: 0, yaw: 0 }; const a = e(c.stuntP) * PI2; return c.stunt === 'flip' ? { roll: 0, pitch: -a, yaw: 0 } : { roll: c.stunt === 'rollR' ? a : -a, pitch: 0, yaw: 0 }; }
 }

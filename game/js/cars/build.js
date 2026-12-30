@@ -1,12 +1,15 @@
 // Assembles a car design into merged geometries: paint, parts (uber material), glass.
 import { Collector, V, clamp, lerp, sstep, smin, smax, loft, sweep, box, plate, rrect, circ, lathe, xf, face, spline, creased, poly, flip, tube } from './geo.js';
 import { Skin } from './skin.js'; import { MAT } from './materials.js';
-export function assemble(def, low) {
-  const d = def.make(), paint = new Collector(), parts = new Collector(), glass = new Collector(), hi = !low, F = (x, y, z) => smin(d.body(x, y, z), d.cabin(x, y, z), typeof d.kc === 'function' ? d.kc(z) : d.kc ?? .04);
-  const S = new Skin({ F, outer: d.outer, inner: d.inner, ...(low ? { nz: 38, ns: 6, nt: 10, passes: 1, maxDeg: 27, minLen: .035 } : { nz: 84, ns: 13, nt: 23, maxDeg: 15, ...d.res }) }), voids = [], ao = (p, n) => S.ao(p, n);
+/** extra(c): equipment added after the design's own parts; police: designs leave out what the police version replaces */
+export function assemble(def, low, { extra, police = false } = {}) {
+  const d = def.make(), paint = new Collector(), parts = new Collector(), turret = new Collector(), glass = new Collector(), hi = !low, F = (x, y, z) => smin(d.body(x, y, z), d.cabin(x, y, z), typeof d.kc === 'function' ? d.kc(z) : d.kc ?? .04);
+  const S = new Skin({ F, outer: d.outer, inner: d.inner, ...(low ? { nz: 38, ns: 6, nt: 10, passes: 1, maxDeg: 27, minLen: .035, ...d.resLow } : { nz: 84, ns: 13, nt: 23, maxDeg: 15, ...d.res }) }), voids = [], ao = (p, n) => S.ao(p, n);
   const lit = (p, n) => S.ao(p, n) * lerp(1, .55, clamp((-n[1] - .1)) * clamp(1 - p[1]));
   const c = {
-    S, F, paint, parts, glass, hi, low, d, def, MAT, voids, V,
+    S, F, paint, parts, glass, hi, low, d, def, MAT, voids, V, police,
+    /** a part that can aim: returns add(mesh, mat, opts) with coordinates relative to the pivot `at`, +z along the barrel. Own mesh on high; on low it is merged into the car in its resting pose */
+    mount(at, pitch, nozzle) { c.mounted = { at, pitch, nozzle }; const s = Math.sin(pitch), k = Math.cos(pitch), f = ([x, y, z]) => [at[0] + x, at[1] + y * k + z * s, at[2] + z * k - y * s]; return (m, mat, o) => low ? parts.add(xf(m, f), mat, o) : turret.add(m, mat, o); },
     loftOut: (rows, o) => outw(loft(rows, { deg: 40, ...o })),
     proj: (v, a, b) => S.proj(v, a, b),
     /** clean surface points along a polyline given in a view */
@@ -87,7 +90,7 @@ export function assemble(def, low) {
       if (driver) { const hy = y + .66 * s, hz = z - .08, h = []; const m = low ? 5 : 9; for (let i = 0; i <= m; i++) { const a = -1.25 + (i / m) * (1.57 + 1.25), r = Math.cos(a); h.push(circ(1, low ? 6 : 14).map(([u, v]) => [-x + u * r * .125, hy + Math.sin(a) * .135, hz + v * r * .15])); } parts.add(outw(loft(h, { deg: 80 })), (p) => p[2] > hz + .05 && Math.abs(p[1] - hy - .01) < .045 ? { c: [.01, .01, .012], r: .08, cc: 1 } : Math.abs(p[0] + x) < .03 ? { c: [.9, .12, .03], r: .3, cc: 1 } : { c: [.85, .85, .85], r: .3, cc: 1 }); parts.add(outw(loft([[y + .1, .17], [y + .3, .2], [y + .45, .21], [y + .53, .12], [y + .57, .06]].map(([yy, r]) => circ(r, low ? 5 : 10).map(([a, b]) => [-x + a, yy, z - .06 + b * .55])), { deg: 60 })), { c: [.45, .02, .02], r: .8 }); if (hi) for (const e of [-1, 1]) parts.add(tube([[-x + e * .19, y + .44, z - .02], [-x + e * .24, y + .3, z + .2], [-x + e * .13, dash[1] - .01, dash[0] - .4]], .04, 7), { c: [.45, .02, .02], r: .8 }); }
     },
     /** reversed dark liner so the shell is not see-through from outside */
-    cabinLiner(yMin) { const L = new Skin({ F, outer: d.outer, inner: d.inner, nz: low ? 24 : 40, ns: 3, nt: low ? 7 : 11, passes: 0 }), m = L.region('paint', (p, n) => V.add(p, n, -.02)), t = m.t.filter(q => q.every(v => m.p[v][1] > yMin && d.body(...m.p[v]) > .004) && !q.some(v => voids.some(f => f(V.add(m.p[v], m.n[v], .02)) < .01))); parts.add(compact(flip({ ...m, t })), MAT.black, { mirror: true, ao: .5 }); },
+    cabinLiner(yMin, o = {}) { const L = new Skin({ F, outer: d.outer, inner: d.inner, nz: low ? 24 : 40, ns: 3, nt: low ? 7 : 11, passes: 0, ...o }); if (o.clean) for (const f of voids) L.cut(p => p[1] < yMin - .1 ? 1 : f(p) - .012, 'open'); /* trimmed exactly along the window edges */ const m = L.region('paint', (p, n) => V.add(p, n, -.02)), t = m.t.filter(q => q.every(v => m.p[v][1] > yMin && d.body(...m.p[v]) > .004) && (o.clean || !q.some(v => voids.some(f => f(V.add(m.p[v], m.n[v], .02)) < .01)))); parts.add(compact(flip({ ...m, t })), MAT.black, { mirror: true, ao: .5 }); },
     mirrorPod({ at, s = [.2, .11, .12], stalk, mat }) {
       const [x, y, z] = at, rings = []; for (let i = 0; i <= (low ? 3 : 6); i++) { const t = i / (low ? 3 : 6), k = Math.sqrt(Math.max(.02, 1 - Math.pow(1 - t, 2.4))); rings.push(rrect(s[0] * k, s[1] * k, .045 * k).map(([a, b]) => [x + a + (1 - t) * -.02, y + b + (1 - t) * .004, z + s[2] * (1 - t)])); } const m = outw(loft(rings, { deg: 50 })); (mat ? parts : paint).add(m, mat ?? { c: [1, 1, 1] }, { mirror: true, ao: (p, n) => n[2] < -.8 ? .05 : .95 });
       parts.add(box([x, y, z - .003], [s[0] * .9, s[1] * .84, .006], .002), { c: [.55, .6, .65], r: .03, m: 1 }, { mirror: true, ao: .8 }); parts.add(sweep(stalk, [0, .2, 1], rrect(.05, .016, .006)), MAT.piano, { mirror: true });
@@ -95,8 +98,9 @@ export function assemble(def, low) {
     /** cooling slats etc: n thin blades between two edge curves (functions t->[x,y,z]) */
     blades(n, a, b, o = {}) { for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : .5, p = a(t), q = b(t), m = o.mid ? o.mid(t) : null; parts.add(sweep(m ? spline([p, m, q], low ? 4 : 10) : [p, q], o.up ?? [0, 1, .5], rrect(o.w ?? .07, o.h ?? .008, .003), { deg: 35 }), o.mat ?? MAT.piano, { mirror: o.mirror ?? true, ao: o.ao ?? .8 }); } },
   };
-  d.decorate(c); paint.add(S.region('paint'), { c: [1, 1, 1] }, { mirror: true, ao: lit });
-  return { paint, parts, glass, spare: c.spare };
+  d.decorate(c); extra?.(c); paint.add(S.region('paint'), { c: [1, 1, 1] }, { mirror: true, ao: lit });
+  const up = def.lift ?? 0; if (up) for (const k of [paint, parts, glass]) for (let i = 1; i < k.P.length; i += 3) k.P[i] += up; // lift: designs are drawn at road height, then raised on their big wheels
+  return { paint, parts, glass, spare: c.spare, turret: c.mounted && { ...c.mounted, at: [c.mounted.at[0], c.mounted.at[1] + up, c.mounted.at[2]], mesh: turret } };
 }
 export const outw = m => { const c0 = m.p.reduce((s, q) => V.add(s, q, 1 / m.p.length), [0, 0, 0]); let v = 0; for (const [a, b, c] of m.t) v += V.dot(V.sub(m.p[a], c0), V.cross(V.sub(m.p[b], c0), V.sub(m.p[c], c0))); return v < 0 ? flip(m) : m; };
 export function orient(p, dir) { const X = V.norm(dir), Z = V.norm(V.cross(X, Math.abs(X[1]) > .9 ? [0, 0, 1] : [0, 1, 0])), Y = V.cross(Z, X); return ([a, b, c]) => [p[0] + X[0] * a + Y[0] * b + Z[0] * c, p[1] + X[1] * a + Y[1] * b + Z[1] * c, p[2] + X[2] * a + Y[2] * b + Z[2] * c]; }

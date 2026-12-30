@@ -1,0 +1,5 @@
+// node tools/stress.mjs <track,track> [seeds]   Always wins has to mean always: many more seeds than sim.mjs, truly random steering, both chases. Fails on a single loss.
+import { course } from './headless.mjs'; const { Race } = await import('../game/js/race.js'); let bad = 0;
+for(const id of process.argv[2].split(',')){const {L,T,ramps,pads}=await course(id);const out=[];for(const mode of ['police','outlaw'])for(const how of ['random','randomboost','manual','auto']){let lose=0;const N=+(process.argv[3]??60);for(let seed=100;seed<100+N;seed++){let f=null;const r=new Race(T,ramps,pads,{laps:2,seed,mode,autodrive:how!=='manual'},(e,d)=>{if(e==='finish')f=d});r.start();let k=0;while(!f&&k<30000){if(how.startsWith('random')&&k%30===0)r.setSteer((Math.random()*3|0)-1);if(how==='randomboost'&&k%97===0)r.boost();k++;r.step(1/60)}if(f?.place!==1)lose++}bad+=lose;out.push(mode[0]+':'+how+' '+lose)}console.log(id,out.join('  '))}
+
+console.log(bad ? bad + ' LOST' : 'ALL WON'); process.exit(bad ? 1 : 0);

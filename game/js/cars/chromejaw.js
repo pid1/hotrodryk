@@ -113,7 +113,7 @@ export default {
         if (hi) { const q = proj('side', -.54, .775); parts.add(box(V.add(q.p, [.003, 0, 0]), [.012, .02, .15], .005), MAT.chrome, { mirror: true }); }
         c.mirrorPod({ at: [.965, .985, .42], s: [.20, .115, .13], stalk: [[.76, .895, .48], [.85, .93, .48], [.90, .95, .48]] });
         // twin stripes over bonnet, roof and deck
-        S.cut(p => Math.max(Math.abs(p[0] - .155) - .092, p[2] > 1.9 ? .5 - p[1] : p[2] < -2.2 ? .8 - p[1] : .7 - p[1]), 'stripe'); parts.add(S.region('stripe'), satin, { mirror: true, ao: (p, n) => S.ao(p, n) }); S.T = S.T.filter(t => t[3] !== 'stripe');
+        if (!c.police) S.cut(p => Math.max(Math.abs(p[0] - .155) - .092, p[2] > 1.9 ? .5 - p[1] : p[2] < -2.2 ? .8 - p[1] : .7 - p[1]), 'stripe'); if (!c.police) parts.add(S.region('stripe'), satin, { mirror: true, ao: (p, n) => S.ao(p, n) }); S.T = S.T.filter(t => t[3] !== 'stripe');
         c.finishGlass(); low ? lowLiner(c, .88) : c.cabinLiner(.88); (low ? o => lowCabin(c, o) : c.interior)({ y: .38, z: -.47, x: .37, dash: [.45, .84], w: .62, scale: .96 });
       }
     };

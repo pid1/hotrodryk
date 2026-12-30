@@ -4,12 +4,15 @@ import * as THREE from 'three';
 import '../lib/atmosphere.js';
 import { dataTex, normalTex, canvasTex } from '../lib/tex.js';
 import { tileFbm } from '../lib/noise.js';
+import { LIVERY_HEAD, LIVERY_READ, LIVERY_MIX } from './livery.js';
 const g = (v, r, m = 0, o = {}) => ({ c: Array.isArray(v) ? v : [v, v, v * 1.03], r, m, ...o });
 /** base recipes. pat: 1 carbon twill, 2 honeycomb mesh, 3 horizontal slats, 4 drilled disc, 5 LED prism lens, 6 fabric */
 export const MAT = {
   carbon: g(.06, .4, 0, { cc: 1, pat: 1 }), carbonLip: g(.04, .5, 0, { cc: .25, pat: 1 }), piano: g(.008, .3, 0, { cc: 1 }), black: g(.028, .55), matte: g(.022, .85), void: g(.006, .95), mesh: g(.075, .4, .7, { pat: 2 }), slats: g(.04, .4, .3, { pat: 3 }),
   rubber: g(.03, .8), seal: g(.006, .5), alloy: g(.62, .26, 1), darkAlloy: g(.10, .32, 1, { cc: .6 }), gun: g(.2, .3, 1, { cc: .5 }), chrome: g(.86, .07, 1), steel: g(.42, .32, 1), ti: g([.42, .34, .36], .25, 1), disc: g(.36, .3, 1, { pat: 4 }), seat: g(.03, .8, 0, { pat: 6 }), clad: g(.05, .72),
   led: { c: [.9, .9, .9], r: .3, e: [1, .97, .92], ch: 1, pat: 5 }, drl: { c: [.9, .9, .9], r: .3, e: [.86, .94, 1.1], ch: 3 }, tail: { c: [.25, .004, .006], r: .22, e: [1, .02, .025], ch: 2 }, amber: { c: [.6, .2, .01], r: .25, e: [1, .32, .02], ch: 4 }, redLens: { c: [.16, .002, .004], r: .1, cc: 1, e: [.12, .001, .002], ch: 2, pat: 5 }, hot: { c: [.05, .04, .04], r: .6, m: .5, e: [1, .35, .1], ch: 5 },
+  // emergency lights: channels 6 and 7 take turns
+  sirenR: { c: [.42, .008, .012], r: .12, cc: 1, e: [1, .02, .03], ch: 6, pat: 5 }, sirenB: { c: [.01, .05, .42], r: .12, cc: 1, e: [.03, .16, 1], ch: 7, pat: 5 }, sirenW: { c: [.62, .64, .68], r: .12, cc: 1, e: [.9, .95, 1], ch: 7, pat: 5 }, sirenA: { c: [.55, .20, .01], r: .12, cc: 1, e: [1, .36, .02], ch: 7, pat: 5 },
 };
 const COMMON_V = `attribute vec4 aCol,aPbr,aEm; varying vec4 vCol,vPbr,vEm; varying vec3 vOP,vON;
 `, COMMON_F = `varying vec4 vCol,vPbr,vEm; varying vec3 vOP,vON;
@@ -22,13 +25,16 @@ clearcoatSpecularIndirect*=saturate(so*mix(.3,1.,ao));
 }`;
 function hook(m, uniforms, vert, frag) { m.onBeforeCompile = s => { Object.assign(s.uniforms, uniforms); s.vertexShader = COMMON_V + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nvCol=aCol;vPbr=aPbr;vEm=aEm;vOP=position;vON=normal;${vert ?? ''}`); s.fragmentShader = frag(COMMON_F + s.fragmentShader); }; return m; }
 
-export function paintMaterial() {
+/** liv: a livery() to lay over the paint */
+export function paintMaterial(liv) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xff0000, roughness: .35, metalness: .5, clearcoat: 1, clearcoatRoughness: .03 }), U = { uFlop: { value: new THREE.Color() }, uK: { value: new THREE.Vector4(.6, .1, 0, 0) } }; m.userData.U = U; m.name = 'carPaint';
   hook(m, U, '', f => ('uniform vec3 uFlop; uniform vec4 uK;\n' + f).replace('#include <normal_fragment_maps>', `
    { float nv=saturate(dot(normal,normalize(vViewPosition))); diffuseColor.rgb=mix(diffuseColor.rgb,uFlop,uK.x*pow(1.-nv,1.6)); diffuseColor.rgb*=vCol.rgb;
      vec3 fw=fwidth(vOP); float px=max(max(fw.x,fw.y),fw.z)+1e-6, lv=exp2(ceil(log2(max(px*1.1,.0009)/.0009))); vec3 q=floor(vOP/(.0009*lv)); vec3 r=h33(q)*2.-1.; float amp=uK.y/(1.+.22*lv+.14*lv*lv);
      normal=normalize(normal+(viewMatrix*vec4(r,0.)).xyz*amp); diffuseColor.rgb*=1.+uK.y*(h31(q+7.)-.5)*1.6/(1.+.3*lv+.14*lv*lv); }`)
     .replace('#include <aomap_fragment>', AO));
+  if (liv) { Object.assign(U, { uLiv: { value: liv.tex }, uLBox: { value: liv.box }, uLK: { value: new THREE.Vector4(liv.hw, 0, liv.topY, 0) }, uSec: { value: new THREE.Color(1, 1, 1) }, uCon: { value: new THREE.Color(0, 0, 0) }, uGold: { value: new THREE.Color(liv.gold ?? 0xffb21c) } }); const o = m.onBeforeCompile;
+    m.onBeforeCompile = s => { o(s); s.fragmentShader = LIVERY_HEAD + s.fragmentShader.replace('#include <color_fragment>', LIVERY_READ).replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mix(mix(metalness,uLK.y,lv.r),0.,max(lv.g,lv.b));').replace('diffuseColor.rgb*=vCol.rgb;', LIVERY_MIX + ' diffuseColor.rgb*=vCol.rgb;'); }; m.customProgramCacheKey = () => 'carPaintLivery'; }
   return m;
 }
 export function partsMaterial() {

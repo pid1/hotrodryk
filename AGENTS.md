@@ -57,14 +57,29 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Obstacles and set pieces never block, stop or punish. The T. rex is driven *between the legs* of.
 - Self-driving and "always wins" are switches behind the gear, for a grown-up to turn off later.
 
+**The three games** (`state.mode`, picked by picture on the menu)
+- **Race** is the original. Changes for the other two must leave it exactly as it was: `node tools/same.mjs` compares it with the last commit.
+- **Police:** you always drive a police version or a rescue vehicle. Seven bad guys with a masked money sack on the roof flee ahead. Any touch catches one: coins fly, it
+  spins and pulls over. There is always one within reach. The race ends just after the last catch, or at the line.
+- **Outlaws:** two police cars drive ahead of you, one beside you, the rest close behind, and they swap places. Boost into them and they tumble, then come
+  straight back; one left far behind joins again from the side of the road ahead. You are never alone for more than 4 seconds (`tools/company.mjs`). Reach the finish to get away. A bump slows you for a moment.
+- Comic, never menacing: no weapons, no injuries, nobody is arrested or locked up, losing looks friendly. With "always wins" off, boosting and
+  steering a little should win about half the time or more; doing nothing usually loses. The sacks are play money for show: never a score, a currency or a prize.
+- **Lights and siren are one switch.** Its round button shows only in a car that has them. On at the start of Police, off at the start of the others; the last choice is kept until
+  the page closes. At most two other sirens are heard, quietly, fading with distance.
+- Flashing light, on the car or on the road, comes from the car's own `sirenColor()`: under 3 flashes a second, a slow glow with reduced motion. Never add a second flashing effect.
+
 **On screen during a race**
-- Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and steering arrows on touch devices.
+- Keep it quiet. What is there now is the whole list: position, lap, pause, boost, steering arrows on touch devices, and the siren button
+  in a car that has one. Police shows the bad guys still to catch as small pictures instead of the position; Outlaws shows no position.
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
 - Arrows appear only on touch devices. Wide screen: level with each other, vertically centered at the left and right edges. Upright: one row at the
   bottom, left arrow, boost, right arrow.
 - Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
   "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
   is used. The menu starts on GO, pause on Keep racing, results on Next track.
+- Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The menu keeps the car, the three games, the tracks and GO. Each car
+  remembers its own look.
 - Upright and wide are both fully supported. Never ask the player to rotate the device.
 - Controls are for small fingers: 72 px minimum for main controls, 44 px for paint swatches. Icons before words; he may not read yet.
 
@@ -159,8 +174,30 @@ game/shots/, dist/, telemetry/   generated, not in git
 tools read that list); write its song in `audio.js`; add it to `ui/demo.html`; and when it looks right, photograph it for the menu and loading screen
 with `node tools/cards.mjs`.
 
-**Adding a car:** write `cars/<id>.js`; add it to `DEFS` in `cars.js`; give it a flame size, pipe directions and light-trail positions in `FLAME` in
+**Adding a car:** start with [references](#designing-from-references). Write `cars/<id>.js`; add it to `DEFS` in `cars.js`; give it a flame size, pipe directions and light-trail positions in `FLAME` in
 `flames.js`; check it in the garage (tall ones move the camera), and with every finish. **Adding a paint:** add its fire to `FIRE` in the same file.
+
+## Designing from references
+
+For every new or reworked vehicle, and for the real places, buildings, animals and machines on a track. The designs that work best here (the hot rod, the
+monster trucks) are a real thing, understood first and then exaggerated. The ones that looked wrong were invented from memory.
+
+1. **Look at the real thing.** Several photos of each: side, front three-quarter, rear three-quarter, and close-ups of wheels, engine and underside.
+   Wikimedia Commons is a good start.
+2. **Look at how others modelled it.** BeamNG.drive's vehicles, Rigs of Rods, and openly licensed models show how proportions, wheel placement, suspension,
+   panel breaks and add-on parts hold together in 3D. For tracks, use maps, elevation, and photos from the road.
+3. **Measure.** Write down ratios before modelling: wheelbase to length, tire to body height, cab to body, ride height, overhangs.
+4. **Exaggerate one or two things a lot.** Bigger tires, longer pipes, a taller wing. Keep the rest true, so it still reads as the real thing.
+5. **Compare side by side** with the references from the same angles, underside included, and fix what looks stuck on.
+6. **Write it down** in `docs/car_research/references.md` or `docs/<id>_research.md`: links, ratios, and what was exaggerated.
+
+**References are for looking, never for copying.** BeamNG.drive's models are proprietary, and "open" models carry their own licenses, often ones that
+don't fit BSD-3. Don't download, import, trace or convert anyone's model, texture, livery or badge, and don't commit reference images: link to them.
+No real makes, agencies, emblems or characters. The red cross and the Star of Life are protected emblems, so rescue vehicles use our own.
+
+**Customizing is part of the design.** Every vehicle has to look deliberate in all twelve paints and four finishes, in its police version, and with
+its flame in the paint's color. Decide early which panels take the paint and which stay chrome, black or white. Tracks work with the player's own name
+on signs, and with every vehicle, from the lowest hypercar to the tallest truck.
 
 ## Building a track
 
@@ -175,6 +212,7 @@ What we have learned building the others. `CONTRACT.md` has the technical interf
 - Do not commit, publish, or stop servers you didn't start. A dev server normally runs on http://localhost:5180.
 
 ### Design
+- **Start from references:** see [Designing from references](#designing-from-references).
 - Research real places, machines, animals and light first. Note sources with links.
 - One lap is about 60 to 90 seconds. Plan 6 to 9 stretches, each with its own silhouette and a surprise. Use each landmark once: repeats were rejected.
 - One headline moment every lap, timed to the player so it is always seen. One small, funny easter egg off to the side.
@@ -272,14 +310,17 @@ With `npm start` running:
 | Changed | Run |
 |---|---|
 | Anything | `node tools/e2e.mjs 0`, then `1`, `2` and so on (one per track in `LEVELS`, safe to run together) |
-| Race rules or a track's route | `node tools/sim.mjs <track>`: every "always wins" row must be 25/25 |
+| Race rules or a track's route | `node tools/sim.mjs <track> [race\|police\|outlaw]` (all three without a game): every "always wins" row must be 25/25. `node tools/same.mjs`: Race is unchanged |
+| Always wins | `node tools/stress.mjs <track,track> 150`: many more seeds than sim.mjs; one loss is a fail |
+| Outlaws | `node tools/company.mjs`: is there always someone to hit? `node tools/lights.mjs <url> neon`: can you spot them at night? |
+| One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
 | UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
 | The keyboard, or any button on any screen | `node tools/keys.mjs`: the whole game by key presses |
-| The kinds-of-car row, or adding a car | `node tools/classes.mjs` |
+| The kinds-of-car row, or adding a car | `node tools/classes.mjs`; for a tall car, or anything built over a road, `node tools/clear.mjs` |
 | Performance metrics or hosting | `npm test` |
 | Boost or flames | `node tools/boost.mjs <car> <track>`; `node tools/flames.mjs <car> <track>` for all twelve paints |
 | A build | `node tools/boot.mjs <url or file>` (Chromium and WebKit) |

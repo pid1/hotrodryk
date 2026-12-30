@@ -8,8 +8,8 @@ The whole game works with the arrow keys and Enter. `node tools/keys.mjs` plays 
 - **Where you are and what is chosen look different.** An icy blue ring with a bouncing pointer is "you are here"; yellow, the tick and the white ring
   still mean "chosen". The ring appears with the first key and goes away for a mouse or a finger.
 - **The menu starts on GO,** so Enter or Space races at once. Left from GO goes to the chosen track and Right does nothing. Left and Right used to change the car
-  and Up and Down the track, without showing it. Keeping that only on GO would give the same key two meanings on one screen. Changing the car is
-  now Up, Up, then Enter on the big yellow arrow.
+  and Up and Down the track, without showing it. Keeping that only on GO would give the same key two meanings on one screen. Up from GO is the three games,
+  then the paint button and the big yellow arrows beside the car. Down does nothing in a race except switch the siren.
 - **Down from the tracks, or Escape anywhere on the menu, goes back to GO,** so choosing the first of twelve tracks is never a long walk back.
 - **Pause** starts on Keep racing, **results** on Next track, **settings** on Close, so a stray Enter there does no harm.
 - **In a race** Enter pauses, so it no longer boosts. A key held since the menu, or a second press within 0.6 seconds, is ignored.
@@ -20,4 +20,45 @@ The whole game works with the arrow keys and Enter. `node tools/keys.mjs` plays 
 - Probably a separate phone layout that collapses parts of the menu.
 
 ## Idea to explore: a car configurator
-Now that cars have their own row of kinds, paint and finish could move into the car picker as a small configurator, which would free space on the main menu. Shape not decided.
+Now that cars have their own row of kinds, paint and finish could move into the car picker as a small configurator, which would free space on the main menu. Built: see the car customizer below.
+
+## Game modes and the car customizer (built)
+How they work and the rules for changing them: AGENTS.md, "The three games".
+- **Three modes, picked by picture:** Race (what exists today), Police (you drive a police car and catch the bad guys), Outlaws (you get away from the police, and can crash into their cars).
+- **Every car has a police version.** It can also be chosen for an ordinary race.
+- **Lights and siren** can be switched on and off during a race: a key, a click, and a button on touch screens. Only shown when driving a police car.
+- **Car customizer:** its own screen for color, finish and the police version. This moves paint off the main menu and frees space for the modes.
+- **Rescue Vehicles:** a fifth kind of car, with a standard police car, a fire truck and an ambulance. Lights and siren are built in.
+
+## Two players on one computer (after the police modes ship)
+Research and proposals first, then build.
+- **One keyboard:** W, A, S, D for one player, the arrow keys for the other.
+- **Version 1 is co-op, version 2 is competitive.** Both work in every game mode.
+- **Not now:** playing over a network.
+
+**Decided:** build both A (split screen, same team, in every mode) and C (one vehicle, two jobs) from [the proposals](multiplayer_proposals.md).
+C becomes its own Fire mode, beside Police: one drives the fire truck, the other aims the water. Still after the police modes ship.
+
+**Decided:** the second seat in a police car gets a giant suction-cup grabber on a rope. Left and Right aim, Up fires, Down swaps seats, the same as the
+water. It sticks to a bad guy's car with a "thwop" and reels them in while the driver closes the gap. A miss springs back at once.
+
+**Assumed unless told otherwise:** Fire mode can be played alone, with the other seat working itself; the car behind gets a little help in co-op;
+one shared trophy.
+
+## From players (next, after the police modes ship)
+- **Settings from the pause screen.** A player didn't find the gear until late. Reach the same sheet mid-race, picture quality included, and come back to the race where it was.
+- **Spin move.** Double-tap left or right to whirl the car around once. Anything it touches goes flying, as with a boost. Works by touch and by keyboard.
+- **A touch of drift.** The back steps out in bends, with a slight wisp of smoke from the rear tires: more in sharper bends, dust instead on dirt, spray on wet or underwater roads. With self-driving on it is only for show; steering yourself, you control it.
+- **"Drive for me" or "I'll drive".** One picture button on the main menu that turns self-driving and "always wins" on or off together. Decided: easy mode
+  stays on by default. The two separate switches stay in settings; if they differ, the button shows whether the car drives itself. Nobody's saved choice
+  changes, GO is still one press away, and the button works by touch, mouse and keyboard.
+
+## Controllers (after everything above)
+Play with a paired Xbox controller, or any pad the browser reports with the "standard" layout, wherever the browser's Gamepad API is available.
+- **Race:** left stick or D-pad steers, A or the right trigger boosts, X switches lights and siren, a quick double flick (or a shoulder button) spins, Menu pauses.
+- **Menus:** the stick or D-pad moves the same highlight as the arrow keys, A chooses, B goes back. The controls list shows pad buttons once a pad is used.
+- **Joining in:** browsers hide a pad until a button is pressed on it. Unplugging or a flat battery mid-race pauses the game.
+- **Two players:** two pads, or one pad and the keyboard. This also avoids the limit on how many keys a keyboard can report at once.
+- **Rumble** where the browser supports it: small, for boosts and bumps, with a switch in settings.
+- **Check first:** some browsers only allow controllers on secure (https) pages, so the plain http home-network address may not work.
+- **Testing:** simulated pads in the automatic tests, then a real controller in Chrome, Firefox and Safari.

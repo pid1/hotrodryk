@@ -28,14 +28,14 @@ export function buildWheel(o) {
   const sec = low ? 2 : 6;
   for (const s of o.spokes) for (let k = 0; k < s.n; k++) {
     const rings = []; for (let i = 0; i < sec; i++) { const t = i / (sec - 1), [r, a, w, dp = 0, th = .032] = s.f(t), an = a + (k / s.n) * Math.PI * 2, x = xf0(r) - dp, ch = Math.min(w * .28, .007), hw = w / 2, er = [Math.sin(an), Math.cos(an)], et = [Math.cos(an), -Math.sin(an)], pt = (u, xx) => [xx, er[0] * r + et[0] * u, er[1] * r + et[1] * u]; rings.push(low ? [pt(-hw, x), pt(hw, x), pt(hw * .8, x - th), pt(-hw * .8, x - th)] : [pt(-hw + ch, x), pt(hw - ch, x), pt(hw, x - ch), pt(hw * .82, x - th), pt(-hw * .82, x - th), pt(-hw, x - ch)]); }
-    const m0 = loft(rings, { deg: 28 }); let v = 0; m0.p.forEach((p, i) => { if (m0.n[i][0] > .9) v++; if (m0.n[i][0] < -.9) v--; }); const mm = v < 0 ? { p: m0.p, n: m0.n.map(n => n.map(q => -q)), t: m0.t.map(t => [t[0], t[2], t[1]]) } : m0;
+    const m0 = loft(rings, { deg: 28, caps: !low }); let v = 0; m0.p.forEach((p, i) => { if (m0.n[i][0] > .9) v++; if (m0.n[i][0] < -.9) v--; }); const mm = v < 0 ? { p: m0.p, n: m0.n.map(n => n.map(q => -q)), t: m0.t.map(t => [t[0], t[2], t[1]]) } : m0;
     const mat = s.mat ?? F; C.add(mm, (p, n) => ({ ...(n[0] > .93 && ac !== F ? ac : mat), pat: spin }), { ao: p => clamp(.35 + (p[0] - xf0(rr) + .10) * 6, .3, 1) });
   }
   C.add(face(lathe([[xf0(.03) + .008, 0], [xf0(.03) + .008, .022], [xf0(.05) + .002, .031], [xf0(.05) - .03, .036]], low ? 5 : 18, { deg: 30 }), p => [1, p[1] * 9, p[2] * 9]), o.nut ?? MAT.piano);
   C.add(face(lathe([[xf0(.05) - .002, .03], [xf0(.06) - .001, .066], [xf0(.06) - .03, .072]], low ? 6 : 20, { deg: 30 }), p => [1, p[1] * 5, p[2] * 5]), F);
   if (!low) for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + .3; C.add(xf(lathe([[.006, 0], [.006, .006], [-.004, .007]], 6), ([x, y, z]) => [x + xf0(.05) + .002, y + Math.sin(a) * .049, z + Math.cos(a) * .049]), MAT.steel); }
   if (o.bolts && !low) for (let i = 0; i < o.bolts; i++) { const a = i / o.bolts * 6.283; C.add(xf(lathe([[.008, 0], [.008, .006], [-.004, .007]], 6), ([x, y, z]) => [x + xo + .004, y + Math.sin(a) * (rr - .009), z + Math.cos(a) * (rr - .009)]), MAT.steel); }
-  if (o.extra) o.extra(C, { xo, rr, xf0, h });
+  if (o.extra) o.extra(C, { xo, rr, xf0, h, low });
   if (o.knobs) { const n = low ? 12 : 26; for (let i = 0; i < n; i++) for (const s of low ? [1] : [1, -1]) { const a = (i + (s > 0 ? 0 : .5)) / n * 6.2832, c = Math.cos(a), si = Math.sin(a); C.add(xf(knob(h * .62, .03, R * 6.28 / n * .56), ([x, y, z]) => { const X = x * (1) + s * h * .72, rad = R + .004 + y - Math.max(0, Math.abs(X) / h - .75) * .06, zz = z + s * x * .25; return [X, si * rad + c * zz, c * rad - si * zz]; }), g3(.036, .85)); } }
   // ---- caliper (does not spin)
   const Q = new Collector(), pts = [], ups = []; const na = low ? 4 : 9; for (let i = 0; i < na; i++) { const a = lerp(-.55, .55, i / (na - 1)) + .12, r = dr * .84; pts.push([.0, Math.sin(a) * r, -Math.cos(a) * r]); ups.push([0, Math.sin(a), -Math.cos(a)]); }

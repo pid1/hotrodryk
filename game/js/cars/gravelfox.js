@@ -28,7 +28,7 @@ export default {
     });
     const cabin = (x, y, z) => { x = Math.abs(x); return smax(smax(smax((y - Hc(z) + .065 * x * x) * .9, x - (Wc(z) - .30 * (y - .93)), .07), .66 - y, .04), -1.6 - z, .05); };
     return {
-      body, cabin, kc: .028, outer: [1.2, .08, 1.75, -2.6, 2.6], inner: [.5, .38, .62, -1.65, 1.6], res: { nz: 74, ns: 13, nt: 20, maxDeg: 21 },
+      body, cabin, kc: .028, outer: [1.2, .08, 1.75, -2.6, 2.6], inner: [.5, .38, .62, -1.65, 1.6], res: { nz: 74, ns: 13, nt: 20, maxDeg: 21 }, resLow: { nz: 34, nt: 9, minLen: .06 },
       decorate(c) { decorate(c, body); }
     };
   }
@@ -82,12 +82,12 @@ function decorate(c, body) {
 
   // ---------- graphics (cut into the skin, so they never flicker) ----------
   const hiE = curve([[.86, .30], [.55, .42], [0, .565], [-.6, .70], [-1.1, .84], [-1.5, .91], [-1.8, .925], [-2.2, .93]], .1), side = p => p[0] < .6 ? 1 : -1, tip = z => p => p[2] - z + .22 * (p[1] - .7);
-  S.cut(G(band, -1.8), 'coal'); S.cut(p => Math.max(side(p), p[1] - hiE(p[2]), p[2] - .86, -1.985 - p[2]), 'coal');
-  S.cut(p => Math.max(side(p), p[1] - hiE(p[2]) - .058, p[2] - .80, -1.99 - p[2]), 'line'); S.cut(p => p[1] - hiE(p[2]) - .026, 'paint', ['line']); S.cut(p => p[1] - 9, 'white', ['line']);
-  const sq = (e, r) => { const g = poly([[.30 - e, .655 - e], [.30 + e, .655 - e], [.30 + e, .655 + e], [.30 - e, .655 + e]], r); return p => Math.max(side(p), g(p[2], p[1])); }; S.cut(sq(.212, .075), 'coal', ['paint', 'white', 'coal']); S.cut(sq(.194, .058), 'white', ['coal']);
+  S.cut(G(band, -1.8), 'coal'); if (!c.police) S.cut(p => Math.max(side(p), p[1] - hiE(p[2]), p[2] - .86, -1.985 - p[2]), 'coal');
+  if (!c.police) S.cut(p => Math.max(side(p), p[1] - hiE(p[2]) - .058, p[2] - .80, -1.99 - p[2]), 'line'); if (!c.police) { S.cut(p => p[1] - hiE(p[2]) - .026, 'paint', ['line']); S.cut(p => p[1] - 9, 'white', ['line']); }
+  const sq = (e, r) => { const g = poly([[.30 - e, .655 - e], [.30 + e, .655 - e], [.30 + e, .655 + e], [.30 - e, .655 + e]], r); return p => Math.max(side(p), g(p[2], p[1])); }; if (!c.police) { S.cut(sq(.212, .075), 'coal', ['paint', 'white', 'coal']); S.cut(sq(.194, .058), 'white', ['coal']); }
   parts.add(S.region('coal'), COAL, { mirror: true, ao }); parts.add(S.region('white'), WHITE, { mirror: true, ao });
-  for (const s of [1, -1]) { const zc = .30, yc = .655, a = u => zc - s * u; for (const q of SEVEN) patch('side', q.map(([u, v]) => [a(u * .31), yc - .15 + v * .30]), COAL, { side: s, lift: .0045 }); }
-  patch('top', [[-.27, -.235], [.27, -.235], [.27, -.745], [-.27, -.745]], WHITE, { lift: .002 }); for (const q of SEVEN) patch('top', q.map(([u, v]) => [-u * .42, -.69 + v * .40]), COAL, { lift: .0035 });
+  if (!c.police) for (const s of [1, -1]) { const zc = .30, yc = .655, a = u => zc - s * u; for (const q of SEVEN) patch('side', q.map(([u, v]) => [a(u * .31), yc - .15 + v * .30]), COAL, { side: s, lift: .0045 }); }
+  if (!c.police) patch('top', [[-.27, -.235], [.27, -.235], [.27, -.745], [-.27, -.745]], WHITE, { lift: .002 }); if (!c.police) for (const q of SEVEN) patch('top', q.map(([u, v]) => [-u * .42, -.69 + v * .40]), COAL, { lift: .0035 });
   fox('rear', (u, v) => [-u, .775 + v], .098, { nose: COAL, solid: vinyl([.95, .27, .015]) });
 
   // ---------- bolt-ons ----------
@@ -119,7 +119,7 @@ function decorate(c, body) {
   flap(ZF - .47, .74, .975, .33); flap(ZR - .455, .74, .975, .36);
   // rear: twin pipe, number plate panel, diffuser fences
   for (const x of [-.50, -.36]) c.pipe(x, .335, -2.262, .056, .22, { mat: MAT.steel });
-  parts.add(box([0, .565, -2.222], [.40, .135, .012], .005), COAL); parts.add(box([0, .565, -2.2285], [.375, .112, .006], .002), WHITE); for (const q of SEVEN) parts.add(plate(q.map(([u, v]) => [-u * .125, .517 + v * .096]), -2.2335, -2.230, (a, b, z) => [a, b, z]), COAL);
+  parts.add(box([0, .565, -2.222], [.40, .135, .012], .005), COAL); parts.add(box([0, .565, -2.2285], [.375, .112, .006], .002), WHITE); if (!c.police) for (const q of SEVEN) parts.add(plate(q.map(([u, v]) => [-u * .125, .517 + v * .096]), -2.2335, -2.230, (a, b, z) => [a, b, z]), COAL);
   c.floor(z => .222 + .085 * sstep(1.65, 2.2, z) + .10 * sstep(-1.68, -2.2, z), 1.95, -2.05, z => Math.abs(z - ZF) < .52 || Math.abs(z - ZR) < .52 ? .54 : .80, MAT.matte);
   if (hi) for (const x of [.12, .27]) parts.add(plate([[-1.85, .24], [-2.13, .34], [-2.19, .33], [-2.17, .235], [-1.95, .20]], x - .006, x + .006, (a, b, w) => [w, b, a], .002), MAT.carbonLip, { mirror: true, ao: .6 });
   // axles and arms so the arches are not empty from low down

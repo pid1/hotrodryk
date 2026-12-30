@@ -31,6 +31,8 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 - **The player always wins,** unless a grown-up says otherwise.
 - **Blue nitrous bottles.** Drive through them, fill the boost, light the fuse.
 - **Flames that match your paint.** Green car, green fire. Pink car, pink fire. This is important.
+- **Three games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Or be the outlaw and bump the police cars away.
+- **Lights and sirens** on every car, if you want them, and a button to turn them off, if a grown-up wants that.
 - **Jumps, flips and barrel rolls.** Bumped rivals tumble away and carry on racing.
 - **A T. rex** you drive underneath. It's fine about it.
 - **A UFO** quietly borrowing a cow. Nobody in the Old West has noticed.
@@ -52,7 +54,7 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 
 <p align="center"><img src="docs/media/cars.jpg" alt="The garage lineup: two hypercars, a hot rod, a muscle car with a chrome grin, a rally car, an off-roader, and three monster trucks shaped like a dinosaur, a woolly mammoth and a crab" width="880"></p>
 
-Pick a kind first: Hypercars, Muscle & Hot Rods, Rally & Off-Road, and Monster Trucks. Then pick the one that looks fastest to you. All of them are original, all of them come in
+Pick a kind first: Hypercars, Muscle & Hot Rods, Rally & Off-Road, Monster Trucks, and Rescue Vehicles. Then pick the one that looks fastest to you. All of them are original, all of them come in
 every color, and all of them are there from the start.
 
 ## Controls
@@ -61,6 +63,7 @@ every color, and all of them are there from the start.
 |---|---|---|
 | Boost | The big flame button | Space or Up |
 | Steer (optional) | The arrow buttons | Left and Right |
+| Lights and siren, in a car that has them | The round light button | Down |
 | Pause | The button at the top right | Enter or Esc |
 | Move around a menu | | The arrow keys: a blue ring shows where you are |
 | Choose a car, color, track or setting | Tap it (or swipe to change the car) | Enter or Space |

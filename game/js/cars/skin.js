@@ -63,7 +63,7 @@ export class Skin {
   }
   /** ray-march the finished shape along an axis. view: front|rear (x,y) side (z,y) top (x,z); returns {p,n} or null */
   proj(view, a, b) {
-    const F = this.F, [d, o] = view === 'front' ? [[0, 0, -1], [a, b, 3.2]] : view === 'rear' ? [[0, 0, 1], [a, b, -3.2]] : view === 'side' ? [[-1, 0, 0], [1.5, b, a]] : [[0, -1, 0], [a, 2.4, b]];
+    const F = this.F, [d, o] = view === 'front' ? [[0, 0, -1], [a, b, 3.2]] : view === 'rear' ? [[0, 0, 1], [a, b, -3.2]] : view === 'side' ? [[-1, 0, 0], [1.5, b, a]] : [[0, -1, 0], [a, Math.max(2.4, this.outer[2] + .3), b]];
     const at = t => F(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t);
     for (let t = 0; t < 6.4; t += .012) if (at(t) < 0) { let lo = t - .012, hi = t; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; at(m) < 0 ? hi = m : lo = m; } const p = V.add(o, d, hi); return { p, n: this.normal(p) }; }
     return null;

@@ -1,0 +1,4 @@
+// Lets race.js and the track files run in Node, without a browser: import this first, then course(id) gives a track with its ramps and boost pads.
+import { register } from 'node:module'; register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){return s==='three'?{url:'${new URL('../game/vendor/three.module.js', import.meta.url)}',shortCircuit:true}:n(s,c)}`));
+globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() { } }) }) }) };
+export async function course(id) { const { Track } = await import('../game/js/lib/track.js'), L = (await import(`../game/js/levels/${id}.js`)).default, T = new Track(L.track), S = f => f * T.length; return { L, T, ramps: (L.ramps ?? []).map(r => ({ d: 0, width: 7, len: 16, height: 3, ...r, s: S(r.at) })), pads: (L.pads ?? []).map(r => ({ d: 0, width: 4, len: 14, ...r, s: S(r.at) })) }; }

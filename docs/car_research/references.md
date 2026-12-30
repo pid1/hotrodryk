@@ -63,6 +63,36 @@ Ours: taller, wider gravel tyres (0.72 m), smaller mud flaps, tidier wing end pl
 Photographs looked at: https://commons.wikimedia.org/wiki/File:The_winning_Toyota_GR010_Hybrid_at_the_2022_Le_Mans_(54281609623).jpg (true side: wheelbase 4.4 D, height 1.65 D),
 https://commons.wikimedia.org/wiki/File:Porsche_919_Hybrid_rr.jpg, https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_2017.jpg.
 
+## Rescue vehicles and police equipment (cars/cruiser.js, firetruck.js, ambulance.js, police.js)
+D = tyre diameter. Ratios are rough, read off side views. No badge, livery, name or number was copied: POLICE, FIRE, RESCUE and AMBULANCE are plain
+words in our own block letters; the star shield and the heart with a pulse line are ours (no Red Cross, no Star of Life).
+
+Police saloon: https://commons.wikimedia.org/wiki/File:Willimantic_police_car_side_view.gk.jpg (side), https://commons.wikimedia.org/wiki/File:Dodge_Charger_Police_Car_(1).jpg (side, push bar),
+https://commons.wikimedia.org/wiki/File:Dodge_Charger_Michigan_State_Police_car_3.jpg (front three-quarter), https://commons.wikimedia.org/wiki/File:An_Atlanta_Police_Department_Dodge_Charger_Pursuit.jpg (rear three-quarter),
+https://commons.wikimedia.org/wiki/File:Dodge_Charger_Police_Car_(3265933378).jpg, https://commons.wikimedia.org/wiki/File:Dodge_Charger_Police_Car_(3265939748).jpg.
+Measured: wheelbase 3.65 - 3.9 D and 0.55 - 0.61 of the length, length 6 - 7.6 D, height 2.0 - 2.2 D. The light bar is about 0.8 of the roof width and 0.1 of the
+car's height, on feet just behind the screen header. Push bar: two uprights and rails, top at the bonnet edge. Steel wheels with a bright cap, spot lamps at the pillars.
+Ours: true body, cranked up at the back: rear tyres 0.91 m high and 0.42 m wide under swollen haunches, big twin pipes, a bonnet scoop, a longer light bar and a thicker push bar.
+
+Fire engine: https://commons.wikimedia.org/wiki/File:2015-09-11_16_57_35_Fairfax_County_Fire_and_Rescue_truck_in_the_Franklin_Farm_section_of_Oak_Hill,_Virginia.jpg (side),
+https://commons.wikimedia.org/wiki/File:AFD_Pierce_E7_(14147343960).jpg (rear three-quarter), https://commons.wikimedia.org/wiki/File:Cobb_co_ga_engine_82_pierce_dash_driver_pumper.jpg and
+https://commons.wikimedia.org/wiki/File:Cobb_co_ga_engine_82_pierce_dash_passenger_pumper.jpg (pump panels), https://commons.wikimedia.org/wiki/File:Brewster_NY_Fire_Department_11-5-1.jpg (ladder over the cab, deep bumper),
+https://commons.wikimedia.org/wiki/File:Seattle_Fire_Department_-_Ladder_4.jpg (face), https://commons.wikimedia.org/wiki/File:Fire_Department_of_New_York_City_Ladder_21.jpg, https://commons.wikimedia.org/wiki/File:Pierce_tiller_truck_-_Baileys_410_-_1.jpg,
+https://commons.wikimedia.org/wiki/File:CFD_Spare_Truck_E269_(June_2011).jpg, https://commons.wikimedia.org/wiki/File:1973_Pierce_Snorkel_aerial_platform_fire_truck_MD1.jpg.
+Measured: wheelbase 4.1 D, length 8 D, height 3.1 D; cab 0.27, pump panel 0.11 and body 0.56 of the length; front overhang 0.155, rear 0.34.
+Ours: tyres of 1.32 m (wheelbase 2.1 D, length 4.6 D), body raised 0.26 m under chrome flares, twin stacks behind the cab, a roof water cannon, a bell and horns on a bench of a bumper. Cab, pump panel, lockers and tail keep the real layout.
+
+Ambulance: https://commons.wikimedia.org/wiki/File:Ambulance_4476.jpg (side), https://commons.wikimedia.org/wiki/File:2003_ford_e-450_aev_observe.jpg (front three-quarter), https://commons.wikimedia.org/wiki/File:2003_ford_e-350_aev_reverse.jpg (rear),
+https://commons.wikimedia.org/wiki/File:2003_ford_e_series_aev.jpg, https://commons.wikimedia.org/wiki/File:2005_Ford_E-350_Midwood_Ambulance.jpg, https://commons.wikimedia.org/wiki/File:AEV_Ambulance.jpg, https://commons.wikimedia.org/wiki/File:'06-'07_Ford_E-Series_Las_Vegas_Ambulance.jpg,
+https://commons.wikimedia.org/wiki/File:Ambulance_Emergency_Vehicle.jpg.
+Measured: wheelbase 4.8 D and 0.60 of the length, box 0.55 of the length, cab roof 0.74 of the box height, window-size flashers along the top edge, waist stripe.
+Ours: tyres of 1.12 m (wheelbase 2.6 D), body raised 0.20 m, flares, bull bar with two lamps, side pipes, a bigger light bar and corner beacons. Box and cab keep the real layout.
+
+Games and open models (pictures only, no files downloaded): BeamNG.drive's vehicle list https://bloxodes.com/wiki/beamng-drive/vehicles (saloon, van and medium truck: plain, believable
+invented makes with honest panel gaps), its mod pages https://www.beamng.com/resources/belasco-fire-department-skin-configs-pack.32711, https://beamng.com/resources/ambulance-rescue-pack.22495/ and
+https://www.beamng.com/resources/fallgems-police-pack.28796/ (which equipment goes on which body), and the Kenney Car Kit (CC0) https://opengameart.org/node/110001 (how few shapes a police
+car, fire engine and ambulance need to be recognised). Rigs of Rods: the forum's pages were closed to our browser, so only search results were seen.
+
 ## Not done
-BeamNG.drive and Rigs of Rods vehicles were suggested as extra reference for believable invented makes. They were not studied in this round.
+BeamNG.drive and Rigs of Rods vehicles were not studied for the nine original cars, only for the rescue vehicles above.
 No photograph of a bare monster-truck chassis, a true side view of a trophy truck or of a muscle car was found on Commons.

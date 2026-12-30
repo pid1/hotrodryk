@@ -61,22 +61,28 @@ s=0 is the start/finish: put a start gantry there (own design, text "START" is O
 ```
 export const CARS = [{ id, name, tagline, defaultColor:'#..', stats:{speed,accel,handling} /*1-5, flavour only*/ } ...]
 export const COLORS = [{name,hex} x12]      export const FINISHES = ['gloss','metallic','matte','chrome'?]
-export function createCar(id,{color,finish='metallic',quality='high'}) -> {
+export function createCar(id,{color,finish='metallic',quality='high',police=false}) -> {
   group,            // origin on the ground under the car centre, nose toward +Z, y up. Real size: ~4.6 x 2.0 x 1.15 m
   setColor(hex), setFinish(name),
   exhausts:[Vector3], // local positions for flames       headlights:[Vector3]
   update(dt,{speed /*m/s*/,steer /*-1..1, + = right*/,brake /*0..1*/,boost /*0..1*/,t,night}), // spins/steers wheels, brake lights glow, lights on
-  dims:{length,width,height,wheelbase,wheelRadius}, dispose() }
+  dims:{length,width,height,wheelbase,wheelRadius}, dispose(),
+  police, hasSiren,        // a police version; has lights at all (police version or rescue vehicle)
+  siren, setSiren(on),     // lights on or off; update(dt) makes them flash
+  sirenColor() }           // the light's color right now: one reused THREE.Color, with its strength 0-1 in .k (0 when off)
+// fire truck only (null on the others): car.turret = { aim(yaw,pitch) /*radians, yaw + = the car's left, pitch .10-1.10; aim() = rest*/, nozzle /*Object3D, +z = water direction*/, moves /*false on low: only the nozzle aims*/ }
+export function preloadCars(ids, qualities, police=false)   // builds the shared meshes ahead of time, a car at a time
 ```
+Rescue vehicles have `siren:true` and `voice:'police'|'fire'|'ambulance'` in CARS and no separate police version. Tallest: Tusker's police version, 3.23 m, so keep at least 4 m clear over the road (`node tools/clear.mjs`).
 NOTE in the game +Z points along travel, so the driver's RIGHT is -X (x-right would be left-handed). Budget: high <= 70k tris, <= 14 draw calls; low <= 15k tris, <= 6 calls.
 
 ## UI module `game/js/ui/ui.js`
 ```
 export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finishes:FINISHES, levels:[level defs], title, on}) 
-  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1), boost(), setting(key,value), sound(name) }
-  // state = {carId,color,finish,levelId}; kept in localStorage (try/catch) by the UI
-  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats}), showPause()
-  updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time})
+  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1), boost(), siren(), testSiren(), setting(key,value), sound(name) }
+  // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw'}; look saved per car; kept in localStorage (try/catch) by the UI
+  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on), showPause()
+  updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/})
   toast(text,kind)   // lap banners only; trick and boost words were removed on purpose
   settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true}
 }
@@ -87,7 +93,8 @@ The 3D garage/car preview is rendered by the game canvas BEHIND the UI; the UI m
 ```
 export class GameAudio { unlock() /*call in a user gesture*/, setSound(b), setMusic(b), playMusic('menu'|'coast'|'neon'|'canyon'|'muertos'), stopMusic(), suspend(), resume(),
   engine({rpm 0-1,load 0-1,speed 0-1,boost 0-1,airborne,on}) /*every frame*/, skid(0-1), wind(0-1),
-  sfx(name) // 'count','go','boost','ramp','land','whoosh','pickup','hit','smash','click','select','win','lap','stunt' }
+  siren(on,{volume,distance,voice,slot:0|1}) /*every frame is fine; two at most, slot 0 is the player*/,
+  sfx(name) // 'sirenOn','sirenOff','caught','escaped','count','go','boost','ramp','land','whoosh','pickup','hit','smash','click','select','win','lap','stunt' }
 ```
 
 ## Round 2: performance rules (measured, not guessed)
