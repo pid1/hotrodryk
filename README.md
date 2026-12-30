@@ -76,6 +76,18 @@ every color, and all of them are there from the start.
 
 W, A, S and D work like the arrow keys, and P like Esc in a race. The same list is behind the gear.
 
+### Two players, one keyboard
+
+On a computer, press the button with two cars. Each of you picks a car and a paint with your own keys, then you race side by side as one team, in all three games. Somebody can join or leave from the pause screen.
+
+| | Left player | Right player |
+|---|---|---|
+| Steer | A and D | Left and Right |
+| Boost | W or Space | Up |
+| Spin | A or D twice, quickly | Left or Right twice, quickly |
+| Lights and siren | S | Down |
+| Pause, for both | Enter, Esc or P | |
+
 Phones and tablets work upright or sideways.
 
 ## For grown-ups

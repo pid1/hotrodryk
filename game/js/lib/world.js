@@ -25,14 +25,20 @@ export async function buildWorld(level, { scene, renderer, camera, quality = 'hi
   sun.castShadow = L.shadows !== false; const sharp = (q, u) => q === 'low' ? 1024 : q === 'medium' ? 2048 : u ? Math.min(6144, renderer.capabilities.maxTextureSize) : 3072; let ms = sharp(quality, ultra); sun.shadow.mapSize.set(ms, ms); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 900 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; sun.shadow.radius = ultra ? 3.5 : 2.5;
   root.add(sun, sun.target); if (L.hemi) root.add(new THREE.HemisphereLight(...L.hemi));
   const f = new THREE.Vector3(), q = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), qi = q.clone().invert(), fwd = new THREE.Vector3();
+  /** Points the shadow map at the road from a car (focus) onwards. gap = metres to a second car that shares it: the map then starts just behind the rear car */
+  const aim = (focus, gap) => {
+    camera.getWorldDirection(fwd); fwd.y = 0; f.copy(focus).addScaledVector(fwd.normalize(), gap ? Math.min(0, gap) + Math.min(R * .62 + Math.abs(gap) / 2, R - 14) : R * .62).applyMatrix4(qi); const tx = R * 2 / ms; f.x = Math.round(f.x / tx) * tx; f.y = Math.round(f.y / tx) * tx; f.applyMatrix4(q);
+    sun.target.position.copy(f); sun.position.copy(f).addScaledVector(dir, 450);
+  };
   return {
-    level, track, ramps, pads, root, sun, quality, ultra, info: L,
+    reach: R, level, track, ramps, pads, root, sun, quality, ultra, info: L,
     /** picture quality changed during a race: sharper or softer shadows at once. The scenery itself is built for one quality */
     setShadows(q, u) { const n = sharp(q, u); if (n === ms) return; ms = n; sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(n, n); sun.shadow.radius = u ? 3.5 : 2.5; }, grade: L.grade ?? {}, road,
-    update(dt, t, focus, player) {
-      camera.getWorldDirection(fwd); fwd.y = 0; f.copy(focus).addScaledVector(fwd.normalize(), R * .62).applyMatrix4(qi); const tx = R * 2 / ms; f.x = Math.round(f.x / tx) * tx; f.y = Math.round(f.y / tx) * tx; f.applyMatrix4(q);
-      sun.target.position.copy(f); sun.position.copy(f).addScaledVector(dir, 450); rampG.userData.tick(t); padG.userData.tick(t); L.update?.(dt, t, player);
-    },
+    update(dt, t, focus, player, gap = 0) { aim(focus, gap); rampG.userData.tick(t); padG.userData.tick(t); L.update?.(dt, t, player); },
+    /** The same moment for a second view: the shared camera and `player` are that view's now. No time passes. A track may give its own
+     *  look(t, player) that does only what depends on who is watching; otherwise its update() is asked again with dt = 0,
+     *  and whatever remembers the player from the frame before, or runs on a clock of its own, must leave that alone when dt is 0. */
+    look(t, focus, player, shadows) { if (shadows) aim(focus, 0); if (L.look) return L.look(t, player); L.update?.(0, t, player); },
     dispose() { scene.remove(root); rt.dispose(); sun.shadow.map?.dispose(); L.dispose?.(); const seen = new Set(); root.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); for (const m of [].concat(o.material ?? [])) if (!seen.has(m)) { seen.add(m); for (const k in m) m[k]?.isTexture && m[k].dispose(); m.dispose(); } }); for (const o of [...uploaded]) if (!before.has(o)) o.dispose(); scene.environment = null; scene.fog = null; scene.background = null; }
   };
 }

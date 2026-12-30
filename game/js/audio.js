@@ -638,7 +638,17 @@ export class GameAudio {
   _stopEngine() { const E = this.E; if (!E) return; this.E = null; this._stopSirens(); const t = this.ctx.currentTime; for (const g of [E.out, E.jet, E.windG, E.skid]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .06); } E.src.forEach(s => s.stop(t + .5)); this.p.clear(); this._set(this.musicBus.gain, .8, .3); if (!this.offline) setTimeout(() => { for (const g of [E.out, E.jet, E.windG, E.skid]) g.disconnect(); }, 700); }
   // six speeds with a little hysteresis, for callers that only know the speed
   _autoRpm(speed) { const top = [0, .2, .36, .52, .68, .84, 1.12]; while (this.gear < 6 && speed > top[this.gear]) this.gear++; while (this.gear > 1 && speed < top[this.gear - 1] - .05) this.gear--; const lo = top[this.gear - 1]; return clamp(.38 + .6 * (speed - lo + .04) / (top[this.gear] - lo + .04)) * (this.gear === 1 ? clamp(.25 + speed * 5) : 1); }
-  engine({ rpm, load = .6, speed = 0, boost = 0, airborne = false, on = true } = {}) {
+  /** Two players: two engines, the left player's a little to the left and the right one's to the right, together about as loud as one. The second is this same engine
+      with its own parts and memory. */
+  pair(on) {
+    if (!this.ctx || !!this.twin === !!on) return; const c = this.ctx;
+    if (!on) { this.twin._stopEngine(); const { ends } = this.twin; this.twin = null; this.engineBus.disconnect(); this.engineBus.connect(this.sfxOn); setTimeout(() => ends.forEach(n => n.disconnect()), 800); return; }
+    const ends = [], side = p => { const g = c.createGain(), q = c.createStereoPanner(); g.gain.value = .72; q.pan.value = p; g.connect(q); q.connect(this.sfxOn); ends.push(g, q); return g; }; this.engineBus.disconnect(); this.engineBus.connect(side(-.35));
+    this.twin = Object.assign(Object.create(this), { E: null, p: new Map(), gear: 1, sir: null, windSet: true, lastRpm: null, shiftT: null, twin: null, ends, engineBus: side(.35), musicBus: c.createGain() });
+  }
+  /** n = whose engine: 0, or 1 for a second player after pair(true) */
+  engine({ rpm, load = .6, speed = 0, boost = 0, airborne = false, on = true } = {}, n = 0) {
+    if (n) return this.twin?.engine(arguments[0]);
     if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return;
     if (!on) { if (this.E) this._stopEngine(); return; }
     if (!this.E) { this._startEngine(); this._set(this.musicBus.gain, .62, .4); this.lastRpm = null; if (this.sir) { this._siren(this.sir[0], 0); this._siren(this.sir[1], 1); } }
@@ -658,7 +668,7 @@ export class GameAudio {
   _pop(t) { const n = this.gear % 3 + 1; for (let i = 0; i < n; i++) this._noise({ t: t + .03 + i * .055, dur: .05, type: 'lowpass', f0: 900, f1: 250, q: 1, gain: .34 - i * .08, to: this.engineBus }); }
   _wind(x) { const E = this.E; if (!E) return; x = clamp(x); this._set(E.windG.gain, x * .16, .12); this._set(E.windF.frequency, 350 + 1100 * x, .12); }
   wind(x) { this.windSet = true; this._wind(x); }
-  skid(x) { if (this.E) this._set(this.E.skid.gain, clamp(x) * .17, .05); }
+  skid(x, n = 0) { if (n) return this.twin?.skid(x); if (this.E) this._set(this.E.skid.gain, clamp(x) * .17, .05); }
 
   /* ---- sirens ---- */
   /** Two can sound at once: slot 0 (the player) and slot 1 (someone else). Call every frame if you like: only volume and distance (metres) glide, the wail never restarts.
