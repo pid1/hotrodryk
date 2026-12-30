@@ -4,7 +4,7 @@
 //   race.crew.hooked = the bad guy the cup holds on to, or null    .seats 1 or 2    .driver = which person (0 left, 1 right) drives    .aim = where the helper points, radians to the right    .target / .locked = what the ring is on
 // A seat nobody uses works by itself: always when one person plays, and after AWAY seconds when the second one wandered off.
 // Everything a person presses comes in through take(); it answers whose car it is for, or -1 when the helper used it up.
-import { clamp, damp, rng, smoothstep } from '../lib/noise.js';
+import { clamp, damp, rng } from '../lib/noise.js';
 /** BURST: seconds of water for one tap, so nobody has to hold a key. REST: a hand on the hose keeps the helper off this long. RANGE: how far water puts anything out (m).
  *  CALM: seconds without aiming before the hose turns to the nearest fire by itself */
 export const FIRES = 12, FIRE_CRUISE = 60, FIRE_BOOST = 94, BURST = 3, AWAY = 6, REST = 3, RANGE = 72, CALM = 1.1, GRAB = 31, CUP_REST = .95;

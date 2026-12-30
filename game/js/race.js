@@ -78,13 +78,14 @@ export class Race {
   /** players only ever bump each other softly: both slide apart, nobody is smashed, caught, spun or held up */
   _nudge(a, b, dt) { const ds = b.s - a.s, dd = b.d - a.d; if (a.finished || b.finished || Math.abs(ds) > CAR_L + 1.5 || Math.abs(dd) > CAR_W + .2 || Math.abs(a.h - b.h) > 1.6) return; const g = Math.sign(dd || a.me.n - b.me.n) * (Math.abs(a.d) > this.half - .3 || Math.abs(b.d) > this.half - .3 ? 1.6 : 1), k = 9 * dt * clamp((CAR_W + .2 - Math.abs(dd)) * 1.2, .2, 1); a.d -= g * k; b.d += g * k; a.target -= g * k * 2; b.target += g * k * 2; if (Math.abs(ds) < CAR_L && Math.abs(dd) < CAR_W && a.hitCd < 0) { a.hitCd = b.hitCd = 1.2; a.dv -= g * 1.5; b.dv += g * 1.5; this.emit('touch', b, a.me.n); } }
   /** Somebody joins in the middle of a race: car 1 stops being a rival and turns up beside the first player */
-  join() {
-    if (this.crew) return this.crew.join(); if (this.two || this.over || this.player.finished) return false; const p = this.player, o = this.cars[1], c = this.cars[1] = new Car(1, true); c.skill = o.skill; c.phase = o.phase; if (o.out) this.caught--; this.players.push(new Player(1, c, this.o.autodrive)); this.o.players = 2;
+  /** share: they want to be in one car (Police) */
+  join(share) {
+    if (share && !this.crew && this.mode === 'police' && !this.two) this.crew = new Crew(this, { tool: 'grab', seats: 1 }); if (this.crew && (share || this.mode === 'fire')) return this.crew.join(); this.crew = null; if (this.two || this.over || this.player.finished) return false; const p = this.player, o = this.cars[1], c = this.cars[1] = new Car(1, true); c.skill = o.skill; c.phase = o.phase; if (o.out) this.caught--; this.players.push(new Player(1, c, this.o.autodrive)); this.o.players = 2;
     c.s = p.s - (p.s > 8 ? 2 : 0); c.d = c.target = p.d + (p.d > 0 ? -3.6 : 3.6); c.v = p.v; c.lap = p.lap; const g = this.ground(c.s, c.d); c.h = g?.h ?? 0; c.onRamp = g?.r ?? null; this._team(); return true;
   }
   /** Somebody leaves: their car is a rival again (Police: one that was caught long ago). Whoever stays is player 0, in the car they were driving */
   leave(n) {
-    if (this.crew) return this.crew.leave(); if (!this.two || this.over) return false; if (n === 0) { this.cars.splice(0, 2, this.cars[1], this.cars[0]); this.players.reverse(); this.players.forEach((m, i) => { m.n = m.car.i = i; }); } this.players.length = 1; this.player = this.cars[0]; this.o.players = 1; this.waitT = 0;
+    if (this.crew?.seats > 1) return this.crew.leave(); if (!this.two || this.over) return false; if (n === 0) { this.cars.splice(0, 2, this.cars[1], this.cars[0]); this.players.reverse(); this.players.forEach((m, i) => { m.n = m.car.i = i; }); } this.players.length = 1; this.player = this.cars[0]; this.o.players = 1; this.waitT = 0;
     const p = this.player, o = this.cars[1], c = this.cars[1] = new Car(1, false); for (const k of ['s', 'd', 'h', 'v', 'skill', 'phase', 'lap', 'finished', 'onRamp', 'air', 'airT', 'airDur', 'vy']) c[k] = o[k]; c.target = c.d; if (this.mode === 'police') { c.out = Math.max(.01, this.t - 99); c.s = p.s - 200; c.v = 0; c.side = 1; c.d = this.half; c.h = 0; c.air = false; this.caught++; } else if (this.mode === 'outlaw') { c.s = p.s - 30; c.h = 0; c.air = false; c.onRamp = null; }
     this._keepVow(); this._team(); if (p.finished) this._finish(); return true;
   }
@@ -203,7 +204,7 @@ export class Race {
     const flat = Math.min(CRUISE + 2, p.v), ds = c.s - p.s, rem = (this.total - p.s) / Math.max(40, p.v); if (c.smash > 0) { c.cool = this.t + .2 + c.skill * .5; if (ds > -12) return easy && rem < 4.5 ? 24 : 30; c.boostT = Math.max(c.boostT, .1); return p.v - 8; } // tumbles past you, then picks itself up at once
     if (p.finished) return 46; const front = c.role < 2;
     gap = this.t < 1.5 ? -14 - c.role * 5 : SLOT[c.role] + wob * (front ? 2 : 1) + (front ? c.skill * 3 : 0);
-    if (easy && rem < 3.6) { // the last few seconds: they drop back beside you, and you are first
+    if (easy && rem < 3) { // the last few seconds: they drop back beside you, and you are first
       const q = -4.2 - c.role * 1.5 - ds, want = p.v - 3 + Math.min(36, Math.sqrt(14 * Math.max(0, q))) - (q < -1 ? 13 + Math.max(0, 1.5 - rem) * 20 + (ds > 20 ? 20 : 0) : 0); c.boostT = q > 14 && !c.air && c.v < want ? .1 : 0; c.hard = c.v > want; return Math.max(24, want);
     }
     if (!easy && prog > .88) { c.boostT = 0; const own = CRUISE + 8.5 + c.skill * 2.5; return ds > 12 ? Math.min(own, p.v - 1) : own; } // no more catching up: one good boost near the end beats them, doing nothing does not
