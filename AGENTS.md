@@ -76,6 +76,24 @@ If something private does get in, stop and tell the maintainer straight away. Do
   the page closes. At most two other sirens are heard, quietly, fading with distance.
 - Flashing light, on the car or on the road, comes from the car's own `sirenColor()`: under 3 flashes a second, a slow glow with reduced motion. Never add a second flashing effect.
 
+**Two players, one keyboard** (co-op, in all three games; competing comes later)
+- The screen splits in two. Left player: A and D steer, W or Space boosts, S switches lights and siren. Right player: the arrows do the same. Two quick taps spin. Enter, Esc
+  and P pause for both. Boosts are taps, never holds: many keyboards can't report several held keys at once.
+- **One team.** One shared trophy with both cars, one place on screen (the better of the two), and nobody is ever told who was first. Players only bump each other softly: they
+  can't smash, catch or spin each other. Whoever is behind quietly gets a little faster; whoever is ahead is never slowed. The first one home celebrates until the other arrives.
+- Eight cars in every game, both players' included. Police: six bad guys, any catch counts for both, and each player has one of their own to chase. Outlaws: three police cars each.
+- "Drive for me" and "always wins" apply to both. Someone who presses nothing for 6 seconds is driven along, so a race never waits for somebody who left.
+- The one car / two cars button is on the menu (one press on GO is still one player) and on the pause screen: anybody can join or leave without losing the race. Whoever stays keeps
+  their car. Only screens wide enough to split, with a mouse or trackpad, show it: not phones or tablets.
+- Each side has its own boost button in its outer corner; lap, place and bad guys are shared, top middle. On the start grid each side shows the keys that drive it, in its car's
+  color, and they fade at GO.
+- Two views cost nearly twice as much, so two players get one quality step less than one would; already on Low, three quarters of the resolution. No slow motion for two. A car between a
+  camera and its own car is not drawn in that view.
+- Everything that belongs to a person is in `Player` (`race.js`), and every key, event and view carries a player number. A competitive game needs only another ending. A "crew" game
+  (one vehicle, two jobs) needs one view, and `boost`, `spin` and `steer` of player 1 sent to another job.
+- **Tracks:** a second view asks your `update()` again with `dt = 0`, or your own `look(t, player)`. Hide, light and simplify by the `player` you are given. Whatever remembers the last frame or
+  runs on its own clock must leave that alone when `dt` is 0, or it fires twice, or never.
+
 **On screen during a race**
 - Keep it quiet. What is there now is the whole list: position, lap, pause, boost, steering arrows on touch devices, and the siren button
   in a car that has one. Police shows the bad guys still to catch as small pictures instead of the position; Outlaws shows no position.
@@ -329,6 +347,8 @@ With `npm start` running:
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
 | The keyboard, or any button on any screen | `node tools/keys.mjs`: the whole game by key presses |
+| Anything two players see or do | `node tools/two.mjs <url> race <track>` (also `police`, `outlaw`): picker, both playing at once, joining, leaving, one trophy. `node tools/sim.mjs <track> all onlytwo`, `node tools/e2e.mjs 0 <url> race two`, `node tools/leak.mjs <url> <track> 4 all two` |
+| How fast two views are | `node tools/split_time.mjs <track> race <url>`, alone; pictures: `node tools/split_shot.mjs` |
 | The kinds-of-car row, or adding a car | `node tools/classes.mjs`; for a tall car, or anything built over a road, `node tools/clear.mjs` |
 | Performance metrics or hosting | `npm test` |
 | Boost or flames | `node tools/boost.mjs <car> <track>`; `node tools/flames.mjs <car> <track>` for all twelve paints |

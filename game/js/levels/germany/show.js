@@ -23,7 +23,7 @@ export async function show(S, root, { at, noise, low, mid, pause, mv, uDog }) {
   const say = (n, k) => { if (!said[k]) { said[k] = 1; info.onSfx?.(n); } }, SOUND = [[.026, 'cuckoo'], [.036, 'cuckoo'], [.108, 'whistle'], [.795, 'yodel'], [.808, 'cowbell'], [.818, 'yodel'], [.829, 'moo'], [.838, 'alphorn'], [.866, 'cowbell'], [.879, 'moo']];
   const run = (m, s, d, y, bob, sc = 1) => { const f = track.frame(s), p = track.at(s, d, 0, v); m.position.set(p.x, Math.max(p.y - .1, land.height(p.x, p.z)) + y + bob, p.z); m.rotation.set(0, Math.atan2(f.tan.x, f.tan.z), 0); m.scale.setScalar(sc); m.visible = true; };
   function update(dt, t, pl) {
-    const s = pl?.s ?? (t * 40) % L, f = ((s / L) % 1 + 1) % 1; if (f < lastF - .5) said = {}; lastF = f; if (pl) for (const [a, n] of SOUND) if (f > a && f < a + .02) say(n, n + a);
+    const s = pl?.s ?? (t * 40) % L, f = ((s / L) % 1 + 1) % 1; if (dt) { if (f < lastF - .5) said = {}; lastF = f; } if (pl) for (const [a, n] of SOUND) if (f > a && f < a + .02) say(n, n + a);
     // people and cows: the ones around the player
     folk.start(); cows.start(); blobs.start(); for (const q of [0, 1]) for (const p of people) { const a = ahead(s, p.s); if (a < -14 || a > reach || (q === 0) !== (a < reach * .5) || mid && a > 26 && (f < .06 || f > .9)) continue; folk.put(p.x, p.y, p.z, p.yaw, p.c, t * p.k + p.ph, p.row, p.s, p.sc); if (lite && a < 90) blobs.put(p.x, p.y, p.z, .45 * p.sc); }
     if (f > .74 && f < .93) for (const p of herd) { const a = ahead(s, p.s); if (a < -16 || a > reach * 1.25) continue; cows.put(p.x, p.y, p.z, p.yaw, p.c, t * p.k + p.ph, p.row, p.s, p.sc); if (lite && a < 110) blobs.put(p.x, p.y, p.z, 1.05); } folk.end(); cows.end(); blobs.end();

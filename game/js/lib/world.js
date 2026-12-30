@@ -35,9 +35,10 @@ export async function buildWorld(level, { scene, renderer, camera, quality = 'hi
     /** picture quality changed during a race: sharper or softer shadows at once. The scenery itself is built for one quality */
     setShadows(q, u) { const n = sharp(q, u); if (n === ms) return; ms = n; sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(n, n); sun.shadow.radius = u ? 3.5 : 2.5; }, grade: L.grade ?? {}, road,
     update(dt, t, focus, player, gap = 0) { aim(focus, gap); rampG.userData.tick(t); padG.userData.tick(t); L.update?.(dt, t, player); },
-    /** The same moment for a second view: the shared camera and `player` are that view's now. No time passes and no sounds start. A track may give its own
-     *  look(t, player) that does only what depends on who is watching; otherwise its update() is asked again with dt = 0. */
-    look(t, focus, player, shadows) { if (shadows) aim(focus, 0); if (L.look) return L.look(t, player); const say = L.onSfx; L.onSfx = () => { }; try { L.update?.(0, t, player); } finally { L.onSfx = say; } },
+    /** The same moment for a second view: the shared camera and `player` are that view's now. No time passes. A track may give its own
+     *  look(t, player) that does only what depends on who is watching; otherwise its update() is asked again with dt = 0,
+     *  and whatever remembers the player from the frame before, or runs on a clock of its own, must leave that alone when dt is 0. */
+    look(t, focus, player, shadows) { if (shadows) aim(focus, 0); if (L.look) return L.look(t, player); L.update?.(0, t, player); },
     dispose() { scene.remove(root); rt.dispose(); sun.shadow.map?.dispose(); L.dispose?.(); const seen = new Set(); root.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); for (const m of [].concat(o.material ?? [])) if (!seen.has(m)) { seen.add(m); for (const k in m) m[k]?.isTexture && m[k].dispose(); m.dispose(); } }); for (const o of [...uploaded]) if (!before.has(o)) o.dispose(); scene.environment = null; scene.fog = null; scene.background = null; }
   };
 }

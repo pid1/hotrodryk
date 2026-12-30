@@ -79,10 +79,13 @@ NOTE in the game +Z points along travel, so the driver's RIGHT is -X (x-right wo
 ## UI module `game/js/ui/ui.js`
 ```
 export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finishes:FINISHES, levels:[level defs], title, on}) 
-  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1), spin(dir -1|1) /*double tap*/, boost(), siren(), testSiren(), setting(key,value), sound(name) }
-  // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw'}; look saved per car; kept in localStorage (try/catch) by the UI
-  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on), showPause()
-  updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/})
+  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1, n), spin(dir -1|1, n) /*double tap*/, boost(n), siren(n), join(state), leave(n, state), testSiren(),
+         // n = whose key: 0 (the only or left player) or 1 (right). join and leave: from the pause screen, the race goes on
+         setting(key,value), sound(name) }
+  // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw', mate: null | the second player's {carId,color,finish,police}}; look saved per car; kept in localStorage (try/catch) by the UI
+  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on,n), showPause(over), cue(seconds) /*two players: show whose keys are whose*/
+  updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/,
+             sides /*two players: [{boosts,boostActive,boostLeft}, ...]*/})
   toast(text,kind)   // lap banners only; trick and boost words were removed on purpose
   settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true}
 }
@@ -92,7 +95,7 @@ The 3D garage/car preview is rendered by the game canvas BEHIND the UI; the UI m
 ## Audio module `game/js/audio.js`  (WebAudio, all synthesised, original music)
 ```
 export class GameAudio { unlock() /*call in a user gesture*/, setSound(b), setMusic(b), playMusic('menu'|'coast'|'neon'|'canyon'|'muertos'), stopMusic(), suspend(), resume(),
-  engine({rpm 0-1,load 0-1,speed 0-1,boost 0-1,airborne,on}) /*every frame*/, skid(0-1), wind(0-1),
+  engine({rpm 0-1,load 0-1,speed 0-1,boost 0-1,airborne,on}, n) /*every frame*/, skid(0-1, n), pair(on) /*two engines, left and right; n = whose*/, wind(0-1),
   siren(on,{volume,distance,voice,slot:0|1}) /*every frame is fine; two at most, slot 0 is the player*/,
   sfx(name) // 'sirenOn','sirenOff','caught','escaped','count','go','boost','ramp','land','whoosh','pickup','hit','smash','click','select','win','lap','stunt','spin' }
 ```

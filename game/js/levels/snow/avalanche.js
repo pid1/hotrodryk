@@ -27,7 +27,7 @@ export function avalanche(land, root, T, blockMat, { low, mid, ultra }) {
   const edge = (x, e) => 17.5 + Math.max(0, x - 22) * .36 + (1 - e) * 62 + 3 * Math.sin(x * .09 + U.uT.value * 1.7);
   function tick(dt, player, info) {
     const s = player ? tr.wrap(player.s) : null, f = player ? s / L : 0; if (!player) { me.visible = bm.visible = true; g.instanceCount = 1; return; }
-    if (last != null && Math.abs(tr.delta(s, last)) > 160) clear(); last = s; if (f < F0 - .02 || f > .9) { said = false; if (live) { clear(); live = 0; } me.visible = bm.visible = false; return; }
+    if (dt && last != null && Math.abs(tr.delta(s, last)) > 160) clear(); if (dt) last = s; if (f < F0 - .02 || f > .9) { if (dt) said = false; if (dt && live) { clear(); live = 0; } me.visible = bm.visible = false; return; }
     const sp = Math.max(18, player.speed ?? 60), e = smoothstep(F1, F1 + .030, f), out = smoothstep(F2, F3 - .006, f), on = f > F1 && f < F3; if (f > F0 && !said) { said = true; info.onSfx?.('avalanche'); }
     dt = Math.min(dt, .05); if (on) {
       acc += dt * n / 2.7 * (1 - .35 * out); while (acc >= 1) { acc--; const q = RND(), x = q < .86 ? lerp(12, 120, RND()) : lerp(-30, 12, RND()), w = s + x, wf = w / L; if (wf > F3 + .004 || wf < F1 - .012) continue; const back = RND() ** 1.4, d = edge(x, e) + out * 10 + back * (26 + 30 * e), nose = 1 - back, big = .75 + .5 * RND();

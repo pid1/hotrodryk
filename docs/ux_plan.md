@@ -33,7 +33,7 @@ How they work and the rules for changing them: AGENTS.md, "The three games".
 ## Two players on one computer (after the police modes ship)
 Research and proposals first, then build.
 - **One keyboard:** W, A, S, D for one player, the arrow keys for the other.
-- **Version 1 is co-op, version 2 is competitive.** Both work in every game mode.
+- **Version 1 is co-op (built), version 2 is competitive.** Both work in every game mode.
 - **Not now:** playing over a network.
 
 **Decided:** build both A (split screen, same team, in every mode) and C (one vehicle, two jobs) from [the proposals](multiplayer_proposals.md).
@@ -41,6 +41,11 @@ C becomes its own Fire mode, beside Police: one drives the fire truck, the other
 
 **Decided:** the second seat in a police car gets a giant suction-cup grabber on a rope. Left and Right aim, Up fires, Down swaps seats, the same as the
 water. It sticks to a bad guy's car with a "thwop" and reels them in while the driver closes the gap. A miss springs back at once.
+
+**Built in version 1:** split screen in Race, Police and Outlaws; a picker where both choose at once; joining and leaving from the pause screen; one team, one trophy. The rules are
+in AGENTS.md under "Two players, one keyboard".
+
+**Next for two players:** the competitive version, two pads, tablets (two touch halves), and a try on a real laptop: its speed is so far only an estimate.
 
 **Assumed unless told otherwise:** Fire mode can be played alone, with the other seat working itself; the car behind gets a little help in co-op;
 one shared trophy.

@@ -282,6 +282,7 @@ export async function buildRex(ctx) {
 
   function update(dt, t, pl) {
     dt = Math.min(dt, .1); const pv = Math.max(12, pl?.speed ?? 65), ps = pl ? pl.s : track.wrap(sC - 640 + (t * 65) % 1500), ahead = track.delta(ps, at.s), toC = track.delta(ps, sC);
+    if (!dt) { group.visible = blob.visible = Math.abs(ahead) < (ctx.quality === 'low' ? 470 : 760); return; } // a second view only looks: he walks to the first player's clock
     if (!st.on) { if (ahead > 0 && ahead < clamp(pv * 8.6, 380, 620) - 40) { st.on = true; st.pass = false; const u = clamp(uC + 6 - 14.5 * toC / pv, 0, 34); if (u > 1) { st.u = u; st.v = 11; plant(u); st.gy = (feet[0].p.y + feet[1].p.y) / 2; } } else if (st.u > 0 && (ahead > 640 || ahead < -520)) reset(); } else if (ahead > 700 || ahead < -520) reset();
     const show = Math.abs(ahead) < (ctx.quality === "low" ? 470 : 760); group.visible = blob.visible = show; mesh.castShadow = Math.abs(ahead) < 130; if (!show) { dust.update(dt); rocks.update(dt); return; }
     const gap = toC - (uC - st.u); st.gap = gap; if (gap < -14) st.pass = true; const tc = gap / Math.max(12, pv - st.v);
