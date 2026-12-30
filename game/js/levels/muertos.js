@@ -56,7 +56,7 @@ export default {
     for (let s = g0; s < g1; s += low ? 14 : 9) for (const sd of [-1, 1]) if (R() < .45) T.crowd(s, sd * (15.5 + R() * 2), 1 + (R() * 2 | 0));
     /* --- sugar skull arch and finale --- */
     const sm = T.along(at(Z.skull)); sm.yaw += Math.PI; crown(b, sm, S, low); for (let s = at(Z.skull) - 60; s < at(Z.skull) + 20; s += low ? 8 : 4.5) for (const sd of [-1, 1]) if (Math.abs(s - at(Z.skull)) > 11) T.crowd(s, sd * (13.4 + R() * 3), 2);
-    const pups = []; for (const [s, d, h] of [[at(.948), -17, [.95, .2, .45]], [at(.963), 17.5, [.1, .65, .7]], [82, -18.5, [.98, .55, .1]], [262, 18.5, [.6, .3, .9]]]) { const M = T.face(s, d), k = low ? kit : new Kit(S, A.cells, 9000), t0 = T.b; k.tag = low ? '' : 'pup'; T.b = k; T.puppet(M, h); T.b = t0; if (!low) pups.push([k, M]); }
+    const pups = []; for (const [s, d, h] of [[at(.948) + 2.8, -17, [.95, .2, .45]], [at(.963) + 2.2, 17.5, [.1, .65, .7]], [82, -18.5, [.98, .55, .1]], [278, 18.5, [.6, .3, .9]]] /* clear of the poles and lamps */) { const M = T.face(s, d), k = low ? kit : new Kit(S, A.cells, 9000), t0 = T.b; k.tag = low ? '' : 'pup'; T.b = k; T.puppet(M, h); T.b = t0; if (!low) pups.push([k, M]); }
     await prog(.64, 'Planting marigolds');
     /* --- everything above only listed geometry and lights; now bake --- */
     const mt = townMaterial(A, hero, low), gm = groundMaterial(gt, ft, hero, low); kit.build(root, mt, 'town'); await prog(.68, 'Planting marigolds'); const boats = bk.build(root, mt, 'boats'); const pm = pups.map(([k, M]) => [k.build(root, mt, 'puppet')[0], M]); soft.build(root, sa.tex, time, low); await tick();

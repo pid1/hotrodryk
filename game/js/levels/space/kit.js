@@ -1,6 +1,6 @@
 // Geometry kit for Star Station. Everything static goes into ONE mesh sorted by position on the lap; only the stretch around the player is drawn (one draw call).
 // Lamps are listed in `Lights` and baked into vertices while loading. Moving things use the same material with joint data, so all of them are one draw as well.
-import * as THREE from 'three'; import '../../lib/atmosphere.js'; import { SUN, PLANET } from './sky.js';
+import * as THREE from 'three'; import '../../lib/atmosphere.js'; import { SUN, PLANET } from './sky.js'; import { LI } from './tex.js';
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 export const hex = h => typeof h === 'string' ? (h.length === 4 ? h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : 0, [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255))) : h;
 export const pick = (R, a) => a[R() * a.length | 0], freeze = m => { m.updateMatrix(); m.matrixAutoUpdate = false; return m; };
@@ -87,6 +87,6 @@ export function hullMaterial(U, quality, anim = false) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tA,tB; varying vec3 vU; varying vec4 vC,vL; vec4 tx,tb;')
       .replace('#include <map_fragment>', 'tx=texture(tA,vU); tb=texture(tB,vU); diffuseColor.rgb=tx.rgb*vC.rgb;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=tb.g;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=tb.b;')
       .replace('#include <normal_fragment_maps>', `{ vec3 P=-vViewPosition,sx=dFdx(P),sy=dFdy(P),r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1),h=tb.r; vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2)*.09; float k=1.-smoothstep(20.,90.,vViewPosition.z); normal=normalize(abs(det)*normal-g*k); }`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*(tx.a*vC.a);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.directDiffuse*=vL.a; reflectedLight.directSpecular=min(reflectedLight.directSpecular*vL.a,vec3(2.2)); float oc=.30+.70*vL.a; reflectedLight.indirectDiffuse*=oc; reflectedLight.indirectSpecular*=oc; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vL.rgb*(1.-metalnessFactor*.4);`);
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*(tx.a*vC.a);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.directDiffuse*=vL.a; reflectedLight.directSpecular=min(reflectedLight.directSpecular*vL.a,vec3(2.2)); if(abs(vU.z-${LI.solar}.)<.5){ vec3 q=reflectedLight.directSpecular; reflectedLight.directSpecular=q*.3/(.3+max(q.r,max(q.g,q.b))); } float oc=.30+.70*vL.a; reflectedLight.indirectDiffuse*=oc; reflectedLight.indirectSpecular*=oc; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vL.rgb*(1.-metalnessFactor*.4);`);
   }; return m;
 }
