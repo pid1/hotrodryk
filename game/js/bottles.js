@@ -59,8 +59,10 @@ void main(){o=vec4(0);float pulse=.5+.5*sin(T*4.2);
   fr.rgb+=(vec3(1.,.42,.08)*dot(li,LV*.10+RD*.75+FL*.9+K*.25)*1.5+vec3(.08,.45,1.)*dot(li,bz)*2.4)*fk*fr.a*(1.-hoop*.5);
   float fw=fl*fl*step(abs(x),1.)*step(-.05,v)*step(v,1.05)*ell;fr.rgb+=vec3(1.,.93,.75)*fw*.85;fr.a=max(fr.a,fw*.6);over(fr);
   // nozzle: a pilot light when a boost is ready, a blue roar while it runs
-  vec2 z=q-vec2(0.,1.40);if(z.y>-.4){float pl=READY*(1.-JET)*(.30+.04*sin(T*9.)+.25*KICK);if(pl>.03)over(paint(tongue(z,pl,.10,.7),0.));
-  if(JET>.02){float ln=min((.45+.75*LEFT)*JET,ROOM);glow(vec3(.05,.4,1.),exp(-dot(z-vec2(0,.35),z-vec2(0,.35))*4.)*.6*JET);float h=tongue(z,ln,.27,.2);h+=.18*(.5+.5*sin(z.y*26.-T*50.))*smoothstep(.10,.0,abs(z.x))*step(0.,z.y)*sat(1.-z.y/ln);over(paint(h,1.));}}
+  vec2 z=q-vec2(0.,1.40);if(z.y>-.4){
+  // it burns inside: the front lip of the nozzle hides its foot, and it only spreads once it is clear of the rim
+  float zx=z.x/.262,lipY=.004-.050*sqrt(sat(1.-zx*zx)),inn=smoothstep(-.008,.008,z.y-lipY)*smoothstep(.012,-.012,abs(z.x)-.235-max(z.y,0.)*.75);float pl=READY*(1.-JET)*(.30+.04*sin(T*9.)+.25*KICK);if(pl>.03)over(paint(tongue(z,pl,.10,.7),0.)*inn);
+  if(JET>.02){float ln=min((.45+.75*LEFT)*JET,ROOM);glow(vec3(.05,.4,1.),exp(-dot(z-vec2(0,.35),z-vec2(0,.35))*4.)*.6*JET);float h=tongue(z,ln,.27,.2);h+=.18*(.5+.5*sin(z.y*26.-T*50.))*smoothstep(.10,.0,abs(z.x))*step(0.,z.y)*sat(1.-z.y/ln);glow(vec3(.10,.55,1.),smoothstep(1.25,.75,length((z-vec2(0.,.004))/vec2(.262,.052)))*JET*.7);over(paint(h,1.)*inn);}}
   if(PARTY<.6)glow(vec3(1.,.75,.25),exp(-pow((r-.95-PARTY*.75)*7.,2.))*(1.-PARTY*1.66)*.8);
   vec2 e=smoothstep(vec2(1.),vec2(.88),abs(E));o*=e.x*e.y;}`;
 // sparks, trails and flying bottles: middle, half size (page pixels) | turn, what (0 blue glow, 1 blue spark, 2 gold, 3 bottle), strength

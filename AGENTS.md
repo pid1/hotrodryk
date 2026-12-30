@@ -98,8 +98,8 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and on touch devices the steering arrows and the siren button
   in a car that has one. Police shows the bad guys still to catch as small pictures instead of the position; Outlaws shows no position.
 - **The boost button is a bottle** with three glass chambers, one per boost, bottom first. It counts nitrous bottles: nine fill it, three make a boost. A chamber
-  with one or two bottles holds dark red embers; the third makes its rings white-hot and its fire roar: count the glowing rings to count the boosts. A boost
-  burns the top ready chamber down in **blue**. Bottles fly in from where they were earned (`ui.gain`): one from the road, three for a trick. No numbers or words.
+  with one or two bottles holds calm amber fire; the third makes its rings white-hot and its fire roar: count the glowing rings to count the boosts. A boost
+  burns three bottles' worth down in **blue** from the very top, leaving empty glass. Bottles fly in from where they were earned (`ui.gain`): one from the road, three for a trick. No numbers or words.
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
 - Arrows appear only on touch devices. Wide screen: level with each other at the left and right edges, at mid height or higher, so the right one
   stays above the bottle; on a very low screen it sits beside the bottle. Upright: one row at the
@@ -128,7 +128,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - *Old West* has the train, cowboys, horses, a longhorn herd and comic bandits (no gunplay), and one easter egg: a UFO quietly borrowing a cow.
 - Boost flames **match the paint the player picked**, not the car, so every color choice changes the fire. Rivals follow their paint too.
 - **Everything counts in nitrous bottles** (`Player.bottles` in `race.js`): nine fill the meter, a boost takes three. A bottle on the road is one, crashing another car by boost or spin (or catching
-  one in Police) is one, landing a trick is three. A part charge always shows. **One boost at a time:** pressing again does nothing until the last one has burned right down. A boost burns the bottle down in blue from the very top and leaves empty glass; a part charge is amber, never red, and never hangs above what is burning. A crash pays at most once every 3 seconds (`CRASH_REST`), or a boost into a crowd of police would pay for the next one
+  one in Police) is one, landing a trick is three. A part charge always shows. The nozzle's flame burns inside the opening: the front lip hides its foot. **One boost at a time:** pressing again does nothing until the last one has burned right down. A boost burns the bottle down in blue from the very top and leaves empty glass; a part charge is amber, never red, and never hangs above what is burning. A crash pays at most once every 3 seconds (`CRASH_REST`), or a boost into a crowd of police would pay for the next one
   for ever. In two-player each earns their own, and bumping the partner earns nothing. After any change here run `node tools/balance.mjs` and compare with [docs/balance.md](docs/balance.md).
 - Boost pickups are **glowing blue nitrous bottles** (they replaced lightning bolts), to match the nitrous-style boost flames. Our own label, no real brand:
   a golden bottle with white wings (`lib/winged.js`), the same on the road, on the boost button and in the controls list.
