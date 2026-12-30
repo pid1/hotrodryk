@@ -12,15 +12,17 @@ export function dark(b, R, w, d, y0, H, o = {}) {
   else { b.lathe(0, 0, b.lo ? 9 : 18, [[m * .5, y0], [m * .5, H]], Fz(st, sd, c, g)); b.lathe(0, 0, b.lo ? 9 : 18, [[m * .5, H], [m * .42, H + 2], [0, H + 2.4]], ROOF); if (hue) b.lathe(0, 0, b.lo ? 9 : 18, [[m * .52, H - 3], [m * .52, H - 3 + k * 5]], E(hue, 2)); }
   if (H > 90 && R() < .5) b.halo(0, H + 6, 0, o.far ? 14 : 6, RED, 1.1, .7 + R()); return hue;
 }
-/** neon shop street: shops, dark stone piers, stepped top, one glowing fin. Returns its neon colour */
+/** neon shop street: shops, dark stone piers, stepped top, one glowing fin. Returns its neon colour; b.fin = the fin still to be drawn (see fin), or null */
 export function deco(b, R, M, w, d, H, detail) {
   b.use(M); const F = b.fine ?? b, c = pick(R, DARK), hue = pick(R, HUES), z = d / 2, st = pick(R, [2, 0, 5, 3]), sd = R(), h1 = Math.min(H, 13 + R() * 9), pier = P(c.map(v => v * 1.5 + .012), .45, .1);
   b.prism(boxPoly(w, d), 0, 4.7, SHOP(R())); b.box(0, 4.7, .4, w + .4, .9, d + .9, P(c, .35, .4), { bottom: true }); b.box(0, 4.76, .42, w + .5, .13, d + 1, E(hue, 2.6), { cap: null });
   b.prism(boxPoly(w - .6, d - .6), 5.6, h1, Fz(st, sd, c, .8), { cap: ROOF }); if (H > h1 + 6) { b.prism(boxPoly(w * .74, d * .74, 0, -d * .08), h1, H, Fz(st, sd, c, .8), { cap: ROOF }); if (R() < .6) b.box(0, H - .4, -d * .08, w * .74 + .5, .5, d * .74 + .5, E(hue, 1.8)); }
   const n = Math.max(2, Math.round(w / 6)); for (let i = 0; i <= n; i++) { const x = -w / 2 + .5 + (w - 1) * i / n; F.box(x, 5.6, z + .05, .7, h1 - 5.2 + (i % 2 ? 0 : 1.4), .7, pier); F.box(x, 0, z + .15, .6, 4.7, .5, pier); if (detail && i && i < n && R() < .55) F.box(x + 1.7, 5.75 + (R() * 2 | 0) * 3.2, z + .2, 1.05, .72, .5, P([.2, .2, .22], .5)); }
-  if (R() < .6) { const x = (R() - .5) * w * .5; b.box(x, 5.6, z + .5, .5, h1 + 3 - 5.6, 1.3, pier); for (const q of [-.45, .45]) b.bar([x + q, 6, z + 1.2], [x + q, h1 + 3.4, z + 1.2], .09, E(hue, 2.7)); }
+  b.fin = R() < .6 ? { x: (R() - .5) * w * .5, z, h1, hue, pier } : null;
   if (H > h1 + 40 && R() < .5) b.halo(0, H + 5, 0, 5, RED, 1.2, .8 + R()); return hue;
 }
+/** the glowing fin of the last shop: from y0 up, so that it can start above a sign instead of running through it */
+export function fin(b, y0 = 5.6) { const f = b.fin; b.fin = null; if (!f) return; const { x, z, h1, hue, pier } = f; b.box(x, y0, z + .5, .5, h1 + 3 - y0, 1.3, pier); for (const q of [-.45, .45]) b.bar([x + q, y0 + .4, z + 1.2], [x + q, h1 + 3.4, z + 1.2], .09, E(hue, 2.7)); }
 /** floodlit stone palaces along the water: rusticated base, columns, cornice, then a dome, a clock tower, a green pyramid or a plain parapet */
 export function stone(b, R, M, w, d, k, low) {
   b.use(M); const F = b.fine ?? b, z = d / 2, c = pick(R, [[.62, .55, .44], [.56, .5, .42], [.66, .56, .42]]), sd = R(), g = 1.02, H = 24 + R() * 11, S = Fz(6, sd, c, g), led = E(CREAM, 1.7), trim = { c: c.map(v => v * .8), a: [0, .55, 0, .42] };

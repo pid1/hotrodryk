@@ -27,7 +27,7 @@ export function fieldMaterial(U, low) {
  void main(){ vec3 V=cameraPosition-vW; float D=length(V); V/=D; float nv=abs(dot(normalize(vN),V)), id=0.; vec3 c=vC.rgb; float m=vU.z; vec4 o=vec4(0.); vec2 u=vU.xy;
  if(m<.5){ ${low ? 'float x=0.;' : 'float x=smoothstep(.86,1.,hx(u*.9,id))*smoothstep(90.,30.,D);'} float v=u.y/2.1; o.rgb=c*(.05+.36*x*(1.-v)+.42*pow(1.-v,4.)+.5*smoothstep(.95,1.,v))*(.8+.4*sin(u.x*.26-uT*5.))*vC.a; }
  else if(m<1.5){ float h=hx(u*.55,id), e=smoothstep(.80,.97,h)*mix(.3,1.,smoothstep(120.,30.,D)); float p=pow(.5+.5*sin(uT*3.+id*6.28),3.), ed=smoothstep(.45,.12,abs(abs(u.x)-7.82)); o.rgb=c*(.10+.95*e+.35*p*(1.-e)+2.2*ed)+vec3(1.)*ed*.2; o.a=.62; o.rgb+=vec3(.02,.022,.03); }
- else if(m<2.5){ vec3 r=reflect(-V,normalize(vN)); float f=pow(1.-nv,3.); float st=smoothstep(.75,1.,sin(u.x*.9+u.y*1.7)*.5+.5)*.05; o.rgb=c*(.012+.20*f+st*(.3+f))+vec3(.35,.55,.95)*f*.22*max(0.,dot(r,uPl))+vec3(1.,.9,.75)*pow(max(0.,abs(dot(r,uSun))),60.)*.9; o.a=.05+.12*f; }
+ else if(m<2.5){ vec3 r=reflect(-V,normalize(vN)); float f=pow(1.-nv,3.); float st=smoothstep(.75,1.,sin(u.x*.9+u.y*1.7)*.5+.5)*.05; o.rgb=c*(.012+.20*f+st*(.3+f))+vec3(.35,.55,.95)*f*.22*max(0.,dot(r,uPl))+vec3(1.,.9,.75)*pow(max(0.,abs(dot(r,uSun))),60.)*.13; o.a=.05+.12*f; }
  else if(m<3.5){ float w=sin(u.x*.7+uT*1.3)+sin(u.y*.9-uT*2.1+u.x*.3); o.rgb=c*(.035+.05*w*w*.25+.55*pow(abs(u.y*2.-1.),24.))*vC.a; ${low ? '' : 'o.rgb+=c*.07*pow(.5+.5*sin(u.y*90.-uT*3.+sin(u.x*.5+uT)*.8),8.);'} }
  else { float a=1.-u.y; o.rgb=c*a*a*pow(nv,1.5)*.34*vC.a; }
  gl_FragColor=o; }` });

@@ -4,9 +4,9 @@ import { noise2, rng, clamp, smoothstep, lerp } from '../../lib/noise.js';
 import { GALLERY } from './height.js';
 const n3 = (x, y, z) => (noise2(x + z * .37, y + 3.1) + noise2(y * 1.1 + 7.7, z) + noise2(z + 1.3, x * .97 + y * .31)) / 2.1;
 const smin = (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); };
-/** limestone tower with an undercut waterline; optional doorway through it */
+/** limestone tower with an undercut waterline; optional doorway through it (then the feet spread instead, or it stands on two points) */
 export function stack(seed, H, R, { hole = false, cell = 1.5 } = {}) {
-  const f = (x, y, z) => { const t = clamp(y / H, -.3, 1.2), lx = x + Math.sin(t * 2.2 + seed) * R * .20, lz = z + Math.cos(t * 1.7 + seed) * R * .14, a = Math.atan2(lz, lx), prof = R * (.82 + .22 * noise2(t * 3 + seed, 1.5) + .18 * noise2(Math.cos(a) * 1.4 + seed, Math.sin(a) * 1.4 + t)) * (t > .78 ? Math.sqrt(Math.max(0, 1 - ((t - .78) / .25) ** 2)) : 1) * (1 - .32 * Math.exp(-(((y - 1.2) / 2.2) ** 2))) + (y < -1 ? 2 : 0);
+  const f = (x, y, z) => { const t = clamp(y / H, -.3, 1.2), lx = x + Math.sin(t * 2.2 + seed) * R * .20, lz = z + Math.cos(t * 1.7 + seed) * R * .14, a = Math.atan2(lz, lx), prof = R * (.82 + .22 * noise2(t * 3 + seed, 1.5) + .18 * noise2(Math.cos(a) * 1.4 + seed, Math.sin(a) * 1.4 + t)) * (t > .78 ? Math.sqrt(Math.max(0, 1 - ((t - .78) / .25) ** 2)) : 1) * (1 - (hole ? -.16 : .32) * Math.exp(-(((y - 1.2) / 2.2) ** 2))) + (y < -1 ? 2 : 0);
     let d = Math.hypot(lx, lz * 1.15) - prof; d -= bedding(a * R * .9 + seed * 50, y, 5.2, 8) * .62 * (1 - .7 * smoothstep(.8, 1, t)); d += Math.abs(noise2(a * 3 + seed, y / 40)) * 3.4 - 1.2 + n3(x / 3.4, y / 4, z / 3.4 + seed) * .7; d = Math.max(d, y - H * 1.04); if (hole) { const q = Math.hypot(lx / (R * .42), (y + 1) / (H * .52)) - 1; d = Math.max(d, -q * R * .4 + n3(x / 4, y / 4, z / 4)); } return d; };
   return nets(f, [-R * 1.7, -7, -R * 1.7], [R * 1.7, H * 1.12, R * 1.7], cell);
 }
