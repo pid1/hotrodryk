@@ -72,7 +72,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
   straight back; one left far behind joins again from the side of the road ahead. You are never alone for more than 4 seconds (`tools/company.mjs`). Reach the finish to get away. A bump slows you for a moment.
 - Comic, never menacing: no weapons, no injuries, nobody is arrested or locked up, losing looks friendly. With "always wins" off, boosting and
   steering a little should win about half the time or more; doing nothing usually loses. The sacks are play money for show: never a score, a currency or a prize.
-- **Lights and siren are one switch.** Its round button shows only in a car that has them. On at the start of Police, off at the start of the others; the last choice is kept until
+- **Lights and siren are one switch.** Its round button shows only on touch screens, in a car that has them; with a keyboard and mouse there is a key and nothing on screen. On at the start of Police, off at the start of the others; the last choice is kept until
   the page closes. At most two other sirens are heard, quietly, fading with distance.
 - Flashing light, on the car or on the road, comes from the car's own `sirenColor()`: under 3 flashes a second, a slow glow with reduced motion. Never add a second flashing effect.
 
@@ -95,7 +95,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
   runs on its own clock must leave that alone when `dt` is 0, or it fires twice, or never.
 
 **On screen during a race**
-- Keep it quiet. What is there now is the whole list: position, lap, pause, boost, steering arrows on touch devices, and the siren button
+- Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and on touch devices the steering arrows and the siren button
   in a car that has one. Police shows the bad guys still to catch as small pictures instead of the position; Outlaws shows no position.
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
 - Arrows appear only on touch devices. Wide screen: level with each other, vertically centered at the left and right edges. Upright: one row at the

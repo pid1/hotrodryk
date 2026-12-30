@@ -58,7 +58,7 @@ one shared trophy.
   stays on by default. The two separate switches stay in settings; if they differ, the button shows whether the car drives itself. Nobody's saved choice
   changes, GO is still one press away, and the button works by touch, mouse and keyboard.
 
-## Controllers (after everything above)
+## Controllers (after the visual QA pass)
 Play with a paired Xbox controller, or any pad the browser reports with the "standard" layout, wherever the browser's Gamepad API is available.
 - **Race:** left stick or D-pad steers, A or the right trigger boosts, X switches lights and siren, a quick double flick (or a shoulder button) spins, Menu pauses.
 - **Menus:** the stick or D-pad moves the same highlight as the arrow keys, A chooses, B goes back. The controls list shows pad buttons once a pad is used.
@@ -67,3 +67,28 @@ Play with a paired Xbox controller, or any pad the browser reports with the "sta
 - **Rumble** where the browser supports it: small, for boosts and bumps, with a switch in settings.
 - **Check first:** some browsers only allow controllers on secure (https) pages, so the plain http home-network address may not work.
 - **Testing:** simulated pads in the automatic tests, then a real controller in Chrome, Firefox and Safari.
+
+## Boost meter (next release)
+A fire bar is the favorite of four designs being compared. It must make a part charge obvious, and burn down in blue during a boost.
+Everything counts in nitrous bottles: the meter holds nine, and three make one boost.
+
+| What happens | Bottles |
+|---|---|
+| Pick up a bottle | 1 |
+| Crash another car (new) | 1 |
+| Land a trick off a jump | 3 |
+| Boost | uses 3 |
+
+Crashing by boosting or spinning both count, in all three games. Check that chained crashes don't turn into an endless boost, and that "I'll drive" can still be lost.
+
+## Visual QA pass (after two players, the boost meter and Fire mode have shipped, before controllers)
+Several agents, each with its own area, looking for anything that breaks the picture. Measure with a tool first, then confirm by eye.
+
+- **Cars on the road:** every vehicle, police versions included, on every track and quality level: wheels touch the ground, neither floating nor sinking, on flat road, slopes, banks, ramps, landings, in drifts and spins. Reported: Sandstomper seems to float while driving.
+- **Things inside other things:** signs in cliffs, trees in buildings, props in the road, scenery poking through walls and tunnels.
+- **Moving things:** birds, creatures, planes, trains, boats and crowds followed for a whole loop, checking for paths through solid objects.
+- **Cameras:** chase, finish, podium, garage and both split-screen halves never go inside anything.
+- **Surfaces:** flicker where two overlap, gaps, seams, things popping into view, shadows detached from what casts them.
+- **Every mode:** Race, Police, Outlaws, Fire, one player and two.
+
+Each finding gets a track, a place on the lap, a picture and a severity. Fix, then look again from the same spot. Checks that can be automated stay as tools, so new cars and tracks are covered too.
