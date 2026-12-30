@@ -224,9 +224,9 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 .hr-ui .controls li{display:flex;align-items:center;gap:10px;min-height:40px;font-size:16px;line-height:1.15}.hr-ui .controls b{flex:1;font-weight:500}
 .hr-ui .ci{flex:none;width:26px;fill:var(--cream)}.hr-ui .ck,.hr-ui .ct{display:flex;gap:4px;position:relative}
 .hr-ui kbd{display:grid;place-items:center;position:relative;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:#f3f5fb;color:var(--ink);font:700 13px/1 ui-rounded,system-ui,sans-serif;box-shadow:0 3px 0 #8f9ab8}.hr-ui kbd.k1{padding:0}.hr-ui kbd svg{width:14px;fill:var(--ink)}
-.hr-ui .ct{display:none}.hr-ui .ct i{display:grid;place-items:center;width:38px;height:34px;border-radius:9px;background:#10131f;border:2px solid rgba(255,246,224,.6)}.hr-ui .ct svg{width:18px;fill:#fff}.hr-ui .ct .t-fire{border-radius:50%;width:38px;height:38px;border-color:#ff8a10}.hr-ui .ct .t-fire svg{width:24px}
+.hr-ui .controls em{align-self:center;font-style:normal;font-weight:700;font-size:15px;color:var(--sun);padding-right:3px}.hr-ui .ct{display:none}.hr-ui .ct i{display:grid;place-items:center;width:38px;height:34px;border-radius:9px;background:#10131f;border:2px solid rgba(255,246,224,.6)}.hr-ui .ct svg{width:18px;fill:#fff}.hr-ui .ct .t-fire{border-radius:50%;width:38px;height:38px;border-color:#ff8a10}.hr-ui .ct .t-fire svg{width:24px}
 .hr-ui.touch-on .ct{display:flex}.hr-ui.touch-on .controls ul{grid-template-columns:1fr}.hr-ui.touch-on .ck{min-width:134px;justify-content:flex-end}
-@media (max-width:560px){.hr-ui .controls ul{grid-template-columns:1fr}}
+@media (max-width:560px){.hr-ui .controls ul{grid-template-columns:1fr}.hr-ui .controls li{gap:6px;font-size:15px}.hr-ui.touch-on .ck{min-width:112px}.hr-ui.touch-on .controls kbd{min-width:25px;padding-left:5px;padding-right:5px;font-size:12px}.hr-ui.touch-on .ck em{display:none}.hr-ui.touch-on .ct i{width:34px}}
 /* ---- three games to choose from: pictures only ---- */
 .hr-ui .modes{grid-area:paints;display:flex;justify-content:center;gap:calc(22*var(--u))}
 .hr-ui .mode{width:calc(190*var(--u));height:calc(104*var(--u));display:grid;place-items:center;transition:transform .14s}
@@ -270,3 +270,19 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 .hr-ui .cz .fin{min-width:46px}
 /* small phone on its side: the finishes sit in the lower row, beside the police switch */
 @media (min-aspect-ratio:1/1) and (max-height:500px) and (max-width:740px){.hr-ui .cz .fins{display:flex;position:absolute;left:236px;top:calc(100% + 13px);border:0;padding:0}.hr-ui .cz .fin{min-width:44px;width:44px}.hr-ui .cz .extras{gap:14px;padding-left:8px}.hr-ui .pol{width:128px}.hr-ui .pol .sw{display:none}.hr-ui .pol svg{width:62%}.hr-ui .try{width:70px}.hr-ui .done{width:min(190px,22vw);margin-right:4px}}
+/* ---- who drives: a robot (it drives and always wins) or your own hands. One switch, both pictures, the lit half is what happens after GO ---- */
+.hr-ui .driver{--dw:calc(216*var(--u));--dh2:calc(118*var(--u));position:absolute;left:calc(var(--sl) + 150*var(--u));top:43%;margin-top:calc(-59*var(--u));width:var(--dw);height:var(--dh2);display:grid;grid-template-columns:1fr 1fr;transition:transform .12s}
+.hr-ui .driver::before{content:"";position:absolute;inset:0;transform:skewX(var(--lean));border-radius:20px;background:rgba(16,19,31,.8);border:5px solid var(--ink);box-shadow:0 0 0 2px rgba(255,246,224,.4),0 10px 20px rgba(0,0,0,.4)}
+.hr-ui .driver::after{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc(50% - 5px);transform:skewX(var(--lean));border-radius:15px;background:linear-gradient(180deg,#ffe65a,#ffc400);box-shadow:inset 0 3px 0 #fff8c8;transition:left .16s}
+.hr-ui .driver[aria-checked=false]::after{left:50%}
+.hr-ui .half{position:relative;z-index:1;display:grid;place-items:center;min-width:0;transition:transform .16s,opacity .16s}.hr-ui .half svg{width:76%;max-height:80%}
+.hr-ui .driver[aria-checked=true] .hands,.hr-ui .driver[aria-checked=false] .robot{opacity:.62;filter:grayscale(.55) brightness(1.15);transform:scale(.8)}
+.hr-ui .driver.down{transform:translateY(5px) scale(.97)}.hr-ui .menu.cz .driver{display:none}
+@media (max-height:500px){.hr-ui .driver{--dw:128px;--dh2:76px;margin-top:-38px;top:40%;left:calc(var(--sl) + 96px)}}
+@media (max-height:500px) and (max-width:740px){.hr-ui .driver{--dw:112px;--dh2:70px}}
+@media (max-aspect-ratio:1/1){.hr-ui .cust,.hr-ui .driver{--cw:clamp(80px,15vw,130px);--dw:clamp(130px,25vw,220px);--mid:calc((var(--cw) + var(--dw) + 18px)*-.5)}.hr-ui .driver{top:auto;margin:0 0 0 var(--mid);left:50%;height:clamp(72px,13vw,116px);bottom:calc(var(--sb) + 8px + var(--dh,60%) + 12px)}.hr-ui .cust{margin-left:calc(var(--mid) + var(--dw) + 18px)}}
+@media (max-aspect-ratio:1/1) and (max-width:500px) and (min-height:741px){.hr-ui .arrow{top:31%}}
+/* the same grown-up settings, from the pause screen */
+.hr-ui .gear2{position:absolute!important;right:var(--sr);top:var(--st);width:max(56px,calc(76*var(--u)));height:max(52px,calc(70*var(--u)));display:grid!important;place-items:center;transition:transform .1s}
+.hr-ui .gear2::before{content:"";position:absolute;inset:0;transform:skewX(var(--lean));border-radius:16px;background:linear-gradient(180deg,#5a678c,#3b4666 49%,#2e3754 50%,#232a42);border:4px solid var(--ink);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 0 0 2px rgba(255,246,224,.4)}.hr-ui .gear2 svg{position:relative;width:56%;fill:var(--cream)}.hr-ui .gear2.down{transform:scale(.94)}
+.hr-ui[data-screen=pause] .pausebtn{visibility:hidden}

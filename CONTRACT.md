@@ -79,7 +79,7 @@ NOTE in the game +Z points along travel, so the driver's RIGHT is -X (x-right wo
 ## UI module `game/js/ui/ui.js`
 ```
 export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finishes:FINISHES, levels:[level defs], title, on}) 
-  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1), boost(), siren(), testSiren(), setting(key,value), sound(name) }
+  on = { garage(state), race(state), pause(), resume(), restart(), quit(), steer(x -1..1), spin(dir -1|1) /*double tap*/, boost(), siren(), testSiren(), setting(key,value), sound(name) }
   // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw'}; look saved per car; kept in localStorage (try/catch) by the UI
   showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on), showPause()
   updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/})
@@ -94,7 +94,7 @@ The 3D garage/car preview is rendered by the game canvas BEHIND the UI; the UI m
 export class GameAudio { unlock() /*call in a user gesture*/, setSound(b), setMusic(b), playMusic('menu'|'coast'|'neon'|'canyon'|'muertos'), stopMusic(), suspend(), resume(),
   engine({rpm 0-1,load 0-1,speed 0-1,boost 0-1,airborne,on}) /*every frame*/, skid(0-1), wind(0-1),
   siren(on,{volume,distance,voice,slot:0|1}) /*every frame is fine; two at most, slot 0 is the player*/,
-  sfx(name) // 'sirenOn','sirenOff','caught','escaped','count','go','boost','ramp','land','whoosh','pickup','hit','smash','click','select','win','lap','stunt' }
+  sfx(name) // 'sirenOn','sirenOff','caught','escaped','count','go','boost','ramp','land','whoosh','pickup','hit','smash','click','select','win','lap','stunt','spin' }
 ```
 
 ## Round 2: performance rules (measured, not guessed)

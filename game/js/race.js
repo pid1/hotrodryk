@@ -2,28 +2,38 @@
 import { clamp, damp, rng, smoothstep } from './lib/noise.js';
 import { rampProfile } from './lib/road.js';
 export const G = 17, CRUISE = 70, BOOST_V = 106, BOOST_T = 2.7, CAR_L = 4.7, CAR_W = 2.1;
+/** the spin: how long one turn takes (longer and softer with reduced motion), the wait before the next one, and how far it steps sideways */
+export const SPIN_T = .6, SPIN_CALM = 1, SPIN_WAIT = 1.5, SPIN_STEP = 1.5;
 const PI2 = Math.PI * 2;
 /** race = a plain race. police = you catch the bad guys fleeing ahead. outlaw = police cars chase you: reach the finish first. */
 export const MODES = ['race', 'police', 'outlaw'], COUNT = { race: 8, police: 8, outlaw: 6 };
 /** Outlaws: metres ahead of you (or behind) for each place in the chase */
 const SLOT = [11, 23, -3.2, -11, -17, -23];
 class Car {
-  constructor(i, player) { Object.assign(this, { i, player, s: 0, d: 0, h: 0, v: 0, dv: 0, vy: 0, air: false, airT: 0, airDur: 1, stunt: null, stuntP: 0, boostT: 0, charges: player ? 3 : 0, steer: 0, yaw: 0, roll: 0, pitch: 0, target: 0, think: 0, spin: 0, smash: 0, brake: 0, slip: 0, padT: 0, finished: 0, place: i + 1, hitCd: 0, scrape: 0, out: 0, cool: 0, slow: 0 }); }
+  constructor(i, player) { Object.assign(this, { i, player, s: 0, d: 0, h: 0, v: 0, dv: 0, vy: 0, air: false, airT: 0, airDur: 1, stunt: null, stuntP: 0, boostT: 0, charges: player ? 3 : 0, steer: 0, yaw: 0, roll: 0, pitch: 0, target: 0, think: 0, spin: 0, smash: 0, brake: 0, slip: 0, padT: 0, finished: 0, place: i + 1, hitCd: 0, scrape: 0, out: 0, cool: 0, slow: 0, whirl: 0, whirlT: 1, whirlDir: 0, whirlAt: 0, loose: 1 }); }
   get boosting() { return this.boostT > 0; }
 }
 export class Race {
-  /** opts: {mode, laps, autodrive, alwaysWin, seed, count} emit(name,data) */
+  /** opts: {mode, laps, autodrive, alwaysWin, seed, count, autoSpin: false = self-driving never spins, calm: gentler spins} emit(name,data) */
   constructor(track, ramps, pads, opts, emit = () => { }) {
-    this.track = track; this.ramps = ramps; this.pads = pads; this.o = { laps: 2, autodrive: true, alwaysWin: true, seed: 7, mode: 'race', count: COUNT[opts.mode] ?? 8, ...opts }; this.mode = this.o.mode; this.caught = 0; this.lastCatch = -9; this.emit = emit; this.r = rng(this.o.seed); this.t = 0; this.state = 'grid'; this.half = track.width / 2 - 1.25; this.total = this.o.laps * track.length;
+    this.track = track; this.ramps = ramps; this.pads = pads; this.o = { laps: 2, autodrive: true, alwaysWin: true, seed: 7, mode: 'race', autoSpin: true, count: COUNT[opts.mode] ?? 8, ...opts }; this.mode = this.o.mode; this.caught = 0; this.lastCatch = -9; this.emit = emit; this.r = rng(this.o.seed); this.t = 0; this.state = 'grid'; this.half = track.width / 2 - 1.25; this.total = this.o.laps * track.length;
     this.cars = Array.from({ length: this.o.count }, (_, i) => new Car(i, i === 0)); this.player = this.cars[0];
     const p0 = -6 - (this.o.count - 1) * 6.5; this.cars.forEach((c, i) => { const slot = i === 0 ? this.o.count - 1 : i - 1; c.s = -6 - slot * 6.5; c.d = c.target = slot % 2 ? 2.9 : -2.9; c.skill = this.r(); c.phase = this.r() * 9; if (this.mode === 'outlaw') c.s = i ? -27 - (i - 1) * 6.5 : -6; if (this.mode === 'police' && i) c.s = p0 + 14 + i * 8; }); // the police start well behind you; bad guys start well ahead
-    this.input = { steer: 0, boost: false }; this.idle = 0; this.manualT = 0; this.stats = { stunts: 0, smashes: 0, air: 0, boosts: 0, top: 0 };
+    this.input = { steer: 0, boost: false }; this.idle = 0; this.manualT = 0; this.stats = { stunts: 0, smashes: 0, air: 0, boosts: 0, spins: 0, top: 0 };
     // charge pickups: rows of nitrous bottles away from ramps
     this.items = []; const L = track.length, rows = 9; for (let k = 0; k < rows; k++) { const s = L * (.07 + .88 * k / rows); if (ramps.some(q => { const e = track.delta(q.s, s); return e > -25 && e < 150; })) continue; const lane = [-4.6, 0, 4.6][Math.floor(this.r() * 3)]; for (let j = 0; j < 3; j++) this.items.push({ s: s + j * 11, d: lane, taken: -9, k }); }
   }
   start() { this.state = 'race'; }
   setSteer(x) { this.input.steer = x; if (x) this.idle = 0; }
   boost(auto = false) { const p = this.player; if (this.state !== 'race' || p.finished) return false; if (!auto) this.idle = 0; if (p.air && !p.stunt && p.airDur - p.airT > .55) this._stunt(p, 'flip'); if (p.charges < 1 || p.boostT > BOOST_T * .75) return false; p.charges--; p.boostT = BOOST_T; this.stats.boosts++; this.emit('boost'); return true; }
+  /** Whirl the player's car round once, stepping a little to that side (dir -1 left, 1 right). Whatever it touches goes flying, as with a boost. */
+  spin(dir, auto = false) { const p = this.player; if (!auto) this.idle = 0; if (this.state !== 'race' || p.finished || p.air || p.onRamp || p.whirl > 0 || this.t < p.whirlAt) return false; p.whirl = p.whirlT = this.o.calm ? SPIN_CALM : SPIN_T; p.whirlDir = dir < 0 ? -1 : 1; p.whirlAt = this.t + p.whirl + SPIN_WAIT; this.stats.spins++; this.emit('spin', p.whirlDir); return true; }
+  /** self-driving, hands off, with a rival right alongside: now and then it can't resist */
+  _showOff(c) { if (!this.o.autoSpin || !this.o.alwaysWin || this.idle < 4 || this.t < (this.nextShow ?? 6) || this.t < c.whirlAt || c.air || Math.abs(this.track.curvature(c.s)) > .006) return; const o = this.cars.find(o => o !== c && !o.out && !o.air && o.smash <= 0 && o.s - c.s > -3 && o.s - c.s < 5 && Math.abs(o.d - c.d) < 3.6 && Math.abs(o.d - c.d) > 1); if (o && this.spin(o.d - c.d, true)) this.nextShow = this.t + 9; }
+  /** change self-driving or "always wins" in the middle of a race. Switched on late, "always wins" still has to be true: see _yield */
+  set(k, v) { if (this.o[k] === v) return; this.o[k] = v; if (k !== 'alwaysWin') return; this.promised = v && this.state === 'race'; if (this.promised && !this.player.finished) for (const c of this.cars) if (c !== this.player && c.finished) c.finished += 1e6; }
+  /** the promise was made late: nobody gets to the line before the player, so they ease off in good time */
+  _yield(c, want) { const p = this.player, most = Math.max(0, this.total - 4 - c.s) / ((this.total - p.s) / Math.max(40, p.v) + .6); if (most >= want) return want; c.boostT = 0; c.hard = c.v > most + 2; return most; }
   _stunt(c, kind) { const left = c.airDur - c.airT; if (left < .5) return; c.stunt = kind; c.stT0 = c.airT; c.stDur = left * .9; if (c.player) this.emit('stuntStart', kind); }
   ground(s, d) { for (const r of this.ramps) { const q = this.track.delta(r.s, s); if (q >= 0 && q <= r.len && Math.abs(d - r.d) < r.width / 2 + .7) return { h: rampProfile(q / r.len) * r.height, r }; } return null; }
   /** Score lanes ahead: pads, ramps and nitrous good, slower traffic bad. */
@@ -45,6 +55,7 @@ export class Race {
       if (c.out) { this._pullOver(c, dt); continue; }
       const K = T.curvature(c.s + c.v * .08); let want, steer = 0; c.hitCd -= dt; c.think -= dt; c.padT = Math.max(0, c.padT - dt); if (c.boostT > 0) { c.boostT = Math.max(0, c.boostT - dt); if (!c.boostT && c.player) this.emit('boostEnd'); }
       const auto = !c.player || this.o.autodrive || c.finished; const man = c.player && !c.finished ? this.input.steer : 0; if (c.player) this.manualT = man ? 1.3 : this.manualT - dt;
+      if (c.player && auto) this._showOff(c); if (c.whirl > 0) { c.whirl = Math.max(0, c.whirl - dt); const k = 1 - c.whirl / c.whirlT; c.d += c.whirlDir * SPIN_STEP * 6 * k * (1 - k) / c.whirlT * dt; } // the step sideways
       // steering
       if (man) { steer = man; c.target = c.d + man * 1.2; } else if (auto && !(c.player && this.manualT > 0)) { if (c.think <= 0 && !c.air) { c.think = .22 + this.r() * .2; c.target = this._lane(c); if (this.mode !== 'race' && !c.player) c.target = this._aim(c, c.target); } steer = clamp((c.target - c.d) * .55 - c.dv * .06, -1, 1) * (c.player ? .8 : .62); }
       c.steer = damp(c.steer, steer, man ? 11 : 6, dt); const lat = c.air ? 7 : 13.5; c.dv = damp(c.dv, c.steer * lat, c.air ? 3 : 7, dt);
@@ -62,6 +73,7 @@ export class Race {
         else want = CRUISE + 1 + c.skill * 6 + clamp((p.s - c.s) * .035, -5, 14) + Math.sin(this.t * .4 + c.phase) * 2;
         if (c.smash > 0) want = 34; if (c.finished) want = 60;
       }
+      if (this.promised && !c.player && !p.finished && this.mode !== 'police') want = this._yield(c, want);
       if (c.finished) want = Math.min(want, 58);
       const acc = c.v < want ? (c.boosting ? 46 : c.padT > 0 ? 34 : c.v < 40 ? 24 : 13) : (c.smash > 0 ? 40 : c.hard ? 30 : c.v > 78 ? 15 : 9); c.hard = false; c.brake = c.v > want + 6 && c.v < 72 && !c.boosting && c.smash <= 0 ? 1 : 0; c.v += clamp(want - c.v, -acc * dt, acc * dt); if (this.t < 0) c.v = 0; c.s += c.v * dt;
       // vertical
@@ -70,7 +82,7 @@ export class Race {
         else { c.h = gh > c.h ? gh : damp(c.h, gh, 18, dt); if (g) c.onRamp = g.r; else c.onRamp = null; }
       } else {
         c.airT += dt; c.vy -= G * dt; c.h += c.vy * dt;
-        if (c.player && !c.stunt && c.airT > .12) { if (man) this._stunt(c, man > 0 ? 'rollR' : 'rollL'); else if (this.o.autodrive && this.idle > 1.5 && c.airT > .2) this._stunt(c, ['rollR', 'flip', 'rollL'][this.stats.stunts % 3]); }
+        if (c.player && !c.stunt && c.whirl <= 0 && c.airT > .12) { if (man) this._stunt(c, man > 0 ? 'rollR' : 'rollL'); else if (this.o.autodrive && this.idle > 1.5 && c.airT > .2) this._stunt(c, ['rollR', 'flip', 'rollL'][this.stats.stunts % 3]); }
         if (c.stunt) c.stuntP = clamp((c.airT - c.stT0) / c.stDur);
         const gh = g?.h ?? 0; if (c.h <= gh && c.vy < 0) { c.h = gh; c.air = false; c.vyLand = c.vy; if (c.player) { this.stats.air += c.airT; this.emit('land', { air: c.airT, stunt: c.stunt }); if (c.stunt) { this.stats.stunts++; c.charges = Math.min(3, c.charges + 1); this.emit('stunt', c.stunt); } } c.stunt = null; c.stuntP = 0; c.smash = Math.min(c.smash, .6); }
       }
@@ -79,8 +91,10 @@ export class Race {
       if (!c.air) for (const q of this.pads) { const e = T.delta(q.s, c.s); if (e >= 0 && e < q.len && Math.abs(c.d - q.d) < q.width / 2 + .9 && c.padT <= .3) { c.padT = 1.1; if (c.player) this.emit('pad'); } }
       if (c.player && !c.finished) for (const it of this.items) if (this.t - it.taken > 12 && Math.abs(T.delta(it.s, c.s)) < 3.2 && Math.abs(c.d - it.d) < 2.3 && c.h < 2.5) { it.taken = this.t; this.bolt = (this.bolt ?? 0) + 1; this.emit('pickup', it); if (this.bolt >= 3) { this.bolt = 0; if (c.charges < 3) { c.charges++; this.emit('charge'); } } }
       // attitude
-      const slide = c.air ? 0 : clamp(K * c.v * .42, -.3, .3) * smoothstep(.004, .009, Math.abs(K)); c.slip = damp(c.slip, slide, 3.5, dt); c.yaw = damp(c.yaw, Math.atan2(c.dv, Math.max(c.v, 20)) * 1.25, 9, dt); c.roll = damp(c.roll, clamp(-K * c.v * .09 - c.steer * .035, -.09, .09), 6, dt);
+      // the drift is only a look: nothing above reads c.slip. The back steps out in bends, further in sharp ones; steering into the bend brings it out, against it straightens the car
+      const own = c.player && !c.finished && (man || !auto) ? (man * K > 0 ? 1.3 : man ? .3 : .6) : 1, slide = c.air || c.whirl > 0 ? 0 : clamp(Math.sign(K) * .4 * smoothstep(.0026, .009, Math.abs(K)) * smoothstep(20, 65, c.v) * c.loose * own, -.52, .52); c.slip = damp(c.slip, slide, 4, dt); c.yaw = damp(c.yaw, Math.atan2(c.dv, Math.max(c.v, 20)) * 1.25, 9, dt); c.roll = damp(c.roll, clamp(-K * c.v * .09 - c.steer * .035, -.09, .09), 6, dt);
       const slope = c.air ? clamp(c.vy / 60, -.13, .16) : g ? .06 + g.r.height / g.r.len * .9 : 0; c.pitch = damp(c.pitch, slope, c.air ? 4 : 13, dt);
+      if (this.promised && !c.player && !p.finished && c.s >= this.total - .1 && !c.finished && this.mode !== 'police') { c.s = this.total - .1; c.v = 0; }
       if (!c.finished && c.s >= this.total) { c.finished = this.t; if (c.player) this._finish(); }
       if (c.player) { if (this.mode === 'police' && !c.finished && this.endT && this.t > this.endT) { c.finished = this.t; this._finish(); } this.stats.top = Math.max(this.stats.top, c.v); const lap = Math.floor(Math.max(0, c.s) / T.length); if (lap > (c.lap ?? 0)) { c.lap = lap; if (lap < this.o.laps) this.emit('lap', lap + 1); } }
     }
@@ -145,20 +159,20 @@ export class Race {
   /** Where each rival should sit relative to the player (metres), as the race unfolds: a pack to chase, then to beat. */
   _gap(c, p) { const k = c.i - 1, n = this.o.count - 1; const passAt = .1 + .66 * k / n; /* rival k gets overtaken around here */ const a = 30 + (n - k) * 6 + k * 13, x = (passAt - p); return x > 0 ? Math.min(a, 8 + x * 190) : Math.max(-26 - k * 9, x * 260 - 5); }
   _collide(dt) {
-    const C = this.cars, left = this.total - this.player.s, late = this.mode === 'police' && this.o.alwaysWin && left < 420 ? 6 + (420 - left) * .03 + (left < 110 ? 45 : 0) : 0; // the last few seconds: near enough is a catch
+    const C = this.cars, left = this.total - this.player.s, late = this.mode === 'police' && this.o.alwaysWin && left < 420 ? 6 + (420 - left) * .03 + (left < 110 ? 45 : 0) + (this.promised ? (420 - left) * .5 : 0) : 0; // the last few seconds: near enough is a catch
     for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
-      const a = C[i], b = C[j], ds = b.s - a.s, dd = b.d - a.d; if (late && a.player && !b.out && !a.finished && Math.abs(ds) < late && Math.abs(dd) < late * .6) { this._catch(b); continue; } if (Math.abs(ds) > CAR_L || Math.abs(dd) > CAR_W || Math.abs(a.h - b.h) > 1.3 || a.smash > 0 || b.smash > 0 || a.out || b.out) continue;
+      const a = C[i], b = C[j], ds = b.s - a.s, dd = b.d - a.d; if (late && a.player && !b.out && !a.finished && Math.abs(ds) < late && Math.abs(dd) < late * .6) { this._catch(b); continue; } const whirl = a.player && a.whirl > 0 && !a.finished; if (Math.abs(ds) > CAR_L + (whirl ? .7 : 0) || Math.abs(dd) > CAR_W + (whirl ? 1.3 : 0) || Math.abs(a.h - b.h) > 1.3 || a.smash > 0 || b.smash > 0 || a.out || b.out) continue;
       if (a.player && this.mode === 'police') { if (!a.finished) this._catch(b); continue; } // any touch counts
       const last = this.mode === 'outlaw' && this.o.alwaysWin && this.total - a.s < a.v * 4.5; // near the line any bump from behind knocks one aside, so nobody is pushed over it ahead of you
-      if (a.player && (a.boosting || a.padT > 0 || (last && ds > 1.5)) && ds > -1 && !a.finished) { b.smash = 2.1; b.air = true; b.airT = 0; b.vy = 8.5; b.airDur = 1.1; b.stunt = null; b.h = .3; b.dv = Math.sign(dd || 1) * 9; b.v = a.v * (last ? .6 : .9); this.stats.smashes++; this.emit('smash', b); continue; }
+      if (whirl || (a.player && (a.boosting || a.padT > 0 || (last && ds > 1.5)) && ds > -1 && !a.finished)) { b.smash = 2.1; b.air = true; b.airT = 0; b.vy = 8.5; b.airDur = 1.1; b.stunt = null; b.h = .3; b.dv = Math.sign(dd || 1) * 9; b.v = a.v * (last ? .6 : .9); if (whirl && !last) { b.dv *= 1.4; b.v = ds < -1.5 ? a.v * .6 : ds < 2 ? a.v + 10 : a.v; } /* flung wide and ahead, or left behind: never into the camera */ this.stats.smashes++; this.emit('smash', b); continue; }
       const push = (CAR_W - Math.abs(dd)) * Math.sign(dd || 1); if (Math.abs(dd) > CAR_W * .45) { a.d -= push * .5; b.d += push * .5; const m = (a.dv + b.dv) / 2; a.dv = m - Math.sign(dd) * 2; b.dv = m + Math.sign(dd) * 2; }
-      else { const f = ds > 0 ? b : a, r = ds > 0 ? a : b; if (r.v > f.v) { if (r.player) { f.v = r.v + 3; f.dv += Math.sign(f.d - r.d || 1) * 6; } else r.v = f.v - 2; } const ov = CAR_L - Math.abs(ds); if (!f.player) f.s += ov * .2; if (!r.player) r.s -= ov * .2; if (dd !== 0) f.d += Math.sign(f.d - r.d) * dt * 5; }
+      else { const f = ds > 0 ? b : a, r = ds > 0 ? a : b; if (r.v > f.v) { if (r.player) { f.v = r.v + 3; f.dv += Math.sign(f.d - r.d || 1) * 6; } else r.v = Math.max(0, f.v - 2); } const ov = CAR_L - Math.abs(ds); if (!f.player) f.s += ov * .2; if (!r.player) r.s -= ov * .2; if (dd !== 0) f.d += Math.sign(f.d - r.d) * dt * 5; }
       if ((a.player || b.player) && a.hitCd < 0) { a.hitCd = .5; if (this.mode === 'outlaw' && a.player) { a.hitCd = 1.5; if (this.t - (this.slowed ?? -9) > 4) { a.slow = .5; this.slowed = this.t; } } this.emit('bump', b); }
     }
     for (const o of this.obstacles?.() ?? []) for (const c of C) { const q = this.track.delta(c.s, o.s), dd = c.d - o.d, w = o.r + 1; if (Math.abs(q) > o.r + 2.2 || Math.abs(dd) > w || c.h > 4) continue; const g = Math.sign(dd || -o.d || 1); c.d = o.d + g * (w + .02); c.dv = g * 7; if (c.player && c.hitCd < 0) { c.hitCd = .8; this.emit('stomp', o); } } // glance off, never stop
     for (const c of C) c.d = clamp(c.d, -this.half, this.half);
   }
   order() { const o = this.cars.filter(c => !c.out).sort((a, b) => (a.finished && b.finished) ? a.finished - b.finished : a.finished ? -1 : b.finished ? 1 : b.s - a.s); o.forEach((c, i) => c.place = i + 1); }
-  /** visual roll/pitch offsets from stunts or a smash */
-  tumble(c) { const e = x => x * x * (3 - 2 * x); if (c.out) { const k = clamp((this.t - c.out) / 1.5); return { roll: 0, pitch: 0, yaw: c.side * PI2 * 2 * (1 - (1 - k) ** 2.2) }; } if (c.smash > 0) return { roll: c.air ? c.spin * .8 : 0, pitch: 0, yaw: c.air ? c.spin : c.smash * 6 }; if (!c.stunt) return { roll: 0, pitch: 0, yaw: 0 }; const a = e(c.stuntP) * PI2; return c.stunt === 'flip' ? { roll: 0, pitch: -a, yaw: 0 } : { roll: c.stunt === 'rollR' ? a : -a, pitch: 0, yaw: 0 }; }
+  /** visual roll/pitch offsets from stunts, a spin or a smash */
+  tumble(c) { const e = x => x * x * (3 - 2 * x); if (c.whirl > 0) { const k = 1 - c.whirl / c.whirlT; return { roll: 0, pitch: 0, yaw: -c.whirlDir * PI2 * (this.o.calm ? e(k) : .5 * e(k) + .5 * (1 - (1 - k) ** 2)) }; } if (c.out) { const k = clamp((this.t - c.out) / 1.5); return { roll: 0, pitch: 0, yaw: c.side * PI2 * 2 * (1 - (1 - k) ** 2.2) }; } if (c.smash > 0) return { roll: c.air ? c.spin * .8 : 0, pitch: 0, yaw: c.air ? c.spin : c.smash * 6 }; if (!c.stunt) return { roll: 0, pitch: 0, yaw: 0 }; const a = e(c.stuntP) * PI2; return c.stunt === 'flip' ? { roll: 0, pitch: -a, yaw: 0 } : { roll: c.stunt === 'rollR' ? a : -a, pitch: 0, yaw: 0 }; }
 }

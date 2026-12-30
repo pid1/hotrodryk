@@ -22,11 +22,13 @@ export async function buildWorld(level, { scene, renderer, camera, quality = 'hi
   const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(envScene, L.envBlur ?? .01, .1, 5000); pm.dispose(); back.forEach(([o, p]) => p ? p.add(o) : envScene.remove(o));
   scene.environment = rt.texture; scene.environmentIntensity = L.envIntensity ?? 1;
   const sun = new THREE.DirectionalLight(L.sunColor ?? 0xffffff, L.sunIntensity ?? 3), dir = (L.sunDir ?? new THREE.Vector3(.4, 1, .3)).clone().normalize(), R = L.shadowRadius ?? 75;
-  sun.castShadow = L.shadows !== false; const ms = quality === 'low' ? 1024 : quality === 'medium' ? 2048 : ultra ? Math.min(6144, renderer.capabilities.maxTextureSize) : 3072; sun.shadow.mapSize.set(ms, ms); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 900 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; sun.shadow.radius = ultra ? 3.5 : 2.5;
+  sun.castShadow = L.shadows !== false; const sharp = (q, u) => q === 'low' ? 1024 : q === 'medium' ? 2048 : u ? Math.min(6144, renderer.capabilities.maxTextureSize) : 3072; let ms = sharp(quality, ultra); sun.shadow.mapSize.set(ms, ms); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 900 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; sun.shadow.radius = ultra ? 3.5 : 2.5;
   root.add(sun, sun.target); if (L.hemi) root.add(new THREE.HemisphereLight(...L.hemi));
   const f = new THREE.Vector3(), q = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), qi = q.clone().invert(), fwd = new THREE.Vector3();
   return {
-    level, track, ramps, pads, root, sun, info: L, grade: L.grade ?? {}, road,
+    level, track, ramps, pads, root, sun, quality, ultra, info: L,
+    /** picture quality changed during a race: sharper or softer shadows at once. The scenery itself is built for one quality */
+    setShadows(q, u) { const n = sharp(q, u); if (n === ms) return; ms = n; sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(n, n); sun.shadow.radius = u ? 3.5 : 2.5; }, grade: L.grade ?? {}, road,
     update(dt, t, focus, player) {
       camera.getWorldDirection(fwd); fwd.y = 0; f.copy(focus).addScaledVector(fwd.normalize(), R * .62).applyMatrix4(qi); const tx = R * 2 / ms; f.x = Math.round(f.x / tx) * tx; f.y = Math.round(f.y / tx) * tx; f.applyMatrix4(q);
       sun.target.position.copy(f); sun.position.copy(f).addScaledVector(dir, 450); rampG.userData.tick(t); padG.userData.tick(t); L.update?.(dt, t, player);

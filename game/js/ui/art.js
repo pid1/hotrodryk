@@ -37,10 +37,19 @@ export const icon = {
   up: svg('0 0 100 100', '<path d="M8 66L50 22L92 66V88L50 54L8 88Z"/>'), down: svg('0 0 100 100', '<path d="M8 34L50 78L92 34V12L50 46L8 12Z"/>'),
   here: svg('0 0 100 100', '<path d="M32 6H68V44H94L50 94L6 44H32Z"/>'), back: svg('0 0 100 100', '<path d="M42 10V32H62A30 30 0 0 1 62 92H22V74H62A12 12 0 0 0 62 50H42V72L6 41Z"/>'),
   move: svg('0 0 100 100', '<path d="M50 0L68 22H32ZM50 100L32 78H68ZM0 50L22 32V68ZM100 50L78 68V32ZM36 36H64V64H36Z"/>'),
+  whirl: svg('0 0 100 100', '<path d="M50 8A42 42 0 0 1 92 50H78A28 28 0 0 0 30 30L40 41L6 46L8 11L20 21A42 42 0 0 1 50 8ZM50 92A42 42 0 0 1 8 50H22A28 28 0 0 0 70 70L60 59L94 54L92 89L80 79A42 42 0 0 1 50 92Z"/>'),
   steer: svg('0 0 100 100', '<path fill-rule="evenodd" d="M50 4A46 46 0 1 0 50 96A46 46 0 1 0 50 4ZM50 18A32 32 0 0 1 81 43H19A32 32 0 0 1 50 18ZM18.5 56H36L44 81.500A32 32 0 0 1 18.500 56ZM56 81.500L64 56H81.500A32 32 0 0 1 56 81.500Z"/>'),
   tap: svg('0 0 100 100', '<path d="M36 40V14A9 9 0 0 1 54 14V42L80 49A12 12 0 0 1 88 62L83 88A10 10 0 0 1 73 96H48A12 12 0 0 1 39 92L16 66A8.500 8.500 0 0 1 28 54L36 61Z"/>'),
   fire: svg('0 0 100 100', `<path d="${flameD}" fill="#ff4b12"/><path d="${flameIn}" fill="#ffe14a"/>`),
   flame: `<path d="${flameD}" fill="#ff4b12"/><path d="${flameIn}" fill="#ffe14a"/>`,
+};
+
+/* ---- who is driving: a friendly robot at the wheel, or your own two hands on it ---- */
+const wheelRing = (y, r, hub) => `<circle cx="50" cy="${y}" r="${r}" fill="none" stroke="#10131f" stroke-width="${r * .5}"/><path d="M${50 - r} ${y}H${50 + r}M50 ${y}V${y + r}" stroke="#10131f" stroke-width="${r * .38}"/><circle cx="50" cy="${y}" r="${r}" fill="none" stroke="#5a678c" stroke-width="${r * .24}"/><path d="M${50 - r} ${y}H${50 + r}M50 ${y}V${y + r}" stroke="#5a678c" stroke-width="${r * .16}"/><circle cx="50" cy="${y}" r="${r * .3}" fill="${hub}" stroke="#10131f" stroke-width="4"/>`;
+const glove = s => `<g transform="translate(50 0) scale(${s} 1)" stroke="#10131f" stroke-width="5" stroke-linejoin="round"><path d="M14 108L23 66L45 71L40 108Z" fill="#1f7dff"/><path d="M20 60L48 66L46 78L17 72Z" fill="#fff"/><g transform="rotate(12 36 44)"><path d="M24 34L14 40C9 43 13 51 18 49L28 46Z" fill="#ff4b12"/>${[24, 34.5, 45, 55.5].map(y => `<rect x="22" y="${y}" width="29" height="13" rx="6.500" fill="#ff4b12"/>`).join('')}</g></g>`;
+export const driverIcon = {
+  robot: svg('0 0 100 104', `<g stroke="#10131f" stroke-width="5" stroke-linejoin="round"><path d="M50 18V8" stroke-width="6"/><circle cx="50" cy="6" r="6.500" fill="#ff4b12"/><path d="M12 32H24V50H12ZM76 32H88V50H76Z" fill="#ffc21a"/><path d="M30 64H70L78 104H22Z" fill="#5fc9f5"/><rect x="19" y="16" width="62" height="49" rx="15" fill="#8fe6ff"/><rect x="27" y="24" width="46" height="32" rx="11" fill="#10131f"/></g><g fill="#9dff5a"><circle cx="39" cy="36" r="6.500"/><circle cx="61" cy="36" r="6.500"/></g><path d="M38 46C44 52 56 52 62 46" fill="none" stroke="#9dff5a" stroke-width="4.500" stroke-linecap="round"/><path d="M26 21C32 18 42 18 48 18" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8" fill="none"/>${wheelRing(86, 21, '#ffc21a')}<g fill="#ffc21a" stroke="#10131f" stroke-width="5"><circle cx="28" cy="80" r="9"/><circle cx="72" cy="80" r="9"/></g>`),
+  hands: svg('0 0 100 104', `${wheelRing(46, 36, '#ffc21a')}${glove(-1)}${glove(1)}`),
 };
 
 /* ---- side view car, for the podium, the loading road and the turn-me picture ---- */

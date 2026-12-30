@@ -12,7 +12,7 @@ const mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), ramp3 = (st, f) =
 /** land around the river; everything else is water */
 const LAND = [[[3500, SHORE], [-330, SHORE], [-440, -690], [-470, -560], [-3500, -560], [-3500, 3000], [3500, 3000]], [[3500, -3600], [-500, -3600], [-500, -1290], [3500, -1290]], [[-720, -3600], [-3500, -3600], [-3500, -600], [-690, -600]]];
 export default {
-  id: 'neon', name: 'Lantern Harbour', tagline: 'Neon rain, a river of lights and a flying lantern dragon', swatch: ['#0a0a26', '#ff2f86', '#18c4ff'], laps: 2, music: 'neon', night: true,
+  id: 'neon', name: 'Lantern Harbour', tagline: 'Neon rain, a river of lights and a flying lantern dragon', swatch: ['#0a0a26', '#ff2f86', '#18c4ff'], laps: 2, music: 'neon', tires: 'spray', night: true,
   track: { points: route(), width: 17, bank: 0 },
   ramps: [{ at: .0625, d: 0 }, { at: .476, d: -2.5 }, { at: .572, d: 2.5 }], pads: [{ at: .145, d: 3 }, { at: .25, d: -3 }, { at: .36, d: 0 }, { at: .53, d: 3 }, { at: .7, d: 0 }, { at: .885, d: -3 }],
   road: { asphalt: 0x35363c, line: 0xe8ecf6, edge: 0xbfd6ff, wet: .9, rough: .95 }, rampStyle: { glow: 0xff2f86, body: 0x14141c }, padStyle: { color: 0x0a66d8 },

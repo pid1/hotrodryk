@@ -45,7 +45,7 @@ water. It sticks to a bad guy's car with a "thwop" and reels them in while the d
 **Assumed unless told otherwise:** Fire mode can be played alone, with the other seat working itself; the car behind gets a little help in co-op;
 one shared trophy.
 
-## From players (next, after the police modes ship)
+## From players (built)
 - **Settings from the pause screen.** A player didn't find the gear until late. Reach the same sheet mid-race, picture quality included, and come back to the race where it was.
 - **Spin move.** Double-tap left or right to whirl the car around once. Anything it touches goes flying, as with a boost. Works by touch and by keyboard.
 - **A touch of drift.** The back steps out in bends, with a slight wisp of smoke from the rear tires: more in sharper bends, dust instead on dirt, spray on wet or underwater roads. With self-driving on it is only for show; steering yourself, you control it.

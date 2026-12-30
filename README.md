@@ -63,6 +63,7 @@ every color, and all of them are there from the start.
 |---|---|---|
 | Boost | The big flame button | Space or Up |
 | Steer (optional) | The arrow buttons | Left and Right |
+| Spin, to knock cars away | Tap an arrow button twice, quickly | Press Left or Right twice, quickly |
 | Lights and siren, in a car that has them | The round light button | Down |
 | Pause | The button at the top right | Enter or Esc |
 | Move around a menu | | The arrow keys: a blue ring shows where you are |

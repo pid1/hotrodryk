@@ -55,7 +55,14 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - One big button (boost) and optional steering. Every new feature must work for someone who never touches it.
 - With "always wins" on (the default), the player wins every race, including hands-off or holding one direction. This is tested, not hoped for.
 - Obstacles and set pieces never block, stop or punish. The T. rex is driven *between the legs* of.
-- Self-driving and "always wins" are switches behind the gear, for a grown-up to turn off later.
+- Self-driving and "always wins" are two switches behind the gear. One picture button on the menu turns both on or off together: a robot at the wheel, or two hands.
+  If the two differ, it shows who is driving. Both stay **on** by default (decided). Up and Down skip this button, so a child mashing keys doesn't switch the helper off.
+- Every setting also works from the pause screen, and the race goes on where it was. Picture quality changes at once; the amount of scenery changes at the next race.
+  "Always wins" switched on part-way must still come true: `node tools/late.mjs`.
+- **Spin:** two quick taps left or right whirl the car round once. Whatever it touches tumbles, as with a boost. Free, then 1.5 s of rest; not in the air, before GO or after
+  the finish. No button, no words, and the camera never spins. The tap window is in `ui/taps.js`: keep accidental spins at about one a minute or fewer (`node tools/taps.mjs`).
+- **Drift is only for show:** nothing in the race rules reads the angle (`slip`), so it can't make a car slower or harder to steer. Heavy cars slide less, rally and muscle cars more
+  (`LOOSE` in `main.js`). Smoke from the tires stays slight: it never hides the road or the car.
 
 **The three games** (`state.mode`, picked by picture on the menu)
 - **Race** is the original. Changes for the other two must leave it exactly as it was: `node tools/same.mjs` compares it with the last commit.
@@ -223,7 +230,7 @@ What we have learned building the others. `CONTRACT.md` has the technical interf
 - Trees, animals and people look cheap most easily. Check them against photos, up close. Watch scale: some plants once came out 20 m tall by mistake.
 
 ### Hooks
-`dust: [r,g,b]`, `dirt: true` (dust from the wheels everywhere), `night: true`; from what `build()` returns: `obstacles`, `rex`, `roarAt`, `update`. After the build, the game
+`dust: [r,g,b]`, `dirt: true` (dust from the wheels everywhere), `tires: 'smoke'|'dust'|'spray'|'snow'` (what a slide throws up; smoke, or dust on dirt, if left out), `night: true`; from what `build()` returns: `obstacles`, `rex`, `roarAt`, `update`. After the build, the game
 adds `onSfx(name)` to that object: call it from `update()` for one-off sounds in `audio.js`, sparingly.
 
 ### Budgets
@@ -244,7 +251,7 @@ At least 8 rounds of: change, capture, look critically, compare with photos and 
 banners), `tools/shot.mjs`, `tools/play.mjs`, `tools/boost.mjs`. Check high and low, wide and 390x844 upright. Keep commands under a minute, run a few checks at
 a time, and run timing measurements alone.
 
-Done means: `tools/sim.mjs <id>` wins 25/25 in all five "always wins" rows, `tools/e2e.mjs <number>` passes, `tools/leak.mjs` is flat, `tools/portrait.mjs 390x844` passes.
+Done means: `tools/sim.mjs <id>` wins 25/25 in every "always wins" row, `tools/e2e.mjs <number>` passes, `tools/leak.mjs` is flat, `tools/portrait.mjs 390x844` passes.
 
 ### Reporting back
 For agents working for a lead: under 300 words: what is where (lap fractions), budgets per quality, tests with results, what you didn't test, what is weak, shared changes you'd like.
@@ -312,6 +319,8 @@ With `npm start` running:
 | Anything | `node tools/e2e.mjs 0`, then `1`, `2` and so on (one per track in `LEVELS`, safe to run together) |
 | Race rules or a track's route | `node tools/sim.mjs <track> [race\|police\|outlaw]` (all three without a game): every "always wins" row must be 25/25. `node tools/same.mjs`: Race is unchanged |
 | Always wins | `node tools/stress.mjs <track,track> 150`: many more seeds than sim.mjs; one loss is a fail |
+| "Always wins", settings during a race | `node tools/late.mjs <track,track>`: switched on at many points of the race, it must still win |
+| Spin, drift, tire smoke | `node tools/spin.mjs <url> <track,track> [car] [WxH] [low\|high] [reduced]` and look at the pictures; `node tools/taps.mjs` for accidental spins |
 | Outlaws | `node tools/company.mjs`: is there always someone to hit? `node tools/lights.mjs <url> neon`: can you spot them at night? |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
 | UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
