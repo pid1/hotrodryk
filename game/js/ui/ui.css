@@ -6,7 +6,6 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 .hr-ui *,.hr-ui *::before,.hr-ui *::after{box-sizing:border-box}
 .hr-ui [hidden]{display:none!important}
 .hr-ui button{all:unset;box-sizing:border-box;display:block;position:relative;cursor:pointer;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
-.hr-ui button:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:12px}
 .hr-ui svg{display:block;overflow:visible}
 .hr-ui .scr,.hr-ui .dim,.hr-ui .shade{position:absolute;inset:0}.hr-ui .scr{isolation:isolate}
 
@@ -152,7 +151,7 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 
 /* ---- grown-up sheet ---- */
 .hr-ui .sheet{position:absolute;inset:0;display:grid;grid-template:100%/100%;place-items:center;padding:12px;font-weight:600}
-.hr-ui .card{position:relative;width:min(600px,100%);max-height:100%;display:flex;flex-direction:column;background:#1a1f30;border:2px solid #46506e;border-top:6px solid var(--flame);border-radius:16px;padding:16px 22px 18px;pointer-events:auto;font-size:18px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.hr-ui .card{position:relative;width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;background:#1a1f30;border:2px solid #46506e;border-top:6px solid var(--flame);border-radius:16px;padding:16px 22px 18px;pointer-events:auto;font-size:18px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
 .hr-ui .card header{display:flex;justify-content:space-between;align-items:center}.hr-ui h2{font-size:22px;margin:0;font-weight:700}
 .hr-ui .x{width:52px;height:52px;padding:14px;fill:var(--cream)}
 .hr-ui .rows{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -209,3 +208,22 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 @media (max-height:500px){.hr-ui{--kw:clamp(54px,9.4vw,82px);--kh:46px;--kg:5px;--gw:46px}}
 @media (max-aspect-ratio:1/1){.hr-ui .menu .logo{max-width:none}.hr-ui{--kw:min(23vw,150px);--kh:clamp(44px,7.6vh,92px);--kg:5px}.hr-ui .classes{left:0;right:0;justify-content:center;top:calc(var(--st) + max(var(--lh),var(--gw)) + 8px)}}
 @media (max-aspect-ratio:1/1) and (max-height:740px){.hr-ui .menu .logo{width:min(48vw,420px)}.hr-ui .tracks{grid-template-rows:auto}.hr-ui .classes{top:calc(var(--st) + max(var(--lh),var(--gw)) + 5px)}}
+/* keyboard: "you are here". Icy blue with dark edges and a pointer, so it never looks like "chosen" (yellow, tick, white ring) and shows on snow or night. Drawn on top, so nothing moves */
+.hr-ui .here{position:absolute;z-index:5;pointer-events:none;--ice:#22e6ff}
+.hr-ui .here i{position:absolute;inset:0;transform:skewX(var(--lean));border-radius:20px;box-shadow:inset 0 0 0 2px var(--ink),0 0 0 6px var(--ice),0 0 0 9px var(--ink),0 0 26px 12px rgba(34,230,255,.55)}
+.hr-ui .here svg{position:absolute;left:50%;bottom:calc(100% - 4px);width:calc(38*var(--u));height:calc(38*var(--u));margin-left:calc(-19*var(--u));fill:var(--ice);stroke:var(--ink);stroke-width:14;paint-order:stroke;stroke-linejoin:round;animation:here .8s ease-in-out infinite}
+.hr-ui .here.under svg{bottom:auto;top:calc(100% - 4px);rotate:180deg}
+@keyframes here{50%{transform:translateY(-7px)}}
+.hr-ui .here.chip i{border-radius:16px;box-shadow:0 0 0 2px var(--ink),0 0 0 7px var(--ice),0 0 0 9px var(--ink),0 0 18px 8px rgba(34,230,255,.5)}.hr-ui .here.round i{transform:none;border-radius:50%}
+.hr-ui .here.list svg{display:none}.hr-ui .here.list i{transform:none;border-radius:10px;box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--ice),0 0 0 8px var(--ink)}
+.hr-ui.keys .field input:focus{outline:none;border-color:#fff}
+/* the list of controls in the grown-up sheet */
+.hr-ui .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hr-ui .controls{border-top:1px solid #333c56;padding:10px 0 12px}.hr-ui h3{font-size:18px;font-weight:600;margin:0 0 6px}
+.hr-ui .controls ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}
+.hr-ui .controls li{display:flex;align-items:center;gap:10px;min-height:40px;font-size:16px;line-height:1.15}.hr-ui .controls b{flex:1;font-weight:500}
+.hr-ui .ci{flex:none;width:26px;fill:var(--cream)}.hr-ui .ck,.hr-ui .ct{display:flex;gap:4px;position:relative}
+.hr-ui kbd{display:grid;place-items:center;position:relative;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:#f3f5fb;color:var(--ink);font:700 13px/1 ui-rounded,system-ui,sans-serif;box-shadow:0 3px 0 #8f9ab8}.hr-ui kbd.k1{padding:0}.hr-ui kbd svg{width:14px;fill:var(--ink)}
+.hr-ui .ct{display:none}.hr-ui .ct i{display:grid;place-items:center;width:38px;height:34px;border-radius:9px;background:#10131f;border:2px solid rgba(255,246,224,.6)}.hr-ui .ct svg{width:18px;fill:#fff}.hr-ui .ct .t-fire{border-radius:50%;width:38px;height:38px;border-color:#ff8a10}.hr-ui .ct .t-fire svg{width:24px}
+.hr-ui.touch-on .ct{display:flex}.hr-ui.touch-on .controls ul{grid-template-columns:1fr}.hr-ui.touch-on .ck{min-width:134px;justify-content:flex-end}
+@media (max-width:560px){.hr-ui .controls ul{grid-template-columns:1fr}}

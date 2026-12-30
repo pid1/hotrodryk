@@ -10,6 +10,10 @@ const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x) || 0;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ORD = n => ['th', 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10 < 4 ? n % 10 : 0];
 const ARC = (cx, cy, r, a0, a1) => { const p = a => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(2)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(2)}`; return `M${p(a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`; };
+// what each control is, how to do it by touch, and by keyboard; pictures first, words for the grown-up
+const CAP = { l: ['left', 'Left arrow'], r: ['right', 'Right arrow'], u: ['up', 'Up arrow'], d: ['down', 'Down arrow'] }, cap = k => `<kbd${CAP[k] ? ' class="k1"' : ''}>${CAP[k] ? icon[CAP[k][0]] + `<span class="vh">${CAP[k][1]}</span>` : k}</kbd>`;
+const CONTROLS = [['steer', 'Steer', ['left', 'right'], 'The arrow buttons', 'lr'], ['fire', 'Boost', ['fire'], 'The flame button', ['Space', 'u']], ['pause', 'Pause', ['pause'], 'The pause button', ['Enter', 'Esc']], ['move', 'Move', null, '', 'lrud'], ['tick', 'Choose', ['tap'], 'Tap it', ['Enter']], ['back', 'Back', null, '', ['Esc']]];
+const controls = () => CONTROLS.map(([i, what, t, say, keys]) => `<li${t ? '' : ' class="keyonly"'}><span class="ci">${icon[i]}</span><b>${what}</b>${t ? `<span class="ct">${t.map(x => `<i class="t-${x}">${icon[x]}</i>`).join('')}<span class="vh">${say}</span></span>` : ''}<span class="ck">${[...keys].map(cap).join('')}</span></li>`).join('');
 const SWATCH = { gloss: 'gloss', metallic: 'metallic', matte: 'matte', chrome: 'chrome' };
 
 export class UI {
@@ -23,7 +27,7 @@ export class UI {
     // each car remembers its own paint job
     this.paint = s.paint && typeof s.paint === 'object' ? s.paint : {};
     this.state = { carId: car?.id, color: car?.defaultColor ?? colors[0]?.hex, finish: finishes.includes('metallic') ? 'metallic' : finishes[0], levelId: has(levels, 'id', s.levelId) ? s.levelId : levels[0]?.id };
-    this._usePaint(); this.screen = ''; this.dir = 0; this.keys = new Set(); this.touches = new Map(); this.h = {}; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
+    this._usePaint(); this.screen = ''; this.dir = 0; this.keys = new Set(); this.touches = new Map(); this.h = {}; this.keysOn = false; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
     this.el = document.createElement('div'); this.el.className = 'hr-ui'; root.append(this.el); this.logoSize = new ResizeObserver(() => this._logoH()); this._build(); this._bind(); // the logo's height depends on the name, and upright the row of car kinds sits right under it
   }
   _usePaint() { const c = this.cars.find(c => c.id === this.state.carId), p = this.paint[this.state.carId]; this.state.color = p && this.colors.some(k => k.hex === p[0]) ? p[0] : c?.defaultColor ?? this.state.color; if (p && this.finishes.includes(p[1])) this.state.finish = p[1]; }
@@ -67,8 +71,10 @@ export class UI {
 <section class="sheet" hidden><div class="dim" data-close></div><div class="card" role="dialog" aria-modal="true" aria-label="Settings"><header><h2>Grown-up settings</h2>${btn('x', 'close', 'Close settings', icon.close)}</header><div class="rows">
   <label class="set name field"><span><b>Name on the game</b><small class="nm-note"></small></span><input type="text" maxlength="${MAX_NAME}" placeholder="${DEFAULT_NAME}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-1p-ignore data-lpignore="true"></label>
   ${[['autodrive', 'Car drives itself', 'Off: the player has to steer round the bends.'], ['alwaysWin', 'Always wins', 'On: the player always finishes first.'], ['sound', 'Sound effects', ''], ['music', 'Music', '']].map(([k, a, b]) => `<button type="button" class="set" role="switch" data-act="toggle" data-k="${k}"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span><i class="sw"></i></button>`).join('')}
-  <div class="set q"><span><b>Picture quality</b><small>Lower this if the game stutters.</small></span><div class="seg" role="group" aria-label="Picture quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(q => `<button type="button" data-act="quality" data-k="${q}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div></div></div></div></div></section>`;
-    const q = s => this.$(s); this.d = { menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), lap: q('.lap b'), boost: q('.boost'), cells: [...this.el.querySelectorAll('.cell')], drain: q('.drain'), sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
+  <div class="set q"><span><b>Picture quality</b><small>Lower this if the game stutters.</small></span><div class="seg" role="group" aria-label="Picture quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(q => `<button type="button" data-act="quality" data-k="${q}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div></div>
+  <section class="controls" aria-label="Controls"><h3>Controls</h3><ul>${controls()}</ul></section></div></div></section>
+<div class="here" aria-hidden="true" hidden><i></i>${icon.here}</div>`;
+    const q = s => this.$(s); this.d = { menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), lap: q('.lap b'), boost: q('.boost'), cells: [...this.el.querySelectorAll('.cell')], drain: q('.drain'), sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
     q('.name input').value = this.settings.name; this._name(this.settings.name); this._sync();
   }
   /** new name: redraw both logos and the tab title; signs on the tracks pick it up at the next race */
@@ -113,17 +119,69 @@ export class UI {
     const off = e => { if (this.touches.delete(e.pointerId)) this._steer(); }; window.addEventListener('pointerup', off); window.addEventListener('pointercancel', off);
     window.addEventListener('blur', () => this._release()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this._release(); if (this.screen === 'hud') this._pause(); } });
 
-    const K = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }, GO = ['Space', 'Enter', 'ArrowUp', 'KeyW'], ESC = ['Escape', 'KeyP'];
-    window.addEventListener('keyup', e => { if (this.keys.delete(e.code)) this._steer(); if (GO.includes(e.code)) this.d.boost.classList.remove('down'); });
+    // where the highlight is: it shows once a key is used and goes away for a mouse or a finger
+    let far = 0; el.addEventListener('focusin', e => this._arrive(e.target)); this.$('.tracks').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('.tracks')) this._center(true); });
+    window.addEventListener('pointermove', e => { if (this.keysOn && e.pointerType === 'mouse' && (far += Math.abs(e.movementX) + Math.abs(e.movementY)) > 12) this._keysOn(false); }); window.addEventListener('wheel', () => this._keysOn(false), { passive: true });
+    window.addEventListener('pointerdown', e => { const typing = document.activeElement?.matches('input') && !this.keysOn; this._keysOn(false); if (!typing && !e.target.closest?.('input')) this._home()?.focus({ preventScroll: true }); }, true); // so Space means GO again after a click
+
+    const K = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }, WAY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }, BOOST = ['Space', 'ArrowUp', 'KeyW'], ENTER = ['Enter', 'NumpadEnter'], ESC = ['Escape', 'KeyP'];
+    const letGo = () => { this.keyBtn?.classList.remove('down'); this.keyBtn = null; };
+    window.addEventListener('keyup', e => { if (this.keys.delete(e.code)) this._steer(); if (BOOST.includes(e.code)) this.d.boost.classList.remove('down'); if (e.code === 'Space' && e.target.closest?.('.hr-ui button')) e.preventDefault(); letGo(); });
+    window.addEventListener('blur', letGo);
     window.addEventListener('keydown', e => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return; const c = e.code, go = c === 'Space' || c === 'Enter', focus = document.activeElement?.closest?.('.hr-ui button'), eat = () => e.preventDefault();
-      if (!this.d.sheet.hidden) { if (c === 'Escape') { eat(); this._act('close'); } return; }
-      if (this.screen === 'hud') { if (K[c]) { eat(); if (!e.repeat) { this.keys.delete(c); this.keys.add(c); this._steer(); } } else if (GO.includes(c)) { eat(); if (!e.repeat) { this.d.boost.classList.add('down'); this._boost(); } } else if (ESC.includes(c) && !e.repeat) { eat(); this._pause(); } return; }
-      if (e.repeat || (go && focus)) return;
-      if (this.screen === 'menu') { if (K[c]) { eat(); this._act(K[c] < 0 ? 'prev' : 'next'); } else if (c === 'ArrowUp' || c === 'ArrowDown') { eat(); const n = this.levels.length, i = this.levels.indexOf(this.level); this._level((i + (c === 'ArrowUp' ? n - 1 : 1)) % n); } else if (go) { eat(); this._act('go'); } }
-      else if (this.screen === 'pause') { if (go || ESC.includes(c)) { eat(); this._act('resume'); } }
-      else if (this.screen === 'results') { if (go) { eat(); this._act('nexttrack'); } else if (c === 'Escape') { eat(); this._act('home'); } }
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return; const c = e.code, enter = ENTER.includes(c) || e.key === 'Enter', go = c === 'Space' || enter, eat = () => e.preventDefault(), typing = e.target.closest?.('.hr-ui input');
+      if (this.screen === 'hud') {
+        if (K[c]) { eat(); if (!e.repeat) { this.keys.delete(c); this.keys.add(c); this._steer(); } } else if (BOOST.includes(c)) { eat(); if (!e.repeat) { this.d.boost.classList.add('down'); this._boost(); } }
+        else if (enter || ESC.includes(c)) { eat(); if (!e.repeat && !(enter && performance.now() < this.enterFrom)) { this._keysOn(true); this._pause(); } } return; // a key still held from the menu only repeats, so it can't pause
+      }
+      const scope = this._scope(); if (!scope) { if (go || WAY[c] || c === 'Tab') eat(); return; }
+      if (typing) { // letters, Space, Left and Right belong to the text box
+        if (enter && this.keysOn) typing.focus({ preventScroll: true }); if (!['ArrowUp', 'ArrowDown', 'Escape', 'Tab'].includes(c)) return;
+      }
+      const seen = this.keysOn, home = this._home(), at = scope.contains(document.activeElement) ? document.activeElement : home;
+      if (c === 'Tab') return this._keysOn(true);
+      if (WAY[c]) { eat(); this._keysOn(true); this._move(at, WAY[c]); }
+      else if (go) { eat(); if (e.repeat) return; this._keysOn(true); if (!seen && at !== home) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } // never press something that wasn't showing
+      else if (ESC.includes(c) && !e.repeat) { eat(); this._keysOn(true); if (scope === this.d.sheet) { if (c === 'Escape') this._act('close'); } else if (this.screen === 'pause') this._act('resume'); else if (c === 'Escape') { if (this.screen === 'results') this._act('home'); else home.focus({ preventScroll: true }); } }
     });
+  }
+  /* ---------------- keyboard: real focus moves about, .here is drawn round it ---------------- */
+  _scope() { const d = this.d; return !d.sheet.hidden ? d.sheet : { menu: d.menu, pause: d.pause, results: d.res }[this.screen]; }
+  /** where the highlight starts on this screen: always the friendliest thing to press */
+  _home() { return this._scope()?.querySelector(this.d.sheet.hidden ? { menu: '.go', pause: '[data-act=resume]', results: '.nexttrack' }[this.screen] : '.x'); }
+  _keysOn(v) { if (v !== this.keysOn) { this.keysOn = v; this.el.classList.toggle('keys', v); } if (v) this._here(); else this.d.here.hidden = true; }
+  _move(from, way) {
+    const scope = this._scope(), all = [...scope.querySelectorAll('button,input')].filter(e => e.offsetWidth), side = way === 'l' || way === 'r', back = way === 'l' || way === 'u';
+    const row = from.closest('.classes,.blobs,.fins,.tracks,.seg'), inRow = all.filter(e => e !== from && row?.contains(e)), rest = []; // a long row counts as one thing, and you arrive at its chosen one
+    for (const e of all) { if (e === from || row?.contains(e)) continue; const r = e.closest('.tracks,.seg'); if (!r) rest.push([e, e]); else if (!rest.some(x => x[1] === r)) rest.push([r.querySelector('.on') ?? e, r]); }
+    let to;
+    if (scope === this.d.sheet) { // a plain list
+      if (side) to = inRow.length ? row.children[[...row.children].indexOf(from) + (back ? -1 : 1)] : null;
+      else { const n = rest.map(x => x[0]), after = n.findIndex(e => from.compareDocumentPosition(e) & 4), i = after < 0 ? n.length : after; to = n[back ? i - 1 : i]; if (!to && !back) this.d.rows.scrollTop = 1e5; if (to?.matches('.x')) this.d.rows.scrollTop = 0; }
+    } else to = this._near(from, inRow.map(e => [e, e]), side, back) ?? this._near(from, rest, side, back) ?? (way === 'd' ? scope.querySelector('.go') : null);
+    to?.focus({ preventScroll: true });
+  }
+  /** the closest of list [what to focus, whose box to measure] on that side */
+  _near(from, list, side, back) {
+    const box = e => { const r = e.getBoundingClientRect(); return side ? { a: r.left, b: r.right, p: r.top, q: r.bottom } : { a: r.top, b: r.bottom, p: r.left, q: r.right }; }, f = box(from), mid = (f.a + f.b) / 2, c = (f.p + f.q) / 2; // a-b: the way we move, p-q: across it
+    let L = list.map(([e, m]) => { const r = box(m); return { e, m: (r.a + r.b) / 2, h: r.b - r.a, gap: back ? f.a - r.b : r.a - f.b, ahead: back ? r.b <= mid : r.a >= mid, over: Math.min(f.q, r.q) - Math.max(f.p, r.p), least: Math.min(f.q - f.p, r.q - r.p) * .3, off: Math.max(0, r.p - c, c - r.q), mid: Math.abs((r.p + r.q) / 2 - c) }; }).filter(x => x.ahead && (!side || x.over > x.least)); if (!L.length) return null;
+    const near = L.reduce((x, y) => (y.gap < x.gap ? y : x)); if (side) return near.e; L = L.filter(x => Math.abs(x.m - near.m) < Math.max(x.h, near.h) / 2); // the nearest row, then whatever is most straight above or below
+    return L.reduce((x, y) => (Math.abs(y.off - x.off) < 12 ? y.mid < x.mid : y.off < x.off) ? y : x).e;
+  }
+  _arrive(e) {
+    this._from = this._box; this._t0 = performance.now(); if (!this.keysOn) return;
+    if (e.matches('.track')) this._center(true, e); const R = this.d.rows; if (R.contains(e)) { const r = (e.closest('.set') ?? e).getBoundingClientRect(), b = R.getBoundingClientRect(); if (r.top < b.top + 12) R.scrollTop -= b.top + 12 - r.top; else if (r.bottom > b.bottom - 12) R.scrollTop += r.bottom - b.bottom + 12; } this._here();
+  }
+  /** follow the focused button while it moves, glows or scrolls; stops by itself when there is nothing to point at */
+  _here() {
+    if (this._hereRaf) return; const H = this.d.here; let was = '';
+    const step = () => {
+      this._hereRaf = 0; const e = document.activeElement, s = this._scope(); if (!this.keysOn || !s?.contains(e)) { H.hidden = true; this._box = this._from = null; return; }
+      const list = s === this.d.sheet, chip = e.matches('.blob,.fin'), on = e.matches('.on'), r = (chip ? e.firstElementChild : e).getBoundingClientRect(), p = list ? 0 : !chip ? 8 : on ? 10 : 4, deep = e.matches('.go,.big,.arrow') ? 16 : 0, thin = e.matches('.blob') ? r.height * .17 : 0; // the big buttons have a thick lower edge; a slanted chip's box is wider than the chip
+      let b = [r.left - p + thin / 2, r.top - p, r.width + 2 * p - thin, r.height + 2 * p + deep]; b[3] = Math.min(b[3], innerHeight - 9 - b[1]); // all of it on the screen
+      const k = this._from && !this.calm.matches ? Math.min(1, (performance.now() - this._t0) / 110) : 1; if (k < 1) b = b.map((v, i) => this._from[i] + (v - this._from[i]) * (1 - (1 - k) ** 2)); this._box = b;
+      const css = `left:${b[0].toFixed(1)}px;top:${b[1].toFixed(1)}px;width:${b[2].toFixed(1)}px;height:${b[3].toFixed(1)}px`, cls = 'here' + (list ? ' list' : r.top < innerHeight * .12 ? ' under' : '') + (chip ? ' chip' : '') + (e.matches('.fin') ? ' round' : ''); if (H.hidden) H.hidden = false; if (css !== was) H.style.cssText = was = css; if (H.className !== cls) H.className = cls; this._hereRaf = requestAnimationFrame(step);
+    }; step();
   }
   _steer() {
     let d = 0; for (const k of this.keys) d = k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1; for (const v of this.touches.values()) if (v !== 'boost') d = v; // the newest press wins
@@ -139,7 +197,7 @@ export class UI {
   _garage() { this._photo(); this._save(); this._sync(); this._fire('garage', { ...this.state }); }
   _level(i) { this.state.levelId = this.levels[i].id; this._snd('select'); this._garage(); this._center(true); }
   /** slide the track row so the chosen one is in the middle */
-  _center(smooth) { const r = this.$('.tracks'), t = r.children[this.levels.indexOf(this.level)]; if (!t || !r.clientWidth) return; r.scrollTo({ left: t.offsetLeft - r.offsetLeft - (r.clientWidth - t.offsetWidth) / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' }); this._edges(); }
+  _center(smooth, t) { const r = this.$('.tracks'); t ??= r.children[this.levels.indexOf(this.level)]; if (!t || !r.clientWidth) return; r.scrollTo({ left: t.offsetLeft - r.offsetLeft - (r.clientWidth - t.offsetWidth) / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' }); this._edges(); }
   /** fade whichever end of the row has more tracks */
   _edges() { const r = this.$('.tracks'); r.classList.toggle('more-l', r.scrollLeft > 8); r.classList.toggle('more-r', r.scrollLeft < r.scrollWidth - r.clientWidth - 8); }
   _race() { this._snd('select'); this._save(); this._sync(); this.showLoading(0); this._fire('race', { ...this.state }); }
@@ -157,15 +215,16 @@ export class UI {
       case 'again': case 'restart': this._snd('select'); this.showHUD(); return this._fire('restart');
       case 'home': case 'quit': this._snd('click'); this.showMenu(); return this._fire('quit');
       case 'resume': this._snd('click'); this.showHUD(); return this._fire('resume');
-      case 'settings': this._snd('click'); this.d.sheet.hidden = false; return;
-      case 'close': this.$('.name input').blur(); this._snd('click'); this.d.sheet.hidden = true; return;
+      case 'settings': this._snd('click'); this.d.sheet.hidden = false; this.d.menu.inert = true; this._home().focus({ preventScroll: true }); return;
+      case 'close': this.$('.name input').blur(); this._snd('click'); this.d.sheet.hidden = true; this.d.menu.inert = false; (this.keysOn ? this.$('.gear') : this._home())?.focus({ preventScroll: true }); return;
       case 'toggle': this._set(b.dataset.k, !this.settings[b.dataset.k]); return this._snd('click');
       case 'quality': this._set('quality', b.dataset.k); return this._snd('click');
     }
   }
 
   /* ---------------- screens ---------------- */
-  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; this.el.dataset.screen = n;  }
+  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n;
+    if (n === 'hud') this.enterFrom = performance.now() + 600; const h = this._home(); if (h) h.focus({ preventScroll: true }); else if (this.el.contains(document.activeElement)) document.activeElement.blur(); if (this.keysOn) this._here(); }
   showMenu() { this._sync(); this._show('menu');  this._center(); this._photo(); }
   showLoading(frac = 0, text = '') {
     if (this.screen !== 'loading') { this.$('.ld-pic').innerHTML = picture(this.level, true); this.$('.ld-car').innerHTML = sideCar(this.state.color); this._show('loading'); }

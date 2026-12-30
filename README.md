@@ -59,13 +59,15 @@ every color, and all of them are there from the start.
 
 | | Touch | Keyboard |
 |---|---|---|
-| Boost | The big flame button | Space, Enter, Up or W |
-| Steer (optional) | The arrow buttons | Left and Right, or A and D |
-| Pause | The button at the top right | Esc or P |
-| Choose a kind of car | Tap its name | Keep pressing Left or Right |
-| Choose a car | Arrow buttons, or swipe | Left and Right |
-| Choose a track | Tap its picture | Up and Down |
-| Start | GO | Space or Enter |
+| Boost | The big flame button | Space or Up |
+| Steer (optional) | The arrow buttons | Left and Right |
+| Pause | The button at the top right | Enter or Esc |
+| Move around a menu | | The arrow keys: a blue ring shows where you are |
+| Choose a car, color, track or setting | Tap it (or swipe to change the car) | Enter or Space |
+| Start | GO | Enter or Space: the menu opens on GO |
+| Go back | | Esc |
+
+W, A, S and D work like the arrow keys, and P like Esc in a race. The same list is behind the gear.
 
 Phones and tablets work upright or sideways.
 

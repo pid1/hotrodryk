@@ -62,6 +62,9 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
 - Arrows appear only on touch devices. Wide screen: level with each other, vertically centered at the left and right edges. Upright: one row at the
   bottom, left arrow, boost, right arrow.
+- Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
+  "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
+  is used. The menu starts on GO, pause on Keep racing, results on Next track.
 - Upright and wide are both fully supported. Never ask the player to rotate the device.
 - Controls are for small fingers: 72 px minimum for main controls, 44 px for paint swatches. Icons before words; he may not read yet.
 
@@ -275,6 +278,7 @@ With `npm start` running:
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
+| The keyboard, or any button on any screen | `node tools/keys.mjs`: the whole game by key presses |
 | The kinds-of-car row, or adding a car | `node tools/classes.mjs` |
 | Performance metrics or hosting | `npm test` |
 | Boost or flames | `node tools/boost.mjs <car> <track>`; `node tools/flames.mjs <car> <track>` for all twelve paints |

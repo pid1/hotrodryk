@@ -19,6 +19,12 @@ export const icon = {
   home: svg('0 0 100 100', '<path d="M50 6L96 48H82V92H60V62H40V92H18V48H4Z"/>'), tick: svg('0 0 100 100', '<path d="M10 52L26 36L42 54L76 12L92 28L44 88Z"/>'),
   flag: svg('0 0 100 100', '<path d="M12 4H22V98H12Z"/><path d="M22 8H92V62H22Z" fill="#fff"/><path fill="#10131f" d="M22 8H39.5V26H22ZM57 8H74.5V26H57ZM39.5 26H57V44H39.5ZM74.5 26H92V44H74.5ZM22 44H39.5V62H22ZM57 44H74.5V62H57Z"/>'),
   watch: svg('0 0 100 100', '<path fill-rule="evenodd" d="M40 2H60V14H56V20A40 40 0 1 1 44 20V14H40ZM50 30A29 29 0 1 0 50 88A29 29 0 1 0 50 30ZM46 38H54V58L66 68L60 74L46 62Z"/>'),
+  up: svg('0 0 100 100', '<path d="M8 66L50 22L92 66V88L50 54L8 88Z"/>'), down: svg('0 0 100 100', '<path d="M8 34L50 78L92 34V12L50 46L8 12Z"/>'),
+  here: svg('0 0 100 100', '<path d="M32 6H68V44H94L50 94L6 44H32Z"/>'), back: svg('0 0 100 100', '<path d="M42 10V32H62A30 30 0 0 1 62 92H22V74H62A12 12 0 0 0 62 50H42V72L6 41Z"/>'),
+  move: svg('0 0 100 100', '<path d="M50 0L68 22H32ZM50 100L32 78H68ZM0 50L22 32V68ZM100 50L78 68V32ZM36 36H64V64H36Z"/>'),
+  steer: svg('0 0 100 100', '<path fill-rule="evenodd" d="M50 4A46 46 0 1 0 50 96A46 46 0 1 0 50 4ZM50 18A32 32 0 0 1 81 43H19A32 32 0 0 1 50 18ZM18.5 56H36L44 81.500A32 32 0 0 1 18.500 56ZM56 81.500L64 56H81.500A32 32 0 0 1 56 81.500Z"/>'),
+  tap: svg('0 0 100 100', '<path d="M36 40V14A9 9 0 0 1 54 14V42L80 49A12 12 0 0 1 88 62L83 88A10 10 0 0 1 73 96H48A12 12 0 0 1 39 92L16 66A8.500 8.500 0 0 1 28 54L36 61Z"/>'),
+  fire: svg('0 0 100 100', `<path d="${flameD}" fill="#ff4b12"/><path d="${flameIn}" fill="#ffe14a"/>`),
   flame: `<path d="${flameD}" fill="#ff4b12"/><path d="${flameIn}" fill="#ffe14a"/>`,
 };
 
