@@ -69,7 +69,7 @@
   {
    "id": "cars",
    "title": "Every car, from the start",
-   "line": "Hypercars, hot rods, rally cars and monster trucks. Pick a kind, then a car. All original, in every color, with nothing to unlock.",
+   "line": "Hypercars, hot rods, rally cars, monster trucks and rescue vehicles. Pick a kind, then a car. All original, in every color, with nothing to unlock.",
    "icon": "wrench",
    "section": "play",
    "size": "headline",
@@ -237,7 +237,7 @@
   "cars": {
    "type": "image",
    "src": "assets/cars.jpg",
-   "alt": "The garage lineup: two hypercars, a hot rod, a muscle car with a chrome grin, a rally car, an off-roader, and three monster trucks shaped like a dinosaur, a woolly mammoth and a crab",
+   "alt": "The garage lineup: two hypercars, a hot rod, a muscle car with a chrome grin, a rally car, an off-roader, three monster trucks shaped like a dinosaur, a woolly mammoth and a crab, a police car, a fire truck and an ambulance",
    "source": "Screenshot of the running game, tools/press.mjs, 2026-12-30"
   },
   "track-coast": {
