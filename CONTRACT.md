@@ -86,10 +86,16 @@ export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finis
   showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on,n), showPause(over), gain(n, bottles, x, y) /*nitrous went in for player n; x, y = page pixels where it came from, missing when out of sight. The race event is 'nitro' {why: 'bottle'|'crash'|'trick', n: bottles that went in, at: world position}*/, cue(seconds) /*two players: show whose keys are whose*/
   updateHUD({place,total,lap,laps,boosts /*0-3, thirds are single bottles*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/,
              sides /*two players: [{boosts,boostActive,boostLeft}, ...]*/})
+  gain(n, amount, x, y) // player n just earned `amount` nitrous bottles (1, or 3 for a trick) at page pixels x, y: they fly into that player's bottle. Picture only, call it in the
+                        // same frame as the event; the count itself comes from updateHUD. In main.js use bottlesFrom(worldPosition, amount, n), which works out x, y in that player's view
+  fresh()               // new race, or somebody joined or left: show the next count as it is, without flying bottles
   toast(text,kind)   // lap banners only; trick and boost words were removed on purpose
   settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true}
 }
 ```
+`.boost` is only the round place to press. The bottle over it is drawn by `game/js/bottles.js` (`Bottles.draw(dt, sides)`, after `post.render`, in the game's own canvas) from the state in
+`game/js/ui/bottle.js` (`ui.bottles[n]`: chambers, springs, sparks). `game/js/ui/dev/boost/` holds the design pages; they are not part of the built game.
+
 The 3D garage/car preview is rendered by the game canvas BEHIND the UI; the UI must leave the centre clear for the car.
 
 ## Audio module `game/js/audio.js`  (WebAudio, all synthesised, original music)

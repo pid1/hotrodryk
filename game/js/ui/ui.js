@@ -1,5 +1,5 @@
 // All 2D interface. Built for a player who cannot read: pictures, big targets, nothing that can be got wrong.
-import { lettering, logo, digit, nextId } from './letters.js';
+import { Bottle, PER } from './bottle.js'; import { lettering, logo, digit, nextId } from './letters.js';
 import { icon, sideCar, picture, podium, chaseEnd, burst, classIcon, modeIcon, driverIcon, pairIcon } from './art.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js';
 
 export const cssUrl = new URL('./ui.css', import.meta.url).href;
@@ -9,15 +9,14 @@ const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)) || {}
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x) || 0;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ORD = n => ['th', 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10 < 4 ? n % 10 : 0];
-const ARC = (cx, cy, r, a0, a1) => { const p = a => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(2)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(2)}`; return `M${p(a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`; };
 // what each control is, how to do it by touch, and by keyboard; pictures first, words for the grown-up
 const CAP = { l: ['left', 'Left arrow'], r: ['right', 'Right arrow'], u: ['up', 'Up arrow'], d: ['down', 'Down arrow'] }, cap = k => `<kbd${CAP[k] ? ' class="k1"' : ''}>${CAP[k] ? icon[CAP[k][0]] + `<span class="vh">${CAP[k][1]}</span>` : k}</kbd>`;
-const CONTROLS = [['steer', 'Steer', ['left', 'right'], 'The arrow buttons', 'lr'], ['whirl', 'Spin', ['left', 'right'], 'Tap an arrow button twice, quickly', 'lr', '<em>2×</em>'], ['fire', 'Boost', ['fire'], 'The flame button', ['Space', 'u']], ['siren', 'Lights and siren', ['siren'], 'The siren button', 'd'], ['pause', 'Pause', ['pause'], 'The pause button', ['Enter', 'Esc']], ['move', 'Move', null, '', 'lrud'], ['tick', 'Choose', ['tap'], 'Tap it', ['Enter']], ['back', 'Back', null, '', ['Esc']]];
+const CONTROLS = [['steer', 'Steer', ['left', 'right'], 'The arrow buttons', 'lr'], ['whirl', 'Spin', ['left', 'right'], 'Tap an arrow button twice, quickly', 'lr', '<em>2×</em>'], ['bottle', 'Boost', ['bottle'], 'The bottle button', ['Space', 'u']], ['siren', 'Lights and siren', ['siren'], 'The siren button', 'd'], ['pause', 'Pause', ['pause'], 'The pause button', ['Enter', 'Esc']], ['move', 'Move', null, '', 'lrud'], ['tick', 'Choose', ['tap'], 'Tap it', ['Enter']], ['back', 'Back', null, '', ['Esc']]];
 const controls = () => CONTROLS.map(([i, what, t, say, keys, twice = '']) => `<li${t ? '' : ' class="keyonly"'}><span class="ci">${icon[i]}</span><b>${what}</b>${t ? `<span class="ct">${twice}${t.map(x => `<i class="t-${x}">${icon[x]}</i>`).join('')}<span class="vh">${say}</span></span>` : ''}<span class="ck">${twice}${[...keys].map(cap).join('')}</span></li>`).join('');
 // two players: the left one's keys, the right one's keys
-const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['fire', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${a.map(cap).join('')}<em>+</em>${b.map(cap).join('')}</span></li>`).join('');
+const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['bottle', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${a.map(cap).join('')}<em>+</em>${b.map(cap).join('')}</span></li>`).join('');
 /** the four keys of one player, laid out as on the keyboard: [up, left, down, right] */
-const KEYS4 = [['W', 'A', 'S', 'D'], ['u', 'l', 'd', 'r']], cluster = n => `<div class="who w${n}" aria-hidden="true">${KEYS4[n].map((k, i) => `<span class="q${i}">${cap(k)}</span>`).join('')}<i class="wf">${icon.fire}</i><i class="ws">${icon.siren}</i></div>`;
+const KEYS4 = [['W', 'A', 'S', 'D'], ['u', 'l', 'd', 'r']], cluster = n => `<div class="who w${n}" aria-hidden="true">${KEYS4[n].map((k, i) => `<span class="q${i}">${cap(k)}</span>`).join('')}<i class="wf">${icon.bottle}</i><i class="ws">${icon.siren}</i></div>`;
 /** the three games, chosen by picture; the names are for screen readers and grown-ups */
 const MODES = [['race', 'Race'], ['police', 'Police: catch the bad guys'], ['outlaw', 'Outlaws: get away from the police']];
 const SWATCH = { gloss: 'gloss', metallic: 'metallic', matte: 'matte', chrome: 'chrome' };
@@ -35,7 +34,7 @@ export class UI {
     this.state = { carId: car?.id, color: car?.defaultColor ?? colors[0]?.hex, finish: finishes.includes('metallic') ? 'metallic' : finishes[0], levelId: has(levels, 'id', s.levelId) ? s.levelId : levels[0]?.id, mode: MODES.some(m => m[0] === s.mode) ? s.mode : 'race', police: false };
     this._usePaint(); this.paint2 = s.two?.paint && typeof s.two.paint === 'object' ? s.two.paint : {}; const spare = cars.find(c => c.id !== car?.id && c.cls !== car?.cls) ?? cars[0];
     /** the second player's car; `two` = two people are playing now (a race, or the picker before it) */
-    this.mate = { carId: has(cars, 'id', s.two?.carId) ? s.two.carId : spare?.id, color: spare?.defaultColor, finish: this.state.finish, police: false }; this._usePaint(1); this.two = false; this.dirs = [0, 0]; this.tapsOf = [new DoubleTap(), new DoubleTap()]; this.hs = [{}, {}];
+    this.mate = { carId: has(cars, 'id', s.two?.carId) ? s.two.carId : spare?.id, color: spare?.defaultColor, finish: this.state.finish, police: false }; this._usePaint(1); this.two = false; this.dirs = [0, 0]; this.tapsOf = [new DoubleTap(), new DoubleTap()]; this.hs = [{}, {}]; this.bottles = [new Bottle(), new Bottle()]; this.moved = true;
     this.screen = ''; this.keys = new Set(); this.touches = new Map(); this.h = {}; this.keysOn = false; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
     this.el = document.createElement('div'); this.el.className = 'hr-ui'; root.append(this.el); this.logoSize = new ResizeObserver(() => this._logoH()); this._build(); this._bind(); new ResizeObserver(e => this.el.style.setProperty('--dh', e[0].contentRect.height.toFixed(0) + 'px')).observe(this.$('.deck')); // the logo's height depends on the name, and upright the row of car kinds sits right under it
   }
@@ -63,11 +62,9 @@ export class UI {
   get nextLevel() { return this.levels[(this.levels.indexOf(this.level) + 1) % this.levels.length]; }
 
   _build() {
-    const btn = (cls, act, label, body, x = '') => `<button type="button" class="${cls}" data-act="${act}" aria-label="${esc(label)}" ${x}>${body}</button>`, one = nextId('b'), pair = act => btn('pair', act, 'Two players, side by side', `<span class="half p1">${pairIcon.one}</span><span class="half p2">${pairIcon.two}</span>`, 'role="switch"');
+    const btn = (cls, act, label, body, x = '') => `<button type="button" class="${cls}" data-act="${act}" aria-label="${esc(label)}" ${x}>${body}</button>`, pair = act => btn('pair', act, 'Two players, side by side', `<span class="half p1">${pairIcon.one}</span><span class="half p2">${pairIcon.two}</span>`, 'role="switch"');
     const side = n => `<div class="side n${n}" data-n="${n}" ${n ? 'hidden' : ''}><div class="energy"><i></i><i></i></div>${cluster(n)}<div class="siren" role="button" aria-label="Lights and siren" hidden><i></i>${icon.siren}</div>
-  <div class="boost" role="button" aria-label="Boost"><i class="halo"></i><svg viewBox="0 0 240 240" aria-hidden="true"><defs><radialGradient id="${one}${n}b" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#ffe85a"/><stop offset=".5" stop-color="#ff8a10"/><stop offset="1" stop-color="#e02a05"/></radialGradient></defs>
-    <circle cx="120" cy="120" r="117" fill="#10131f" opacity=".8"/>${[0, 1, 2].map(i => { const a = 141 + i * 89, d = ARC(120, 120, 97, a, a + 80); return `<g class="cell"><path d="${d}" class="c-bg"/><path d="${d}" class="c-gl"/><path d="${d}" class="c-fg" pathLength="100"/><path d="${ARC(120, 120, 103, a + 3, a + 77)}" class="c-hi"/></g>`; }).join('')}
-    <path d="${ARC(120, 120, 97, 141, 399)}" class="drain" pathLength="100"/><g class="core"><circle cx="120" cy="124" r="73" fill="#7a1400"/><circle cx="120" cy="117" r="73" fill="url(#${one}${n}b)" stroke="#10131f" stroke-width="5"/><path d="M62 92C74 62 104 50 132 54C108 60 84 76 72 104Z" fill="#fff" opacity=".5"/><g class="fl" transform="translate(68 60) scale(1.04)"><path d="M52 2C60 22 84 34 84 62C84 84 68 98 50 98C31 98 16 84 16 64C16 50 24 42 28 30C34 36 37 41 38 47C46 38 54 22 52 2Z" fill="#fff6e0" stroke="#10131f" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/><path d="M52 44C56 56 68 62 68 76C68 88 60 95 50 95C40 95 32 88 32 77C32 69 37 64 40 57C43 60 45 63 45 66C50 60 53 53 52 44Z" fill="#ff4b12"/></g></g></svg></div></div>`;
+  <div class="boost" role="button" aria-label="Boost"></div></div>`; /* its picture, the bottle, is drawn by ../bottles.js in the game canvas underneath */
     this.el.innerHTML = `
 <section class="scr menu" hidden><div class="shade"></div><div class="swipe"></div>
   ${logo(this.fullTitle)}
@@ -108,7 +105,7 @@ export class UI {
   <div class="set q"><span><b>Picture quality</b><small>Lower this if the game stutters.</small></span><div class="seg" role="group" aria-label="Picture quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(q => `<button type="button" data-act="quality" data-k="${q}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div></div>
   <section class="controls" aria-label="Controls"><h3>Controls</h3><ul>${controls()}</ul><div class="keyonly2"><h3>Two players: left + right</h3><ul>${pairKeys()}</ul></div></section></div></div></section>
 <div class="here" aria-hidden="true" hidden><i></i>${icon.here}</div>`;
-    const q = s => this.$(s), sides = [...this.el.querySelectorAll('.side')].map(e => ({ el: e, boost: e.querySelector('.boost'), siren: e.querySelector('.siren'), cells: [...e.querySelectorAll('.cell')], drain: e.querySelector('.drain'), who: e.querySelector('.who') })); this.d = { sides, pick: q('.pick'), menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), left: q('.left'), siren: sides[0].siren, lap: q('.lap b'), boost: sides[0].boost, sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
+    const q = s => this.$(s), sides = [...this.el.querySelectorAll('.side')].map(e => ({ el: e, boost: e.querySelector('.boost'), siren: e.querySelector('.siren'), who: e.querySelector('.who') })); this.d = { sides, pick: q('.pick'), menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), left: q('.left'), siren: sides[0].siren, lap: q('.lap b'), boost: sides[0].boost, sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
     q('.name input').value = this.settings.name; this._name(this.settings.name); this._sync();
   }
   /** new name: redraw both logos and the tab title; signs on the tracks pick it up at the next race */
@@ -235,7 +232,7 @@ export class UI {
     D.forEach((d, n) => { if (d === this.dirs[n]) return; this.dirs[n] = d; if (!n) { this.d.sl.classList.toggle('on', d < 0); this.d.sr.classList.toggle('on', d > 0); } this._fire('steer', d, n); });
   }
   _release() { for (const t of this.tapsOf) t.reset(); this.keys.clear(); this.touches.clear(); this._steer(); for (const q of this.d.sides) q.boost.classList.remove('down'); this.press?.b.classList.remove('down'); this.press = null; }
-  _boost(n = 0) { const b = this.d.sides[n].boost; b.classList.add('down'); b.classList.remove('kick'); void b.offsetWidth; b.classList.add('kick'); this._fire('boost', n); }
+  _boost(n = 0) { const b = this.d.sides[n].boost; b.classList.add('down'); this._fire('boost', n); }
   _siren(n = 0) { const b = this.d.sides[n].siren; if (b.hidden) return; b.classList.remove('kick'); void b.offsetWidth; b.classList.add('kick'); this._fire('siren', n); }
   /** race screen: does this car have lights and a siren, and are they on? */
   setSiren(has, on, n = 0) { const b = this.d.sides[n].siren; b.hidden = !has; this.d.sides[n].el.classList.toggle('nosiren', !has); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', !!on); }
@@ -292,7 +289,7 @@ export class UI {
   }
 
   /* ---------------- screens ---------------- */
-  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; d.hud.classList.toggle('two', this.two); d.pause.classList.toggle('two', this.two); this.el.classList.toggle('duo', this.two); d.sides[1].el.hidden = !this.two;
+  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; d.hud.classList.toggle('two', this.two); this.moved = true; d.pause.classList.toggle('two', this.two); this.el.classList.toggle('duo', this.two); d.sides[1].el.hidden = !this.two;
     if (n === 'hud') this.enterFrom = performance.now() + 600; const h = this._home(); if (h) h.focus({ preventScroll: true }); else if (this.el.contains(document.activeElement)) document.activeElement.blur(); if (this.keysOn) this._here(); }
   showMenu() { this._sync(); this._show('menu');  this._center(); this._photo(); }
   /** how the little side-view car is dressed */
@@ -341,12 +338,13 @@ export class UI {
     if (o.lap != null) { const v = Math.min(Math.max(1, o.lap), o.laps ?? 99) + (o.laps ? '/' + o.laps : ''); if (v !== h.lap) { h.lap = v; d.lap.innerHTML = lettering(v, { palette: 'cream', depth: 5, stroke: 10 }); } }
     if (o.sides) o.sides.forEach((q, n) => this._sideHUD(n, q)); else this._sideHUD(0, o);
   }
-  /** one player's boost button and energy */
+  /** one player's bottle, and the streaks at the edges while it burns. boosts = 0-3 with thirds: each third is one nitrous bottle */
   _sideHUD(n, o) {
-    const h = this.hs[n], q = this.d.sides[n];
-    if (o.boosts != null) { const b = clamp(o.boosts, 0, 3); for (let i = 0; i < 3; i++) { const f = Math.round(clamp(b - i) * 25) / 25, k = 'c' + i; if (h[k] !== f) { const full = f === 1, was = h[k]; h[k] = f; const e = q.cells[i]; e.classList.toggle('on', full); e.classList.toggle('part', f > 0 && !full); e.querySelector('.c-fg').style.strokeDashoffset = 100 - f * 100; if (full && was != null && was < 1) { e.classList.remove('pop'); void e.getBoundingClientRect(); e.classList.add('pop'); } } } const any = b >= 1; if (h.any !== any) { h.any = any; q.boost.classList.toggle('ready', any); } }
-    if (o.boostActive != null && !!o.boostActive !== h.act) { h.act = !!o.boostActive; q.el.classList.toggle('boosting', h.act); }
-    if (h.act && o.boostLeft != null) { const v = Math.round(clamp(o.boostLeft) * 50) * 2; if (v !== h.left) { h.left = v; q.drain.style.strokeDashoffset = 100 - v; } }
+    const h = this.hs[n], act = !!o.boostActive; if (o.boosts != null) this.bottles[n].feed(Math.round(clamp(o.boosts, 0, 3) * PER), act, clamp(o.boostLeft ?? 1)); if (act !== h.act) { h.act = act; this.d.sides[n].el.classList.toggle('boosting', act); }
   }
+  /** player n just earned some nitrous bottles, at x, y on the page: they fly from there into that player's bottle. Only the picture: the count comes from updateHUD */
+  gain(n, amount, x, y) { this.bottles[n]?.gain(amount, x, y); }
+  /** a new race, or somebody joined or left: show the next count as it is, without a fuss */
+  fresh() { for (const b of this.bottles) b.hud = -1; this.moved = true; }
 }
 export default UI;
