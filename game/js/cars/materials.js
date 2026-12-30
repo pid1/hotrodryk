@@ -70,7 +70,12 @@ let tyreM; export function tyreMaterial() {
   tyreM = new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(.9, .9), roughness: .82, metalness: 0 }); tyreM.name = 'tyre'; tyreM.userData.shared = true; return tyreM;
 }
 let blurT; export const blurTexture = () => blurT ??= canvasTex(256, 256, (c, w) => { const im = c.createImageData(w, w), d = im.data; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const X = x / w * 2 - 1, Y = y / w * 2 - 1, r = Math.hypot(X, Y), a = Math.atan2(Y, X), s = .8 + .2 * Math.sin(a * 5 + r * 3) + .06 * Math.sin(r * 90), i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255 * Math.min(1, s * (.65 + .35 * r)); d[i + 3] = r > .985 ? 0 : 255 * (r < .2 ? 1 : .62 - .22 * r + .25 * Math.max(0, (r - .86) / .12)); } c.putImageData(im, 0, 0); });
-let blobT; export const blobTexture = () => blobT ??= dataTex(128, 128, (u, v) => { const x = Math.abs(u * 2 - 1), y = Math.abs(v * 2 - 1), q = (a, b) => Math.hypot(Math.max(0, x - a), Math.max(0, y - b)), s = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }; return [0, 0, 0, .93 * Math.pow(s(1 - q(.42, .7) / .32), 1.5)]; }, { repeat: false });
+const contacts = new Map();
+/** the shade right under a car, as one picture: darkest where each tire stands, softer under the body and paler the higher the body rides. w, l = size on the road in metres; clear = height of the body's underside */
+export function contactTexture(def, clear, w, l) {
+  let t = contacts.get(def.id); if (t) return t; const A = def.axles, D = def.dims, S = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, box = (x, z, a, b, soft) => S(1 - Math.hypot(Math.max(0, x - a), Math.max(0, z - b)) / soft), soft = .22 + clear * .45, under = .93 - .62 * Math.min(1, Math.max(0, clear - .1) / .7);
+  t = dataTex(128, 256, (u, v) => { const x = Math.abs(u - .5) * w, z = (.5 - v) * l, body = under * box(x, Math.abs(z), D.width / 2 - .12 - soft * .35, D.length / 2 - .1 - soft * .5, soft) ** 1.4; let q = 1 - body; for (const a of [A.f, A.r]) { const X = Math.abs(x - a.x), Z = Math.abs(z - a.z), R = a.y ?? a.R; q *= (1 - .9 * box(X, Z, a.W * .42, R * .2, .05 + R * .28)) * (1 - .45 * box(X, Z, a.W * .4, R * .3, R * .8)); } const e = S((w / 2 - x) / .1) * S((l / 2 - Math.abs(z)) / .15); return [0, 0, 0, Math.min(.95, 1 - q) * e]; }, { repeat: false }); contacts.set(def.id, t); return t;
+}
 
 let glowG, glowT; /** additive light pools on the road: headlamps ahead (uA), red tail glow behind (uB) */
 export function glowMesh(L, W) {

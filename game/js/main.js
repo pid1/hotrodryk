@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './lib/atmosphere.js';
-import { buildWorld } from './lib/world.js'; import { Post } from './lib/post.js'; import { View, layout, together } from './views.js'; import { clamp, damp, lerp, smoothstep } from './lib/noise.js';
+import { settle } from './cars/ride.js'; import { buildWorld } from './lib/world.js'; import { Post } from './lib/post.js'; import { View, layout, together } from './views.js'; import { clamp, damp, lerp, smoothstep } from './lib/noise.js';
 import { Race, BOOST_T, BOOST_V } from './race.js'; import { Fx, makeNitro } from './fx.js'; import { Loot, SirenWash } from './loot.js'; import { Garage } from './garage.js';
 import { CARS, CLASSES, COLORS, FINISHES, createCar, preloadCars } from './cars.js'; import { UI } from './ui/ui.js'; import { GameAudio } from './audio.js';
 import coast from './levels/coast.js'; import neon from './levels/neon.js'; import canyon from './levels/canyon.js'; import muertos from './levels/muertos.js'; import west from './levels/west.js'; import space from './levels/space.js'; import reef from './levels/reef.js'; import snow from './levels/snow.js'; import site from './levels/site.js'; import stadium from './levels/stadium.js'; import germany from './levels/germany.js'; import america from './levels/america.js';
@@ -122,9 +122,7 @@ const road = () => ({ pos: new THREE.Vector3(), tan: new THREE.Vector3(0, 0, 1),
 let finInfo; const FP = [road(), road()], under = i => (i < race.players.length ? FP[i] : F), F = { pos: new THREE.Vector3(), tan: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3() }, M = new THREE.Matrix4(), QA = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(), CP = new THREE.Vector3(), CL = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 /** puts car i on the road, turned the way it slides, tumbles and leans */
 function place(i, dt) {
-  const c = race.cars[i], m = cars[i], f = under(i); race.track.frame(c.s, f); const g = m.group, k = race.tumble(c); M.makeBasis(X.copy(f.right).negate(), f.up, f.tan); g.quaternion.setFromRotationMatrix(M); const drift = c.slip;
-  E.set(-c.pitch + k.pitch, -(c.yaw + drift) + k.yaw, c.roll + k.roll, 'YXZ'); g.quaternion.multiply(QA.setFromEuler(E)); const sus = c.air ? 0 : Math.sin(t * 31 + i) * .006 * c.v / 70; g.position.copy(f.pos).addScaledVector(f.right, c.d).addScaledVector(f.up, c.h + .02 + sus);
-  if (k.roll || k.pitch) { const cy = m.dims.height * .5; X.set(0, cy, 0).applyQuaternion(g.quaternion); g.position.addScaledVector(f.up, cy).sub(X); } // spin about the body centre
+  const c = race.cars[i], m = cars[i], f = under(i); race.track.frame(c.s, f); const drift = c.slip, g = settle(m, c, race, f, race.tumble(c), dt, t);
   g.updateMatrixWorld(true); m.update(dt, { speed: c.v, steer: clamp(c.steer * .7 * (1 - Math.min(1, Math.abs(drift) * 3)) + race.track.curvature(c.s) * 18 - drift * 2.6, -1, 1), brake: c.brake, boost: c.boosting ? 1 : 0, t, night: isNight(world.level) ? 1 : 0, air: c.air ? 1 : 0 });
 }
 /** is car i drawn in this view, and as the simple mesh? Judged from where the shared camera is now */

@@ -16,8 +16,11 @@ function sack() {
 }
 const coin = () => coinG ??= mergeGeometries([tint(new THREE.CylinderGeometry(.2, .2, .05, 12), '#ffb70f'), tint(new THREE.CylinderGeometry(.13, .13, .066, 5), '#fff0a0')]);
 const glowy = (k, o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vColor.rgb*${k.toFixed(2)};`); }; m.customProgramCacheKey = () => 'loot' + k; return m; }; // still easy to see at night
-/** where the roof is: straight down onto the car */
-function roof(car) { const R = new THREE.Raycaster(), D = new THREE.Vector3(0, -1, 0), body = car.group.children.filter(o => o.isMesh && !o.isInstancedMesh && o.visible && o !== car.shadow); car.group.updateMatrixWorld(true); let best = { y: car.dims.height * .8, z: -.3 }, top = 0; const at = car.group.position; for (const z of [.2, -.1, -.4, -.7]) { R.set(V().set(at.x, at.y + 8, at.z + z), D); const h = R.intersectObjects(body, false)[0]; if (h && h.point.y - at.y > top + .02) { top = h.point.y - at.y; best = { y: top, z }; } } return best; }
+/** where the sack can sit: the height most of its base rests on, so a small box or a light bar on the roof ends up inside the sack instead of holding it up in the air. A flat spot beats one that hangs over the windscreen */
+function roof(car) {
+  const R = new THREE.Raycaster(), D = new THREE.Vector3(0, -1, 0), body = car.group.children.filter(o => o.isMesh && !o.isInstancedMesh && o.visible && o !== car.shadow), M = car.group.matrixWorld; car.group.updateMatrixWorld(true); D.transformDirection(M);
+  let best = { y: car.dims.height * .8, z: -.3 }, top = 0; for (const z of [.2, -.1, -.4, -.7]) { const h = []; for (const x of [-.3, 0, .3]) for (const k of [-.3, 0, .3]) { R.set(V().set(x, 8, z + k).applyMatrix4(M), D); const q = R.intersectObjects(body, false)[0]; h.push(q ? 8 - q.distance : 0); } h.sort((a, b) => a - b); const q = h[5] + h[1]; if (q > top + .04) { top = q; best = { y: h[5], z }; } } return best;
+}
 
 export class Loot {
   /** carry: [[car index, size]] */

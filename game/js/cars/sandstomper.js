@@ -1,7 +1,7 @@
 // SANDSTOMPER - long-travel desert racer: raised coupe cab, pontoon wings, knobbly tyres, one clean skid plate, coil-overs on show.
 import { curve, smax, bump, sstep, poly, V, lerp, box, spline, clamp, tube, lathe, face, xf, plate, rrect, flip } from './geo.js';
 import { Skin } from './skin.js'; import { bodyF, orient } from './build.js'; import { MAT } from './materials.js';
-const ZF = 1.46, ZR = -1.40, R = .53, YA = .59, A = .635, TX = .935;
+const ZF = 1.46, ZR = -1.40, R = .53, YA = .59, A = .635, TX = .935, LUG = .022; // the tread blocks stand this far out of the tire
 const orange = { c: [.9, .28, .0], r: .35, m: .2, cc: 1 }, amberLens = { c: [.85, .42, .02], r: .12, cc: 1, e: [1, .55, .06], ch: 3 }, frame = { c: [.045, .047, .052], r: .45, cc: .4 }, alu = { c: [.50, .51, .53], r: .42, m: .55 };
 /** plan path [[x,z]..] + section [[out,y]..] -> closed beam that follows the body plan */
 const hug = (c, path, sec, mat, n = 22, o = {}) => {
@@ -20,7 +20,7 @@ const lowCabin = (c, { y, z, x, dash, w }) => { const q = (p, s, m) => c.parts.a
 export default {
   id: 'sandstomper', cls: 'dirt', name: 'Sandstomper', tagline: 'Stomps over anything', defaultColor: '#5fd00a', stats: { speed: 3, accel: 4, handling: 4 },
   dims: { length: 4.70, width: 2.30, height: 1.93, wheelbase: ZF - ZR, wheelRadius: R },
-  axles: { f: { z: ZF, x: TX, R, W: .41 }, r: { z: ZR, x: TX, R, W: .44 } },
+  axles: { f: { z: ZF, x: TX, R, y: R + LUG, W: .41 }, r: { z: ZR, x: TX, R, y: R + LUG, W: .44 } },
   wheel: { R: R - .014, W: .41, rim: .27, concave: .12, shoulder: .075, knobs: true, bolts: 16, face: { ...MAT.darkAlloy, c: [.055, .056, .062] }, accent: { ...MAT.alloy, c: [.46, .47, .49], r: .34 }, lip: orange, caliper: [.8, .5, .0], nut: orange,
     // six fat wedge spokes in a deep dish
     spokes: [{ n: 6, f: t => [lerp(.05, .26, t), 0, lerp(.052, .098, t ** 1.5), 0, .055] }] },
