@@ -83,8 +83,8 @@ export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finis
          // n = whose key: 0 (the only or left player) or 1 (right). join and leave: from the pause screen, the race goes on
          setting(key,value), sound(name) }
   // state = {carId,color,finish,police,levelId,mode:'race'|'police'|'outlaw', mate: null | the second player's {carId,color,finish,police}}; look saved per car; kept in localStorage (try/catch) by the UI
-  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on,n), showPause(over), cue(seconds) /*two players: show whose keys are whose*/
-  updateHUD({place,total,lap,laps,boosts /*0-3 whole charges*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/,
+  showMenu(), showLoading(frac,text), showCountdown(n|'GO!'), showHUD(), showResults({place,time,best,stats,mode,caught,targets}), setSiren(has,on,n), showPause(over), gain(n, bottles, x, y) /*nitrous went in for player n; x, y = page pixels where it came from, missing when out of sight. The race event is 'nitro' {why: 'bottle'|'crash'|'trick', n: bottles that went in, at: world position}*/, cue(seconds) /*two players: show whose keys are whose*/
+  updateHUD({place,total,lap,laps,boosts /*0-3, thirds are single bottles*/,boostActive,boostLeft /*0-1*/,airborne,time,mode,left /*bad guys to catch*/,
              sides /*two players: [{boosts,boostActive,boostLeft}, ...]*/})
   toast(text,kind)   // lap banners only; trick and boost words were removed on purpose
   settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true}

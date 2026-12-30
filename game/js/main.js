@@ -110,6 +110,7 @@ function onEvent(n, d, m = 0) {
   else if (n === 'jump') { audio.sfx('ramp'); if (d > 1.3) say('BIG AIR!', 'air'); } else if (n === 'stuntStart') { audio.sfx('whoosh'); slowly(.55); } else if (n === 'land') { audio.sfx('land'); V.shake = Math.min(.9, .35 + d.air * .3); fx.burst(_w.setY(_w.y - .5), v, 22, world.level.dust ? 'dust' : 'smoke'); if (p.vyLand < -12) fx.burst(_w, v, 20); }
   else if (n === 'stunt') { audio.sfx('stunt'); say(d === 'flip' ? 'SUPER FLIP!' : 'BARREL ROLL!', 'stunt'); } else if (n === 'smash') { audio.sfx('smash'); say('SMASH!', 'smash'); V.shake = .9; slowly(.35); V.flash = .14; V.flashC = '#ffffff'; const o = cars[d.i].group.position; fx.burst(_w.set(o.x, o.y + .6, o.z), v, 60); fx.burst(_w, v, 14, 'smoke'); }
   else if (n === 'catch') { audio.sfx('caught'); V.shake = .8; slowly(.4); const o = cars[d.i].group.position; X.copy(F0.tan).multiplyScalar(p.v * .92); loot?.spill(_w.set(o.x, o.y + 1.2, o.z), X, detail() === 'low' ? 18 : 34, o.y); fx.burst(_w, v, 34, 'coin'); }
+  else if (n === 'nitro') ui.gain?.(m, d.n, ...onScreen(d.at, V) ?? []);
   else if (n === 'pickup') { audio.sfx('pickup'); fx.burst(race.track.at(d.s, d.d, 1.2), v, 14, 'gold'); } else if (n === 'charge') { audio.sfx('select'); say('BOOST +1', 'boost'); } else if (n === 'pad') { audio.sfx('whoosh'); jolt(V, .3); } else if (n === 'bump') { audio.sfx('hit'); jolt(V, .35); const o = cars[d.i].group.position; fx.burst(_w.lerp(o, .5), v, 12); } else if (n === 'scrape') { audio.sfx('hit'); jolt(V, .25); fx.burst(_w.addScaledVector(F0.right, d * 1), v, 16); }
   else if (n === 'touch') { audio.sfx('hit'); for (const w of views) jolt(w, .15); fx.burst(_w.lerp(cars[d.i].group.position, .5), v, 8); } // the two players' cars bump: soft, and never anyone's loss
   else if (n === 'home') { audio.sfx('lap'); V.fin = .001; fx.burst(_w, v, 40, 'gold'); } // the first of two is there: their side celebrates while the other one drives on
@@ -153,6 +154,8 @@ function chase(v, dt, rdt) {
 }
 const tallness = () => clamp((1.05 - camera.aspect) / .55); // 0 = wide screen, 1 = phone held upright
 function setFov(f) { f = Math.min(98, f * (1 + tallness() * .24)); if (Math.abs(f - camera.fov) > .01) { camera.fov = f; camera.updateProjectionMatrix(); } }
+/** where a place in the world is on the screen, for view v: [x, y] in page pixels, or null when it is behind the camera or out of that view */
+function onScreen(at, v) { const two = views.length > 1; if (two) v.look(camera); X.copy(at).project(camera); if (X.z > 1 || Math.abs(X.x) > 1 || Math.abs(X.y) > 1) return null; const k = innerWidth / renderer.domElement.width; return [(two ? v.x + (X.x + 1) / 2 * v.w : (X.x + 1) / 2 * renderer.domElement.width) * k, (1 - X.y) / 2 * innerHeight]; }
 /** what a track is told about the car a view belongs to */
 function tell(v) { const p = race.cars[v.car], q = v.player; q.pos.copy(cars[v.car].group.position); q.s = race.track.wrap(p.s); q.d = p.d; q.speed = p.v; q.lap = Math.max(0, Math.floor(p.s / race.track.length)); q.track = race.track; }
 const lootAt = i => { const c = race.cars[i]; race.track.frame(c.s, F); return { v: c.v, tan: F.tan, floor: cars[i].group.position.y - c.h, out: c.out }; };
