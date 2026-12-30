@@ -32,7 +32,7 @@ async function race(p, track, car, paint, mode = 'race') {
   await p.addStyleTag({ content: '.hr-ui .count,.hr-ui .toasts{display:none!important}' }); await p.evaluate(() => { window.__game.hold(true); window.__game.skip(4.2); });
 }
 const goTo = (p, f, boost) => p.evaluate(([f, boost]) => { const g = window.__game, L = g.world.track.length; let k = 0; const to = x => { while (g.race.player.s / L < x && k++ < 6000) g.skip(1 / 30); }; to(f - .012); if (boost) g.race.boost(); to(f); }, [f, boost]);
-const draw = p => p.evaluate(() => { const g = window.__game; g.draw(); g.post.speedBlur *= .3; g.post.render(0); }); // less speed blur than in play: it reads as smeared in a still
+const draw = p => p.evaluate(() => { const g = window.__game; g.draw(); g.post.speedBlur *= .3; g.post.render(0); for (let i = 0; i < 20; i++) g.meters.draw(i ? .03 : .001); }); // less speed blur than in play: it reads as smeared in a still
 const page = async (w, h, body, o = {}) => { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.setContent(`<body style="margin:0;width:${w}px;height:${h}px;overflow:hidden;position:relative">${body}`); await p.waitForTimeout(150); return p; };
 const photo = id => 'data:image/webp;base64,' + fs.readFileSync(`${R}/game/img/${id}.webp`).toString('base64'), svg = s => s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ class="[^"]*"/, '').replaceAll('lg1', 'hr').replaceAll('lt1', 'pl');
 
