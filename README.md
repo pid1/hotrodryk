@@ -29,7 +29,7 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 
 - **Press GO and it drives itself.** Steering is optional. So is reading.
 - **The player always wins,** unless a grown-up says otherwise.
-- **Blue nitrous bottles.** Drive through them, fill the boost, light the fuse.
+- **Blue nitrous bottles.** Drive through them, crash into rivals and land tricks to fill the boost, then light the fuse.
 - **Flames that match your paint.** Green car, green fire. Pink car, pink fire. This is important.
 - **Three games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Or be the outlaw and bump the police cars away.
 - **A spin move.** Tap left or right twice and whirl into everyone.

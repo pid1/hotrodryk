@@ -123,6 +123,9 @@ If something private does get in, stop and tell the maintainer straight away. Do
   No train, no paving.
 - *Old West* has the train, cowboys, horses, a longhorn herd and comic bandits (no gunplay), and one easter egg: a UFO quietly borrowing a cow.
 - Boost flames **match the paint the player picked**, not the car, so every color choice changes the fire. Rivals follow their paint too.
+- **Everything counts in nitrous bottles** (`Player.bottles` in `race.js`): nine fill the meter, a boost takes three. A bottle on the road is one, crashing another car by boost or spin (or catching
+  one in Police) is one, landing a trick is three. A part charge always shows. A crash pays at most once every 3 seconds (`CRASH_REST`), or a boost into a crowd of police would pay for the next one
+  for ever. In two-player each earns their own, and bumping the partner earns nothing. After any change here run `node tools/balance.mjs` and compare with [docs/balance.md](docs/balance.md).
 - Boost pickups are **glowing blue nitrous bottles** (they replaced lightning bolts), to match the nitrous-style boost flames. Our own label, no real brand.
 - The name in the logo and on signs comes from a grown-up setting (`lib/name.js`), "Rodryk" by default. Use `playerName()` for any new sign; never type a name
   into a track. It stays on the device and must never go into performance metrics.
@@ -338,6 +341,7 @@ With `npm start` running:
 | Race rules or a track's route | `node tools/sim.mjs <track> [race\|police\|outlaw]` (all three without a game): every "always wins" row must be 25/25. `node tools/same.mjs`: Race is unchanged |
 | Always wins | `node tools/stress.mjs <track,track> 150`: many more seeds than sim.mjs; one loss is a fail |
 | "Always wins", settings during a race | `node tools/late.mjs <track,track>`: switched on at many points of the race, it must still win |
+| Nitrous, speed, crashes, how hard it is | `node tools/balance.mjs <track> [git ref] [race\|police\|outlaw]`: time spent boosting and wins, before and after |
 | Spin, drift, tire smoke | `node tools/spin.mjs <url> <track,track> [car] [WxH] [low\|high] [reduced]` and look at the pictures; `node tools/taps.mjs` for accidental spins |
 | Outlaws | `node tools/company.mjs`: is there always someone to hit? `node tools/lights.mjs <url> neon`: can you spot them at night? |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
