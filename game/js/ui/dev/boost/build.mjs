@@ -1,0 +1,11 @@
+// node game/js/ui/dev/boost/build.mjs [bake] [ss]   makes ../boost_designs.html. "bake" also redraws the solid parts first (needs a server: PORT, default 5185).
+// Backgrounds come from game/shots/bd_{day,night}_{wide,up}.png: real screenshots with the boost button hidden.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { JOBS } from './jobs.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), shots = path.resolve(here, '../../../../shots'), tmp = shots + '/bd_parts'; fs.mkdirSync(tmp, { recursive: true });
+const [mode, ss = '4'] = process.argv.slice(2);
+if (mode?.startsWith('bake')) { const only = mode.split(':')[1]?.split(','), { chromium } = await import('playwright'), b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('console', m => console.log(m.text())); await p.goto(`http://localhost:${process.env.PORT ?? 5185}/js/ui/dev/boost/bake.html`); await p.waitForFunction('window.READY');
+  for (const [k, j] of Object.entries(JOBS)) if (!only || only.some(o => k.startsWith(o))) { const u = await p.evaluate(([j, s]) => bakeURL(j, s), [j, +ss]); fs.writeFileSync(`${tmp}/${k}.webp`, Buffer.from(u.split(',')[1], 'base64')); } await b.close(); }
+const uri = (f, t) => `data:image/${t};base64,` + fs.readFileSync(f).toString('base64'), pics = Object.fromEntries(Object.keys(JOBS).map(k => [k, uri(`${tmp}/${k}.webp`, 'webp')]));
+const bgs = {}; for (const k of ['day_wide', 'night_wide', 'day_up', 'night_up']) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${shots}/bd_${k}.png`, '-map_metadata', '-1', '-q:v', '5', `${tmp}/${k}.jpg`]); bgs[k] = uri(`${tmp}/${k}.jpg`, 'jpeg'); }
+const js = fs.readFileSync(here + '/meters.js', 'utf8').replace(/^export /gm, ''), app = fs.readFileSync(here + '/page.js', 'utf8'), html = fs.readFileSync(here + '/page.html', 'utf8').replace('/*SCRIPT*/', () => `const PICS_DATA=${JSON.stringify(pics)},BGS=${JSON.stringify(bgs)};\n${js}\n${app}`);
+fs.writeFileSync(path.resolve(here, '../boost_designs.html'), html); console.log('boost_designs.html', (html.length / 1e6).toFixed(2) + ' MB');
