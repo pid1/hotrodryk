@@ -259,6 +259,7 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 .hr-ui .siren{position:absolute;left:calc(var(--sl) + 8px);bottom:var(--sb);width:calc(124*var(--u));height:calc(124*var(--u));border-radius:50%;display:grid;place-items:center;pointer-events:auto;cursor:pointer;touch-action:none;background:rgba(16,19,31,.62);border:5px solid rgba(255,246,224,.5)}
 .hr-ui .siren svg{position:relative;width:70%;height:70%;filter:grayscale(1) brightness(.72)}.hr-ui .siren :is(.rays-l,.rays-r){opacity:0}
 .hr-ui .siren.on{background:#fff6e0;border-color:var(--sun);box-shadow:0 0 0 4px var(--ink),-12px 0 26px 2px rgba(255,50,70,.75),12px 0 26px 2px rgba(40,130,255,.8)}.hr-ui .siren.on svg{filter:none}.hr-ui .siren.on :is(.rays-l,.rays-r){opacity:1}
+.hr-ui:not(.touch-on) .siren{display:none} /* a keyboard has its own key, so nothing on screen */
 .hr-ui .siren.kick{animation:skick .22s}@keyframes skick{40%{transform:scale(.88)}}
 .hr-ui .results .sk{animation:toastin .5s cubic-bezier(.2,1.6,.4,1) both;transform-box:fill-box;transform-origin:center}.hr-ui .dz{transform-box:fill-box}
 @media (max-height:500px){.hr-ui .mode{width:118px;height:62px}.hr-ui .modes{gap:14px}.hr-ui .cust{width:84px;height:76px;margin-top:-38px;top:40%;right:calc(var(--sr) + 96px)}.hr-ui .pol{width:180px;height:72px}.hr-ui .try{width:86px;height:70px}.hr-ui .done{width:min(200px,29vw);height:80px}.hr-ui .siren{width:84px;height:84px}.hr-ui .left i{width:34px;height:36px}}
