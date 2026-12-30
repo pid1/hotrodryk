@@ -53,7 +53,8 @@ void main(){vec2 q=v-uB.yz;vec3 col=S(v);float m=smoothstep(.16,.75,length(q*vec
   _free() { this.sceneRT?.depthTexture?.dispose(); this.sceneRT?.dispose(); this.mips?.forEach(m => m.dispose()); this.ax?.forEach(m => m.dispose()); this.ax = null; }
   dispose() { this._free(); for (const m of [this.pre, this.down, this.up, this.aoM, this.aoB, this.final]) m.dispose(); }
   _q(m, rt) { this.renderer.setRenderTarget(rt); this.fs.material = m; this.fs.render(this.renderer); }
-  render(dt = .016) {
+  /** view {x,w,h}: draw only into that part of the canvas (one of two views). setSize() then holds the size of one view, and the same buffers serve both */
+  render(dt = .016, view = null) {
     const R = this.renderer, { scene, camera } = this.rp, F = this.final.uniforms, ac = R.autoClear; F.uT.value = (F.uT.value + dt) % 7; R.setRenderTarget(this.sceneRT); R.autoClear = true; R.render(scene, camera); const src = this.sceneRT.texture; R.autoClear = false; const sh = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false;
     const wantA = this.ax && scene.fog && (this.enabled.ao || this.enabled.shafts); if (wantA) {
       const u = this.aoM.uniforms, e = camera.projectionMatrix.elements; u.d.value = this.sceneRT.depthTexture; u.nf.value.set(camera.near, camera.far); u.pr.value.set(1 / e[0], 1 / e[5]); u.px.value.set(1 / this.w, 1 / this.h); u.useAO.value = this.o.ao && this.enabled.ao ? 1 : 0; u.sun.value.w = 0;
@@ -62,6 +63,6 @@ void main(){vec2 q=v-uB.yz;vec3 col=S(v);float m=smoothstep(.16,.75,length(q*vec
     }
     if (this.enabled.bloom) { const M = this.mips, K = [.52, .56, .6, .64, .68]; let u = this.pre.uniforms; u.t.value = src; u.px.value.set(1 / this.w, 1 / this.h).multiplyScalar(this.o.bloomDiv / 2); this._q(this.pre, M[0]); for (let i = 1; i < M.length; i++) { u = this.down.uniforms; u.t.value = M[i - 1].texture; u.px.value.set(1 / M[i - 1].width, 1 / M[i - 1].height); this._q(this.down, M[i]); }
       for (let i = M.length - 1; i > 0; i--) { u = this.up.uniforms; u.t.value = M[i].texture; u.px.value.set(.5 / M[i].width, .5 / M[i].height); u.k.value = i === M.length - 1 ? 1.1 : 1.05; this._q(this.up, M[i - 1]); } }
-    F.t.value = src; F.bl.value = this.enabled.bloom ? this.mips[0].texture : this.black; F.ax.value = wantA ? this.ax[1].texture : this.white; F.px.value.set(1 / this.w, 1 / this.h); this._q(this.final, null); R.autoClear = ac; R.shadowMap.autoUpdate = sh;
+    F.t.value = src; F.bl.value = this.enabled.bloom ? this.mips[0].texture : this.black; F.ax.value = wantA ? this.ax[1].texture : this.white; F.px.value.set(1 / this.w, 1 / this.h); if (view) R.setViewport(view.x, 0, view.w, view.h); this._q(this.final, null); if (view) R.setViewport(0, 0, R.domElement.width, R.domElement.height); R.autoClear = ac; R.shadowMap.autoUpdate = sh;
   }
 }
