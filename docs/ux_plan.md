@@ -68,8 +68,9 @@ Play with a paired Xbox controller, or any pad the browser reports with the "sta
 - **Check first:** some browsers only allow controllers on secure (https) pages, so the plain http home-network address may not work.
 - **Testing:** simulated pads in the automatic tests, then a real controller in Chrome, Firefox and Safari.
 
-## Boost meter (next release)
-A fire bar is the favorite of four designs being compared. It must make a part charge obvious, and burn down in blue during a boost.
+## Boost meter (built)
+Chosen from eight designs: a bottle with three glass chambers whose rings turn white-hot when a boost is ready. A part charge shows as embers, bottles fly in from where
+they were earned, and a boost burns down in blue. How to read it: AGENTS.md, "On screen during a race". Still to come: a bottle for each crash.
 Everything counts in nitrous bottles: the meter holds nine, and three make one boost.
 
 | What happens | Bottles |

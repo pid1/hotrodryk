@@ -97,8 +97,12 @@ If something private does get in, stop and tell the maintainer straight away. Do
 **On screen during a race**
 - Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and on touch devices the steering arrows and the siren button
   in a car that has one. Police shows the bad guys still to catch as small pictures instead of the position; Outlaws shows no position.
+- **The boost button is a bottle** with three glass chambers, one per boost, bottom first. It counts nitrous bottles: nine fill it, three make a boost. A chamber
+  with one or two bottles holds dark red embers; the third makes its rings white-hot and its fire roar: count the glowing rings to count the boosts. A boost
+  burns the top ready chamber down in **blue**. Bottles fly in from where they were earned (`ui.gain`): one from the road, three for a trick. No numbers or words.
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
-- Arrows appear only on touch devices. Wide screen: level with each other, vertically centered at the left and right edges. Upright: one row at the
+- Arrows appear only on touch devices. Wide screen: level with each other at the left and right edges, at mid height or higher, so the right one
+  stays above the bottle; on a very low screen it sits beside the bottle. Upright: one row at the
   bottom, left arrow, boost, right arrow.
 - Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
   "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
@@ -123,7 +127,8 @@ If something private does get in, stop and tell the maintainer straight away. Do
   No train, no paving.
 - *Old West* has the train, cowboys, horses, a longhorn herd and comic bandits (no gunplay), and one easter egg: a UFO quietly borrowing a cow.
 - Boost flames **match the paint the player picked**, not the car, so every color choice changes the fire. Rivals follow their paint too.
-- Boost pickups are **glowing blue nitrous bottles** (they replaced lightning bolts), to match the nitrous-style boost flames. Our own label, no real brand.
+- Boost pickups are **glowing blue nitrous bottles** (they replaced lightning bolts), to match the nitrous-style boost flames. Our own label, no real brand:
+  a golden bottle with white wings (`lib/winged.js`), the same on the road, on the boost button and in the controls list.
 - The name in the logo and on signs comes from a grown-up setting (`lib/name.js`), "Rodryk" by default. Use `playerName()` for any new sign; never type a name
   into a track. It stays on the device and must never go into performance metrics.
 - *Germany* is affectionate and incredibly silly: giant steins, pretzels, bratwursts, river jumps, Alps and alphorns, plus Omi and Opi (never "Oma and Opa") waving from a bench. No military or wartime
@@ -184,6 +189,7 @@ game/js/main.js        game loop, cameras, quality tiers, loading, wiring
 game/js/race.js        race rules, self-driving, rivals. No rendering, so it can be simulated quickly
 game/js/cars.js        car list, paint, wheels      cars/<id>.js = one design each; the rest of cars/ is the shared toolkit
 game/js/levels/<id>.js one track each, with its parts in levels/<id>/
+game/js/bottles.js         draws the boost meters over the finished picture; rules in ui/bottle.js, pictures in bottle_art.js
 game/js/flames.js, fx.js   boost fire; smoke, sparks, light trails
 game/js/lib/           shared: road, track math, sky, atmosphere, noise, post-processing, world setup and clean-up
 game/js/ui/            menus and race display (HTML/CSS/SVG)       game/js/audio.js   all music and sound

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { fogUniforms } from './lib/atmosphere.js'; import { glowTex, dataTex, canvasTex } from './lib/tex.js'; import { mergeGeometries } from '../vendor/jsm/utils/BufferGeometryUtils.js'; import { fbm, smoothstep } from './lib/noise.js';
-import { Flames, flameFor } from './flames.js';
+import { Flames, flameFor } from './flames.js'; import { drawWinged } from './lib/winged.js';
 const V = () => new THREE.Vector3();
 class Pool { // GPU points with CPU motion
   constructor(n, additive) {
@@ -64,18 +64,16 @@ export class Fx {
   wind(cam, speed01, h) { this.smoke.mesh.material.uniforms.h.value = this.fire.mesh.material.uniforms.h.value = h; const o = Math.max(0, speed01 - .72) * 1.3; this.streak.visible = o > .01; if (this.streak.visible) { this.streak.material.opacity = Math.min(.42, o); this.streak.position.copy(cam.position); this.streak.quaternion.copy(cam.quaternion); } return this.streak.visible; }
   dispose() { this.root.removeFromParent(); this.root.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });  }
 }
-/** boost pickups: glowing blue nitrous bottles (our own label, no brand). One draw call for all of them. */
+/** boost pickups: glowing blue nitrous bottles with our winged label (lib/winged.js, no brand). One draw call for all of them. */
 const nitro = {};
 function nitroBottle(lite) {
   if (nitro[lite]) return nitro[lite]; const seg = n => lite ? Math.max(5, Math.round(n * .45)) : n;
   const draw = glow => (c, w, h) => { // top quarter = bare metal, the rest wraps round the bottle
     c.fillStyle = glow ? '#000' : '#dfe5ec'; c.fillRect(0, 0, w, h / 8); c.fillStyle = glow ? '#000' : '#e8a93a'; c.fillRect(0, h / 8, w, h / 8); const g = c.createLinearGradient(0, h / 4, 0, h); for (const [q, a, b] of [[0, '#0b62ff', '#0a50ff'], [.5, '#0038c8', '#0226b0'], [1, '#001f86', '#0014a0']]) g.addColorStop(q, glow ? b : a); c.fillStyle = g; c.fillRect(0, h / 4, w, h * .75);
-    const y = h * .5, b = h * .36; for (const q of [y - h * .055, y + b + h * .03]) { c.fillStyle = glow ? '#19b8ff' : '#f2f8ff'; c.fillRect(0, q, w, h * .026); } // two thin bands, flame between them
-    for (let k = 0; k < 2; k++) { c.save(); c.translate(w * (.25 + k * .5), y + b * .5); const u = b / 118; c.scale(u, u); // flame with a hot heart: the same idea as the boost button
-      c.fillStyle = glow ? '#35c8ff' : '#f4fbff'; c.beginPath(); c.moveTo(4, -54); c.bezierCurveTo(12, -30, 38, -18, 38, 14); c.bezierCurveTo(38, 38, 20, 54, 0, 54); c.bezierCurveTo(-22, 54, -38, 38, -38, 14); c.bezierCurveTo(-38, -2, -28, -12, -24, -26); c.bezierCurveTo(-18, -20, -14, -14, -13, -6); c.bezierCurveTo(-4, -18, 4, -34, 4, -54); c.fill();
-      c.fillStyle = glow ? '#0a3cff' : '#0a4cf0'; c.beginPath(); c.moveTo(1, -4); c.bezierCurveTo(6, 8, 18, 14, 18, 28); c.bezierCurveTo(18, 40, 10, 47, 0, 47); c.bezierCurveTo(-11, 47, -18, 40, -18, 29); c.bezierCurveTo(-18, 16, -4, 10, 1, -4); c.fill(); c.restore(); }
+    const y = h * .625; c.fillStyle = glow ? '#04103c' : '#0a1330'; c.fillRect(0, h * .40, w, h * .45); for (const q of [.385, .845]) { c.fillStyle = glow ? '#19b8ff' : '#f2f8ff'; c.fillRect(0, h * q, w, h * .022); } // a dark band between two bright lines, so the logo can be read from far away
+    for (let k = 0; k < 2; k++) { c.save(); c.translate(w * (.25 + k * .5), y); const u = h * .43 / 190; c.scale(u * 1.46, u); c.globalAlpha = glow ? .55 : 1; drawWinged(c); c.restore(); } // wider than tall: the label is squeezed when it wraps round
   };
-  const map = canvasTex(512, 256, draw(false), { repeat: true }), emissiveMap = canvasTex(512, 256, draw(true), { repeat: true });
+  const map = canvasTex(1024, 512, draw(false), { repeat: true }), emissiveMap = canvasTex(1024, 512, draw(true), { repeat: true });
   const body = new THREE.LatheGeometry([[0, -.8], [.3, -.8], [.39, -.76], [.42, -.68], [.42, .16], [.41, .27], [.37, .39], [.29, .49], [.19, .555], [.12, .58]].map(p => new THREE.Vector2(...p)), seg(22)), P = body.attributes.position, U = body.attributes.uv; for (let i = 0; i < P.count; i++) U.setY(i, .02 + .72 * Math.min(1, Math.max(0, (P.getY(i) + .8) / 1.38)));
   const skin = v => g => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, .5, v); return g; }, steel = skin(.94), brass = skin(.81), C = (a, b, h, n, y) => new THREE.CylinderGeometry(a, b, h, seg(n)).translate(0, y, 0), X = (r, l, x, y) => new THREE.CylinderGeometry(r, r, l, seg(12)).rotateZ(Math.PI / 2).translate(x, y, 0);
   const geo = mergeGeometries([body, ...[C(.15, .15, .1, 16, .61), C(.1, .11, .26, 12, .76), new THREE.TorusGeometry(.425, .024, lite ? 3 : 6, seg(26)).rotateX(Math.PI / 2).translate(0, -.68, 0), X(.06, .3, .17, .77)].map(steel), ...[X(.1, .09, .34, .77), C(.045, .045, .12, 8, .93), new THREE.TorusGeometry(.17, .038, lite ? 4 : 7, seg(20)).rotateX(Math.PI / 2).translate(0, .98, 0), new THREE.BoxGeometry(.32, .03, .05).translate(0, .98, 0), new THREE.BoxGeometry(.05, .03, .32).translate(0, .98, 0)].map(brass)].map(g => g.toNonIndexed()));
