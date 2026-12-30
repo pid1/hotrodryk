@@ -47,7 +47,7 @@ m.xy+=p*s;vFogView=m.xyz;gl_Position=projectionMatrix*m;if(iK.x>.5&&iK.x<1.5){ve
 void main(){float r=length(q),f=vk.z,a;vec3 k=c.rgb;
 if(vk.x<.5){if(r>1.)discard;float in_=smoothstep(1.,.75,r);vec3 L=uAmb*1.2+uSun*.8;k=k*L*(.55+.65*smoothstep(-.6,.9,q.y))+(L*.5+.25)*smoothstep(.45,.1,length(q-vec2(-.25,.4)));a=in_*c.a*(1.-f*f);}
 else if(vk.x<1.5){float n=texture2D(nz,q*.17+vk.y*vec2(7.,3.)).r;float d=smoothstep(1.,.25,r+(n-.5)*1.1);a=d*c.a*smoothstep(0.,.08,f)*pow(1.-f,1.3);k*=uAmb*1.35+uSun*(.42+.5*smoothstep(-.8,.8,q.y+(n-.5)*1.4));}
-else if(vk.x<2.5){a=c.a*smoothstep(1.,.85,f);k=k*k*(min(uAmb+uSun*.6,vec3(1.1))*.8+.2);}
+else if(vk.x<2.5){a=c.a*smoothstep(1.,.85,f);k=k*k*max(vec3(.7),min(uAmb+uSun*.6,vec3(1.1))*.8+.2);}
 else if(vk.x<3.5){float s=pow(max(0.,1.-r),2.5)+.7*max(0.,1.-abs(q.x*q.y)*38.)*max(0.,1.-r);float w=s*c.a*(1.-f)*(.55+.45*sin(f*31.+vk.y*50.));gl_FragColor=vec4(k*w,0.);return;}
 else{float e=smoothstep(1.,.93,r);if(r>1.)discard;float rim=smoothstep(.62,.95,r);vec3 L=uAmb+uSun*.5+.2;a=c.a*e*(.16+.75*rim)*smoothstep(1.,.9,f);k=k*L*(.8+.5*rim);float h=smoothstep(.24,.12,length(q-vec2(-.36,.42)));a=max(a,h*c.a);k=mix(k,L*1.7,h);}
 gl_FragColor=vec4(haze(k)*a,a);}` });
@@ -60,10 +60,12 @@ gl_FragColor=vec4(haze(k)*a,a);}` });
   }
   flush(t) {
     this.mesh.visible = t < this.until; if (!this.count) return; const all = this.count >= this.n, a = this.from, e = Math.min(this.n, a + this.count), rest = all ? 0 : a + this.count - e; // send only what is new
-    for (const q of this.A) { q.clearUpdateRanges(); if (!all) { q.addUpdateRange(a * q.itemSize, (e - a) * q.itemSize); if (rest > 0) q.addUpdateRange(0, rest * q.itemSize); } q.needsUpdate = true; } this.count = 0;
+    for (const q of this.A) { if (all) freshen(q, 0, q.array.length); else { freshen(q, a * q.itemSize, (e - a) * q.itemSize); if (rest > 0) freshen(q, 0, rest * q.itemSize); } } this.count = 0;
   }
   dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.mat.dispose(); }
 }
+/** note a changed stretch of an attribute. The renderer clears the list when it has sent it, so several updates before one draw lose nothing; a long wait sends the lot */
+export function freshen(a, from, n) { if (a.updateRanges.length > 24) { a.clearUpdateRanges(); from = 0; n = a.array.length; } a.addUpdateRange(from, n); a.needsUpdate = true; }
 export class CrewKit {
   /** world: from buildWorld (its info supplies the sun, its track the road). quality 'low'|'medium'|'high'. night: the track is dark */
   constructor(scene, world, { quality = 'high', night = world?.level?.night ?? false } = {}) {
