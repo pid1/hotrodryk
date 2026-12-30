@@ -1,7 +1,7 @@
 // HOT RODRYK cars: original machines, fully procedural. See cars/*.js
 import * as THREE from 'three';
 import { assemble } from './cars/build.js'; import { buildWheel } from './cars/wheels.js'; import { Collector } from './cars/geo.js';
-import { paintMaterial, partsMaterial, glassMaterial, tyreMaterial, blurTexture, blobTexture, glowMesh } from './cars/materials.js';
+import { paintMaterial, partsMaterial, glassMaterial, tyreMaterial, blurTexture, contactTexture, glowMesh } from './cars/materials.js';
 import { farGeometry, farCar } from './cars/far.js'; import { livery } from './cars/livery.js'; import { POLICE, policeAdd } from './cars/police.js';
 import blazewing from './cars/blazewing.js'; import chromejaw from './cars/chromejaw.js'; import starlance from './cars/starlance.js'; import sandstomper from './cars/sandstomper.js'; import rumblesaur from './cars/rumblesaur.js'; import quickfire from './cars/quickfire.js'; import gravelfox from './cars/gravelfox.js'; import tusker from './cars/tusker.js'; import pincher from './cars/pincher.js'; import cruiser from './cars/cruiser.js'; import firetruck from './cars/firetruck.js'; import ambulance from './cars/ambulance.js';
 const DEFS = [blazewing, rumblesaur, tusker, pincher, quickfire, gravelfox, chromejaw, starlance, sandstomper, cruiser, firetruck, ambulance];
@@ -25,10 +25,15 @@ export async function preloadCars(ids = DEFS.map(d => d.id), qualities = ['high'
 const IDLE = .05, BEAT = .8, calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null, bell = v => v > 0 ? v * v : 0;
 export const sirenClock = { now: () => performance.now() / 1000 };
 const flashAt = o => { const t = sirenClock.now(); if (calm?.matches) { const s = Math.sin(t * 2.1); o.x = .55 + .2 * s; o.y = .55 - .2 * s; } else { const s = Math.sin(t / BEAT * Math.PI * 2); o.x = bell(s); o.y = bell(-s); } };
-let glassM, blobM, blurG, planeG; const W3 = new THREE.Color();
+/** how far the wheels can move up and down on their springs before they would touch the arches (metres) */
+const TRAVEL = { blazewing: .04, starlance: .04, chromejaw: .045, sandstomper: .1, rumblesaur: .1, tusker: .1, pincher: .1, firetruck: .075, ambulance: .07 };
+/** height of the body's underside: how dark the ground under it is */
+const CLEAR = { blazewing: .11, starlance: .11, chromejaw: .15, gravelfox: .24, cruiser: .24, quickfire: .2, sandstomper: .44, rumblesaur: .95, tusker: .95, pincher: .95, firetruck: .5, ambulance: .44 }, shades = new Map();
+const shadeOf = (def, w, l) => shades.get(def.id) ?? shades.set(def.id, new THREE.MeshBasicMaterial({ map: contactTexture(def, CLEAR[def.id] ?? .2, w, l), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })).get(def.id);
+let glassM, blurG, planeG; const W3 = new THREE.Color();
 export function createCar(id, { color, finish = 'metallic', quality = 'high', police = false } = {}) {
   const low = quality === 'low', G = geometry(id, low, police), def = G.def, lit = !!(police || def.siren), A = def.axles, group = new THREE.Group(); group.name = def.id;
-  glassM ??= glassMaterial(); blobM ??= new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); planeG ??= new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  glassM ??= glassMaterial(); planeG ??= new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const farS = { value: new THREE.Vector2(IDLE, IDLE) }, siren = { on: false, out: Object.assign(new THREE.Color(0, 0, 0), { k: 0, x: 0, y: 0 }), a: new THREE.Color(...(def.lights?.[0] ?? [1, .03, .05])), b: new THREE.Color(...(def.lights?.[1] ?? [.05, .22, 1])) };
   const pm = paintMaterial(G.liv), um = partsMaterial(), U = um.userData.U, mesh = (g, m, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; group.add(o); return o; };
   mesh(G.paint, pm); mesh(G.parts, um); const gl = mesh(G.glass, glassM, false); gl.renderOrder = 5; gl.receiveShadow = false;
@@ -36,19 +41,19 @@ export function createCar(id, { color, finish = 'metallic', quality = 'high', po
     const { at, pitch, nozzle } = G.mount, pivot = G.turret ? mesh(G.turret, um) : new THREE.Object3D(), tip = new THREE.Object3D(); if (!G.turret) group.add(pivot); pivot.name = 'turret'; pivot.position.set(...at); pivot.rotation.order = 'YXZ'; tip.position.set(...nozzle); pivot.add(tip);
     turret = { pivot, nozzle: tip, rest: pitch, moves: !!G.turret, min: .10, max: 1.1, aim(yaw = 0, p = pitch) { pivot.rotation.set(-Math.max(.10, Math.min(1.1, p)), yaw, 0); } }; turret.aim();
   }
-  const shadow = mesh(planeG, blobM, false); shadow.receiveShadow = false; shadow.scale.set(def.dims.width * 1.42, 1, def.dims.length * 1.26); shadow.position.y = .014; shadow.renderOrder = -1;
+  const sw = Math.max(def.dims.width * 1.3, (Math.max(A.f.x + A.f.W / 2, A.r.x + A.r.W / 2) + .4) * 2), sl = def.dims.length * 1.2, shadow = mesh(planeG, shadeOf(def, sw, sl), false); shadow.receiveShadow = false; shadow.scale.set(sw, 1, sl); shadow.position.y = .014; shadow.renderOrder = -1;
   const glow = glowMesh(def.dims.length); group.add(glow);
   const inst = (g, m, cast, n = 4) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = cast; o.receiveShadow = true; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(o); return o; };
   const tyre = low ? null : inst(G.tyre, tyreMaterial(), true, G.spare ? 5 : 4), rim = inst(G.rim, um, low || G.def.wheel.knobs, G.spare ? 5 : 4), cal = low ? null : inst(G.caliper, um, false);
   const W = def.wheel, bm = new THREE.MeshStandardMaterial({ map: blurTexture(), transparent: true, depthWrite: false, metalness: .7, roughness: .4, color: 0x000000 }); { const c = (W.accent ?? W.face)?.c ?? [.2, .2, .2], d = W.face?.c ?? c; bm.color.setRGB(c[0] * .6 + d[0] * .5, c[1] * .6 + d[1] * .5, c[2] * .6 + d[2] * .5); }
   blurG ??= new THREE.CircleGeometry(1, 40).rotateY(Math.PI / 2); const blur = inst(blurG, bm, false); blur.visible = false; blur.renderOrder = 4;
-  const wheels = [[A.f, 1], [A.f, -1], [A.r, 1], [A.r, -1]], O = new THREE.Object3D(), O2 = new THREE.Object3D(); let spin = [0, 0], st = 0, bl = 0; O.rotation.order = 'YXZ';
+  const wheels = [[A.f, 1], [A.f, -1], [A.r, 1], [A.r, -1]], travel = [0, 0, 0, 0], contact = wheels.map(([a, s]) => [a.x * s, a.z, a.y ?? a.R]), wheelTravel = TRAVEL[def.id] ?? .05, O = new THREE.Object3D(), O2 = new THREE.Object3D(), roll2 = [A.f.y ?? A.f.R, A.r.y ?? A.r.R]; let spin = [0, 0], st = 0, bl = 0; O.rotation.order = 'YXZ';
   if (G.spare) { const m = new THREE.Matrix4().makeRotationY(Math.PI / 2).scale(new THREE.Vector3(.72, G.spare.s, G.spare.s)).setPosition(...G.spare.p); tyre?.setMatrixAt(4, m); rim.setMatrixAt(4, m); }
   const place = () => {
-    wheels.forEach(([a, s], i) => {
-      const k = a.R / W.R, kw = a.W / W.W, y = a.y ?? a.R; O.position.set(a.x * s, y, a.z); O.rotation.set(s > 0 ? spin[i >> 1] : -spin[i >> 1], (s < 0 ? Math.PI : 0) - (i < 2 ? st * .40 : 0), 0); O.scale.set(kw, k, k); O.updateMatrix(); tyre?.setMatrixAt(i, O.matrix); rim.setMatrixAt(i, O.matrix);
-      const q = O.rotation.x; O.rotation.x = 0; O.updateMatrix(); if (cal) cal.setMatrixAt(i, O.matrix); O.rotation.x = q;
-      if (blur.visible) { const n = G.xo * kw - .012, ry = O.rotation.y; O.position.x += Math.cos(ry) * n; O.position.z -= Math.sin(ry) * n; O.scale.set(1, W.rim * k, W.rim * k); O.updateMatrix(); blur.setMatrixAt(i, O.matrix); }
+    wheels.forEach(([a, s], i) => { // each axle moves up and down with the road and tilts with it, whatever the body does
+      const k = a.R / W.R, kw = a.W / W.W, j = i & 2; O2.position.set(0, (a.y ?? a.R) + (travel[j] + travel[j + 1]) / 2, a.z); O2.rotation.z = Math.atan((travel[j] - travel[j + 1]) / (2 * a.x)); O2.updateMatrix(); O.position.set(a.x * s, 0, 0); O.rotation.set(s > 0 ? spin[i >> 1] : -spin[i >> 1], (s < 0 ? Math.PI : 0) - (i < 2 ? st * .40 : 0), 0); O.scale.set(kw, k, k); O.updateMatrix(); O.matrix.premultiply(O2.matrix); tyre?.setMatrixAt(i, O.matrix); rim.setMatrixAt(i, O.matrix);
+      const q = O.rotation.x; O.rotation.x = 0; O.updateMatrix(); O.matrix.premultiply(O2.matrix); if (cal) cal.setMatrixAt(i, O.matrix); O.rotation.x = q;
+      if (blur.visible) { const n = G.xo * kw - .012, ry = O.rotation.y; O.position.x += Math.cos(ry) * n; O.position.z -= Math.sin(ry) * n; O.scale.set(1, W.rim * k, W.rim * k); O.updateMatrix(); O.matrix.premultiply(O2.matrix); blur.setMatrixAt(i, O.matrix); }
     }); for (const m of [tyre, rim, cal, blur]) if (m) m.instanceMatrix.needsUpdate = true;
   };
   const far = low ? farCar(G.far, lit ? farS : null) : null, near = group.children.filter(o => o !== shadow); let isFar = false; if (far) group.add(far.mesh);
@@ -77,14 +82,16 @@ export function createCar(id, { color, finish = 'metallic', quality = 'high', po
     setSiren(on) { siren.on = !!on && lit; lights(); },
     /** colour of the light right now (a THREE.Color, the same object every time) with .k = strength 0..1. Black and 0 when off */
     sirenColor() { return siren.out; },
+    /** the four wheels (front left, front right, rear left, rear right; left = +x): where they stand [x, z], how far each is up or down on its spring, and the most it can move. cars/ride.js sets them */
+    contact, travel, wheelTravel,
     group, dims: def.dims, exhausts: def.exhausts.map(e => new THREE.Vector3(...e)), headlights: def.headlights.map(e => new THREE.Vector3(...e)), shadow, info: G.info,
     setColor(hex) { col.set(hex); paint(); far?.paint(col, G.liv && { sec: pm.userData.U.uSec.value, con: pm.userData.U.uCon.value, gold: pm.userData.U.uGold.value }); }, setFinish(f) { fin = f; paint(); },
     /** rivals far down the road are drawn as one simple mesh */
     get far() { return isFar; }, setFar(on) { if (!far || on === isFar) return; isFar = on; far.mesh.visible = on; for (const o of near) o.visible = !on; },
     update(dt, { speed = 0, steer = 0, brake = 0, boost = 0, night = 0, air = 0 } = {}) {
       dt = Math.min(.1, Math.max(0, dt || 0));
-      spin[0] = (spin[0] + speed * dt / A.f.R) % 6.28318; spin[1] = (spin[1] + speed * dt / A.r.R) % 6.28318; st += (steer - st) * (1 - Math.exp(-14 * dt)); brakeS += (r1(brake) - brakeS) * (1 - Math.exp(-22 * dt)); boostS += (r1(boost) - boostS) * (1 - Math.exp(-9 * dt));
-      bl = r1((Math.abs(speed) - 16) / 12); blur.visible = !isFar && bl > .01; bm.opacity = bl; U.uSpin.value = bl > .98 ? 1 : 0; const c = U.uCh.value; c[1] = 1.6; c[2] = 2.4 + 6.5 * brakeS + .5 * r1(night); c[3] = 2.0 + 1.6 * r1(night); c[4] = 0; c[5] = .03 + 7 * boostS; shadow.visible = air < .98; const gn = r1(night), ga = 1 - r1(air); glow.visible = !isFar && !low && ga > .02 && brakeS > .03; glow.material.uniforms.uA.value.setRGB(0, 0, 0); glow.material.uniforms.uB.value.setRGB(.5, .008, .01).multiplyScalar((brakeS * (.12 + .75 * gn)) * ga); if (siren.on) lights(); if (!isFar) place();
+      spin[0] = (spin[0] + speed * dt / roll2[0]) % 6.28318; spin[1] = (spin[1] + speed * dt / roll2[1]) % 6.28318; st += (steer - st) * (1 - Math.exp(-14 * dt)); brakeS += (r1(brake) - brakeS) * (1 - Math.exp(-22 * dt)); boostS += (r1(boost) - boostS) * (1 - Math.exp(-9 * dt));
+      bl = r1((Math.abs(speed) - 16) / 12); blur.visible = !isFar && bl > .01; bm.opacity = bl; U.uSpin.value = bl > .98 ? 1 : 0; const c = U.uCh.value; c[1] = 1.6; c[2] = 2.4 + 6.5 * brakeS + .5 * r1(night); c[3] = 2.0 + 1.6 * r1(night); c[4] = 0; c[5] = .03 + 7 * boostS; shadow.visible = air < .98; const gn = r1(night), ga = 1 - r1(air); glow.visible = !isFar && !low && ga > .02 && brakeS > .03; glow.material.uniforms.uA.value.setRGB(0, 0, 0); glow.material.uniforms.uB.value.setRGB(.5, .008, .01).multiplyScalar((brakeS * (.12 + .75 * gn)) * ga); if (siren.on) lights(); if (!isFar) place(); { const [a, b, c, d] = travel, z = A.f.z - A.r.z; shadow.rotation.set(-Math.atan((a + b - c - d) / 2 / z), 0, Math.atan((a - b) / A.f.x / 4 + (c - d) / A.r.x / 4), 'YXZ'); shadow.position.y = .014 + (c + d) / 2 - (a + b - c - d) / 2 * A.r.z / z; } // the contact shadow lies on the road too, not on the leaning body
     },
     dispose() { far?.dispose(); pm.dispose(); um.dispose(); bm.dispose(); glow.material.dispose(); for (const m of [tyre, rim, cal, blur]) m?.dispose(); group.removeFromParent(); }
   };

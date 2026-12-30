@@ -9,7 +9,7 @@ export default {
   axles: { f: { z: ZF, x: .83, R: RF, W: .29 }, r: { z: ZR, x: .815, R: RR, W: .34 } },
   wheel: { R: .35, W: .29, rim: .258, concave: .025, face: { ...MAT.darkAlloy, c: [.05, .05, .055], cc: 1 }, accent: { ...MAT.darkAlloy, c: [.17, .17, .18] }, lip: { c: CY, r: .3, m: .5, cc: 1 }, nut: { c: [0, .4, .8], r: .3, m: .7 }, caliper: [.0, .35, .7], disc: { ...MAT.disc, c: [.17, .165, .16], r: .45 }, band: { mat: { c: [.62, .64, .66], r: .7 }, r: [[.60, .70]] },
     spokes: [{ n: 10, f: t => [lerp(.055, .251, t), .24 * t, lerp(.034, .052, t), .004 * Math.sin(t * 3.1), .03] }] },
-  exhausts: [[.0, .56, -2.46]], headlights: [[.74, .56, 2.15], [-.74, .56, 2.15]],
+  exhausts: [[.0, .463, -2.45]], headlights: [[.74, .56, 2.15], [-.74, .56, 2.15]],
   make() {
     const w = curve([[-2.6, .91], [-2.1, .95], [-1.42, .985], [-.8, .965], [-.3, .945], [.3, .93], [.8, .94], [1.52, .98], [2.05, .955], [2.5, .87]]),
       hc = curve([[-2.6, .58], [-2.2, .62], [-1.6, .64], [-.9, .60], [-.2, .53], [.5, .47], [1.1, .43], [1.6, .405], [2.0, .36], [2.5, .275]]),
@@ -42,9 +42,10 @@ export default {
         // ---- side pod mouth, facing the airflow
         const si = poly([[.10, .545], [-.26, .56], [-.23, .375], [.12, .365]], .04); c.hole(p => Math.max(si(p[2], p[1]), .45 - p[0]), 'pod', { depth: .13, dir: [-.6, 0, -.8], floor: MAT.mesh });
         // ---- tail
-        const rp = poly([[-.1, .485], [.64, .485], [.86, .475], [.875, .665], [.81, .695], [.64, .615], [.50, .555], [-.1, .55]], .022); c.hole(p => Math.max(rp(p[0], p[1]), p[2] + 1.85), 'tail', { depth: .10, dir: [0, 0, 1], floor: MAT.mesh });
+        // the slot drops into a deep pocket in the middle; the exhaust sits inside it with clear space all round, its rim level with the bodywork
+        const rp = poly([[-.1, .372], [.075, .372], [.118, .405], [.150, .485], [.64, .485], [.86, .475], [.875, .665], [.81, .695], [.64, .615], [.50, .555], [-.1, .55]], .022); c.hole(p => Math.max(rp(p[0], p[1]), p[2] + 1.85), 'tail', { depth: .10, dir: [0, 0, 1], floor: MAT.mesh });
         for (const x of [.848, .795]) c.led('rear', [[x, .50], [x, .67]], { inset: .012, dir: [0, 0, 1], w: .021, h: .03, mat: MAT.tail, n: 8 }); c.led('rear', [[.745, .505], [.745, .61]], { inset: .03, dir: [0, 0, 1], w: .013, h: .02, mat: MAT.amber, n: 6 });
-        c.pipe(.0, .545, -2.54, .068, .20, { mat: MAT.ti });
+        c.pipe(.0, .463, -2.45, .072, .15, { mat: MAT.chrome, dir: [0, 0, -1], lip: .80 });
         // ---- spine fin
         parts.add(plate([[-.55, 1.03], [-1.0, 1.075], [-1.7, 1.10], [-2.24, 1.115], [-2.36, 1.09], [-2.33, .56], [-1.6, .70], [-1.0, .92]], -.010, .010, zy, .004), { ...MAT.piano, c: [.02, .02, .022] }); if (hi) for (const s of [1, -1]) parts.add(plate([[-1.35, 1.045], [-2.22, 1.075], [-2.24, 1.045], [-1.42, 1.015]], s * .0102, s * .0115, zy), { c: [.0, .5, .9], r: .3, cc: 1, e: [0, .35, .8], ch: 3 });
         // ---- wing: main plane + flap between endplates that stand on the pontoons, twin necks from above
@@ -57,7 +58,7 @@ export default {
         c.rail('side', [[1.06, .15], [.6, .15], [0, .15], [-.5, .15], [-1.0, .15]], (t, p) => { const o = lerp(.006, Math.max(.008, lerp(.955, .985, sstep(0, .2, t)) - p[0]), sstep(1, .86, t)); return [[-.03, .035], [Math.min(.02, o * .5), -.012], [o * .7, -.046], [o - .004, -.047], [o, -.055], [o - .004, -.066], [-.10, -.066]]; }, MAT.carbonLip, { n: 26, nl: 4 });
         c.under({ z0: 2.2, z1: -2.46, xs: [0, .4, .75, 1], xi: .56 });
         for (const x of hi ? [.0, .22, .46] : [.3]) { const top = []; for (let i = 0; i <= 6; i++) { const z = lerp(-1.66, -2.33, i / 6); top.push([z, (c.belly(x, z) ?? .3) + .008]); } parts.add(plate([...top, [-2.36, .235], [-2.32, .20], [-1.76, .102]], x - .006, x + .006, zy, .002), { ...MAT.black, c: [.05, .05, .053], r: .4 }, { mirror: x > 0, ao: .8 }); }
-        parts.add(box([0, .425, -2.44], [.07, .07, .06], .012), MAT.piano); parts.add(box([0, .425, -2.471], [.045, .045, .01], .004), MAT.tail);
+        parts.add(box([0, .338, -2.385], [.12, .036, .06], 0), MAT.piano); parts.add(box([0, .338, -2.416], [.095, .018, .01], 0), MAT.tail);
         // ---- race number on the nose and twin stripes
         const disc = (view, a, b, r, k, lift) => { const n = hi ? 28 : 10, R = hi ? 4 : 2, p = [], nn = [], t = [], at = (u, v) => { const s = proj(view, u, v); p.push(V.add(s.p, s.n, lift)); nn.push(s.n); }; at(a, b); for (let j = 1; j <= R; j++) for (let i = 0; i < n; i++) { const h = i / n * 6.2832; at(a + Math.cos(h) * r * j / R, b + Math.sin(h) * r * j / R); } for (let j = 0; j < R; j++) for (let i = 0; i < n; i++) { const k0 = (i + 1) % n, A = 1 + (j - 1) * n, B = 1 + j * n; if (!j) t.push([0, B + i, B + k0]); else t.push([A + i, B + i, B + k0], [A + i, B + k0, A + k0]); } for (const q of t) if (V.dot(V.cross(V.sub(p[q[1]], p[q[0]]), V.sub(p[q[2]], p[q[0]])), nn[q[0]]) < 0) q.reverse(); parts.add({ p, n: nn, t }, k); };
         if (!c.police) disc('top', 0, 1.62, .165, { c: [.012, .012, .014], r: .25, cc: 1 }, .004); if (!c.police) disc('top', 0, 1.62, .147, { c: [.8, .8, .8], r: .3, cc: 1 }, .006); if (!c.police) c.seam('top', [[-.06, 1.555], [.066, 1.555], [-.02, 1.71]], { w: .03, h: .009, mat: { ...MAT.piano, r: .4 }, ao: 1, smooth: false, mirror: false, n: 25 });
