@@ -75,3 +75,15 @@ Everything counts in nitrous bottles: the meter holds nine, and three make one b
 | Boost | uses 3 |
 
 Crashing by boosting or spinning both count, in all three games. Check that chained crashes don't turn into an endless boost, and that "I'll drive" can still be lost.
+
+## Visual QA pass (after everything above has shipped)
+Several agents, each with its own area, looking for anything that breaks the picture. Measure with a tool first, then confirm by eye.
+
+- **Cars on the road:** every vehicle, police versions included, on every track and quality level: wheels touch the ground, neither floating nor sinking, on flat road, slopes, banks, ramps, landings, in drifts and spins. Reported: Sandstomper seems to float while driving.
+- **Things inside other things:** signs in cliffs, trees in buildings, props in the road, scenery poking through walls and tunnels.
+- **Moving things:** birds, creatures, planes, trains, boats and crowds followed for a whole loop, checking for paths through solid objects.
+- **Cameras:** chase, finish, podium, garage and both split-screen halves never go inside anything.
+- **Surfaces:** flicker where two overlap, gaps, seams, things popping into view, shadows detached from what casts them.
+- **Every mode:** Race, Police, Outlaws, Fire, one player and two.
+
+Each finding gets a track, a place on the lap, a picture and a severity. Fix, then look again from the same spot. Checks that can be automated stay as tools, so new cars and tracks are covered too.
