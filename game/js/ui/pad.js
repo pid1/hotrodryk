@@ -1,5 +1,5 @@
 // Game controllers. Turns whatever the browser says about each pad into plain actions for a player: steer, spin, boost, siren, pause; move, choose, back.
-// It knows nothing about the race or the menus: the game calls poll() once a frame and listens. How to plug it in, and what each browser does: docs/controllers.md.
+// It knows nothing about the race or the menus: padplay.js calls poll() once a frame and listens. How it behaves, and what each browser does: docs/controllers.md.
 // Checked with pretend pads by tools/pad.mjs; look at a real one on js/ui/dev/pad.html.
 import { EASY } from './taps.js';
 
@@ -8,7 +8,7 @@ import { EASY } from './taps.js';
 export const BUTTONS = {
   a:     { at: 0,  race: 'boost',     menu: 'choose' },
   b:     { at: 1,                     menu: 'back' },
-  x:     { at: 2,  race: 'siren' },
+  x:     { at: 2,  race: 'siren',     menu: 'share' },
   lb:    { at: 4,  race: 'spinLeft' },
   rb:    { at: 5,  race: 'spinRight' },
   rt:    { at: 7,  race: 'boost' },
@@ -69,7 +69,7 @@ class Slot {
 /**
  * const pads = new Pads({ act(player, what, value), join(player, slot), leave(player, slot), easy(player) })
  *   act   'steer' -1..1 | 'spin' -1|1 | 'boost' | 'siren' | 'pause'      in a race
- *         'move' 'l'|'r'|'u'|'d' | 'choose' | 'back'                     in menus
+ *         'move' 'l'|'r'|'u'|'d' (then true if held) | 'choose' | 'back' | 'share' (one car or two)   in menus
  *   join  somebody pressed a button on a new pad. That press only says hello; it does nothing else      leave  a pad has gone
  *   easy  true while this player's car drives itself: slow double flicks count too
  * player is 0 or 1. With players = 1 every pad drives player 0.
@@ -95,6 +95,8 @@ export class Pads {
   set keyboard(s) { if (s === this._keys) return; this.release(); this._keys = s; const a = this.seats[s], b = this.seats[1 - s]; if (a && a.slot >= 0 && b.slot < 0) { const p = this.slots[a.slot]; a.slot = -1; a.id = ''; this._sit(p, 1 - s); if (this._players === 2) { this.last[s] = -1; this.last[1 - s] = p.index; } } }
   /** is a pad connected and playing for this player? */
   has(player) { for (const p of this.slots) if (p.live && p.joined && this._who(p) === player) return true; return false; }
+  /** is the button for this race action down right now? */
+  held(player, what) { for (const p of this.slots) if (p.live && p.joined && this._who(p) === player) for (let i = 0; i < NB; i++) if (p.now & 1 << i && race[i] === what) return true; return false; }
   /** whose letters to draw in the controls list: 'xbox', 'sony', 'nintendo', 'other', or '' without a pad */
   kind(player = 0) { return this.slots[this.last[player]]?.kind ?? ''; }
   /** this player has just used the keyboard or the screen, so losing the pad needn't pause */
@@ -171,7 +173,7 @@ export class Pads {
   }
   _menu(p, w, now) {
     const d = this._way(p); if (!d) { p.way = ''; p.wait = false; return; } if (p.wait) return;
-    if (d !== p.way) { p.way = d; p.next = now + MENU.FIRST; } else if (now < p.next) return; else p.next = now + MENU.NEXT; this.act(w, 'move', d);
+    const again = d === p.way; if (!again) { p.way = d; p.next = now + MENU.FIRST; } else if (now < p.next) return; else p.next = now + MENU.NEXT; this.act(w, 'move', d, again);
   }
 
   /** a short, gentle shake of the pad this player used last: 'boost', 'bump' or 'land'. False when it is off, too soon after the last one, or the browser or pad can't */
@@ -196,6 +198,7 @@ export function padIcon(name, kind = 'other') {
     case 'stick': return svg(`<circle cx="50" cy="54" r="26" fill="#4a5674"/><circle cx="50" cy="50" r="17" fill="${CREAM}"/>` + tri(HL) + tri(HR));
     case 'flick': return svg(cap(64, SUN) + `<path d="M12 8L30 20L12 32ZM38 8L56 20L38 32Z" fill="${CREAM}"/>`);
     case 'dpad': return svg(`<path d="M36 8H64V36H92V64H64V92H36V64H8V36H36Z" fill="${CREAM}"/><path d="M14 50L28 41V59ZM86 50L72 41V59Z" fill="${INK}" stroke="none"/>`);
+    case 'updown': return svg(`<path d="M36 8H64V36H92V64H64V92H36V64H8V36H36Z" fill="${CREAM}"/><path d="M50 14L41 28H59ZM50 86L41 72H59Z" fill="${INK}" stroke="none"/>`);
     case 'lb': return shoulder(false, false); case 'rb': return shoulder(true, false); case 'rt': return shoulder(true, true);
     case 'menu': return svg(`<circle cx="50" cy="50" r="38" fill="${CREAM}"/><path d="${kind === 'nintendo' ? 'M50 32V68M32 50H68' : 'M33 37H67M33 50H67M33 63H67'}" fill="none" stroke-width="8" stroke-linecap="round"/>`);
     default: return SPOT[name] ? face(name, kind) : '';
@@ -203,7 +206,7 @@ export function padIcon(name, kind = 'other') {
 }
 /** the rows of the controls list in ui.js, by their picture there: which pad pictures, and the words for a screen reader */
 export const PAD_CONTROLS = {
-  steer: [['stick', 'dpad'], 'The left stick or the D-pad'], whirl: [['flick', 'lb', 'rb'], 'Flick the stick twice, quickly, or a shoulder button'], fire: [['a', 'rt'], 'The bottom button or the right trigger'], siren: [['x'], 'The left one of the four buttons'],
+  steer: [['stick', 'dpad'], 'The left stick or the D-pad'], whirl: [['flick', 'lb', 'rb'], 'Flick the stick twice, quickly, or a shoulder button'], bottle: [['a', 'rt'], 'The bottom button or the right trigger'], siren: [['x'], 'The left one of the four buttons'],
   pause: [['menu'], 'The menu button'], move: [['stick', 'dpad'], 'The left stick or the D-pad'], tick: [['a'], 'The bottom button'], back: [['b'], 'The right one of the four buttons'],
 };
 /** ready to put in a row: <i>pictures</i> and hidden words */

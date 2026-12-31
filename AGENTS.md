@@ -96,7 +96,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Eight cars in these games, both players' included. Police: six bad guys, any catch counts for both, and each player has one of their own to chase. Outlaws: three police cars each.
 - "Drive for me" and "always wins" apply to both. Someone who presses nothing for 6 seconds is driven along, so a race never waits for somebody who left.
 - The one car / two cars button is on the menu (one press on GO is still one player) and on the pause screen: anybody can join or leave without losing the race. Whoever stays keeps
-  their car. Only screens wide enough to split, with a mouse or trackpad, show it: not phones or tablets.
+  their car. Only screens wide enough to split, with a mouse or trackpad or two controllers, show it: not phones or tablets by touch.
 - Each side has its own boost button in its outer corner; lap, place and bad guys are shared, top middle. On the start grid each side shows the keys that drive it, in its car's
   color, and they fade at GO.
 - Two views cost nearly twice as much, so two players get one quality step less than one would; already on Low, three quarters of the resolution. No slow motion for two. A car between a
@@ -104,6 +104,11 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Everything that belongs to a person is in `Player` (`race.js`), and every key, event and view carries a player number. A competitive game needs only another ending.
 - **Tracks:** a second view asks your `update()` again with `dt = 0`, or your own `look(t, player)`. Hide, light and simplify by the `player` you are given. Whatever remembers the last frame or
   runs on its own clock must leave that alone when `dt` is 0, or it fires twice, or never.
+
+**Controllers** ([docs/controllers.md](docs/controllers.md))
+- They do what the keys do, everywhere: a new screen or button has to work with stick, A and B too. In a one-player race they add nothing to the screen; key hints show the controller's buttons for whoever uses one.
+- First controller left, second right. With one controller and two players, the whole keyboard belongs to the other player. Losing the one in use pauses.
+- Rumble is short and gentle, for boosts and bumps only, with a switch in settings.
 
 **On screen during a race**
 - Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and on touch devices the steering arrows and the siren button
@@ -206,7 +211,7 @@ game/js/levels/<id>.js one track each, with its parts in levels/<id>/
 game/js/bottles.js         draws the boost meters over the finished picture; rules in ui/bottle.js, pictures in bottle_art.js
 game/js/flames.js, fx.js   boost fire; smoke, sparks, light trails
 game/js/lib/           shared: road, track math, sky, atmosphere, noise, post-processing, world setup and clean-up
-game/js/ui/            menus and race display (HTML/CSS/SVG)       game/js/audio.js   all music and sound
+game/js/ui/            menus, race display (HTML/CSS/SVG), controllers     game/js/audio.js   all music and sound
 tools/                 servers, tests, measuring and screenshot scripts; each has a usage line at the top
 game/img/              photos of the tracks for the menu and loading screen, taken by tools/cards.mjs
 docs/                  research notes for cars and tracks, hosting, the release checklist; docs/media/ is taken by tools/press.mjs
@@ -370,6 +375,7 @@ With `npm start` running:
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
 | The keyboard, or any button on any screen | `node tools/keys.mjs`: the whole game by key presses |
+| Controllers, or any button or hint | `node tools/padplay.mjs <url> [track] [part]`: the whole game with pretend controllers; `node tools/pad.mjs <url>` for `ui/pad.js` alone |
 | Anything two players see or do | `node tools/two.mjs <url> race <track>` (also `police`, `outlaw`): picker, both playing at once, joining, leaving, one trophy. `node tools/sim.mjs <track> all onlytwo`, `node tools/e2e.mjs 0 <url> race two`, `node tools/leak.mjs <url> <track> 4 all two` |
 | A car's wheels, `cars/ride.js`, a ramp or the road's shape | `node tools/ground.mjs <url> [tracks] [low,high] [cars]`: no tire more than 3 cm off the road standing, 6 cm moving |
 | How fast two views are | `node tools/split_time.mjs <track> race <url>`, alone; pictures: `node tools/split_shot.mjs` |

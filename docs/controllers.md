@@ -1,14 +1,16 @@
 # Controllers
 
-`game/js/ui/pad.js` reads game controllers and turns them into plain actions for a player. It is finished and tested on its own, but **not plugged into the game yet**: see [Plugging it in](#plugging-it-in).
+`game/js/ui/pad.js` reads game controllers and turns them into plain actions for a player. `padplay.js` plugs them into the game: see [How it is wired in](#how-it-is-wired-in).
+
+**It has not been tried with a real controller yet.** Everything so far was tested with pretend ones: see [Trying a real one](#trying-a-real-one).
 
 | | In a race | In menus |
 |---|---|---|
 | Left stick or D-pad | Steers | Moves the highlight; repeats when held |
-| A (the bottom button) | Boost | Choose |
+| A (the bottom button) | Boost; water or cup when you are the helper | Choose |
 | Right trigger | Boost | |
 | B (the right button) | | Back |
-| X (the left button) | Lights and siren | |
+| X (the left button) | Lights and siren; swaps seats when you are the helper in a shared car | One car or two, when two people choose in Police |
 | Shoulder buttons, or two quick flicks of the stick or D-pad | Spin | |
 | Menu | Pause | Back, so it also ends a pause |
 
@@ -61,95 +63,48 @@ Sources: Chrome [Mac](https://chromium.googlesource.com/chromium/src/+/main/devi
 
 **Rumble:** Chrome and Edge, and Safari on Mac. Not Firefox, iPhone or iPad ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad/vibrationActuator)). Nothing lasts over 200 ms, with a quarter-second rest after each. `pads.rumbling = false` turns it all off.
 
-**Sound:** browsers stay silent until the player does something. In Chrome a controller button counts. In WebKit's source only the moment the controller appears does. Hence the `gamepadconnected` line in `main.js` below.
+**Sound:** browsers stay silent until the player does something. In Chrome a controller button counts. In WebKit's source only the moment the controller appears does. Hence `gamepadconnected` in the list of events that start the sound in `main.js`.
 
 ## How it behaves
 
 - **Asleep without a controller:** after one look at the start it does nothing until the browser says one has appeared.
 - **The first press only says hello.** Browsers hide a controller until a button is pressed. That press gives the pad its seat and shows the highlight, and nothing else.
-- **Seats:** the first pad is player one, the second player two. In a one-player game every pad drives player one. `pads.keyboard = 0` keeps the first seat for the keyboard.
 - **Losing a pad:** the wheels straighten at once. If it isn't back in a quarter of a second, the race pauses, but only if it was the pad that player used last. It gets its old seat back without a press. Two identical pads are told apart by their place in the browser's list.
 - **Held buttons don't carry over** from a menu to the race or back.
 - **Spins:** a flick has to go from the middle to past three quarters in about 50 ms, twice. While the car drives itself slower ones count too.
 
-## Plugging it in
+## Who drives what
 
-Written for the two-player version, where `_fire('steer', x, n)`, `_boost(n)`, `_siren(n)`, `tapsOf[n]` and `two` exist. These lines were tried on a copy of it with pretend pads, except the `gamepadconnected` one for sound. Race rules need no change: `setSteer` already takes values between -1 and 1.
+| Connected | One player | Two players |
+|---|---|---|
+| No controller | Every key | A, D, W, S left; the arrows right |
+| One controller | The controller and every key | The controller is the **left** player. The **whole keyboard** is the right one |
+| Two controllers | Both, and every key | The first one to press a button is **left**, the second **right**. The keys work as without controllers |
 
-### `ui.js`
+- To swap sides, swap controllers. In a shared car, X swaps the jobs.
+- A controller nobody has touched since two-player was opened doesn't count, so one lying on the table takes no keys away. Its first press brings it in.
+- Unplugged, its player has the usual keys again. Plugged back in, it has its old seat.
+- The two-player button shows on wide screens with a mouse or trackpad, and also when two controllers are connected. A phone or tablet used by touch still doesn't show it.
 
-At the top:
-<!-- import -->
-```js
-import { Pads, padCell } from './pad.js';
-```
-In the constructor, right after `this._build(); this._bind();`:
-<!-- make -->
-```js
-this.padSteer = [0, 0]; this.pads = new Pads({ easy: () => this.settings.autodrive !== false, act: (n, what, v) => this._pad(n, what, v), join: n => { this._padOn(n); if (this.screen !== 'hud') this._keysOn(true); } }); this.pads.rumbling = this.settings.rumble;
-```
-Replace `_who` with these. With one pad, every key belongs to the other player:
-<!-- methods -->
-```js
-  _who(code) { if (!this.two) return 0; const a = this.pads.has(0), b = this.pads.has(1); return a !== b ? (a ? 1 : 0) : code.startsWith('Arrow') ? 1 : 0; }
-  /** once a frame, from main.js */
-  frame(now) { this.pads.players = this.two ? 2 : 1; this.pads.poll(now); }
-  /** the controls list shows pad buttons once a pad is used, keys again once a key is */
-  _padOn(n) { if (this.el.classList.contains('pad-on')) return; this.el.classList.add('pad-on'); for (const e of this.el.querySelectorAll('.cp')) e.innerHTML = padCell(e.dataset.row, this.pads.kind(n)); }
-  _padOff(n) { this.pads.elsewhere(n); this.el.classList.remove('pad-on'); }
-  /** player n did something on a controller */
-  _pad(n, what, v) {
-    this._padOn(n); if (what === 'steer') { this.padSteer[n] = v; return this._steer(); }
-    if (this.screen === 'hud') {
-      if (what === 'spin') this._fire('spin', v, n); else if (what === 'boost') { this._boost(n); setTimeout(() => this.d.sides[n].boost.classList.remove('down'), 150); }
-      else if (what === 'siren') this._siren(n); else if (what === 'pause') { this._keysOn(true); this._pause(); } return;
-    }
-    const scope = this._scope(); if (!scope) return; if (scope === this.d.pick && what === 'move') return v === 'l' || v === 'r' ? this._swap(n, v === 'l' ? -1 : 1) : this._repaint(n, v === 'u' ? -1 : 1);
-    const seen = this.keysOn, home = this._home(), at = scope.contains(document.activeElement) ? document.activeElement : home; this._keysOn(true);
-    if (what === 'move') this._move(at, v); else if (what === 'choose') { if (seen || at === home) at.click(); }
-    else if (what === 'back') { const to = scope === this.d.sheet ? 'close' : { pause: 'resume', custom: 'done', pick: 'one', results: 'home' }[this.screen]; if (to) this._act(to); else home.focus({ preventScroll: true }); }
-  }
-```
-At the end of `_show(n)`:
-<!-- show -->
-```js
-if (this.pads) this.pads.mode = n === 'hud' ? 'race' : n === 'loading' ? 'off' : 'menu';
-```
-Small changes:
+## How it is wired in
 
-| Where | Change |
+| File | What it does |
 |---|---|
-| `_steer()` | `const D = [0, 0];` becomes `const D = [...this.padSteer];` |
-| `keydown`, right after `const c = e.code;` | add `this._padOff(this._who(c));` |
-| `DEFAULTS` | add `rumble: true` |
-| the settings list, after Music | add `['rumble', 'Controller rumble', '']` |
-| `_set(k, v)` | add `if (k === 'rumble') this.pads.rumbling = v;` |
-| `controls()`, at the end of each row | add `<span class="cp" data-row="${i}"></span>` before `</li>` |
+| `game/js/ui/pad.js` | Reads the controllers and names what was pressed. Knows nothing about the game |
+| `game/js/ui/padplay.js` | Turns that into what the keys do: menus, race, picker, the hints on screen. Mixed into `UI` |
+| `game/js/ui/ui.js` | Starts it, stores the rumble switch, tells it which screen is up |
+| `game/js/main.js` | Calls `ui.frame(now)` once a frame, and shakes on the events listed in `FEEL` |
 
-### `ui.css`
-<!-- css -->
-```css
-.hr-ui .cp{display:none;gap:4px}.hr-ui.pad-on .cp{display:flex}.hr-ui.pad-on .controls>ul .ck,.hr-ui.pad-on .controls>ul .ct{display:none}.hr-ui .cp svg{display:block;width:32px}
-```
-
-### `main.js`
-
-| Where | Change |
-|---|---|
-| `tick(now)`, before anything that can return early | add `ui.frame(now);` |
-| after `ui` is made | add `addEventListener('gamepadconnected', () => audio.unlock());` |
-
-First line of `onEvent(n, d, m = 0)`:
-<!-- rumble -->
-```js
-  const feel = { boost: 'boost', land: 'land', bump: 'bump', smash: 'bump', catch: 'bump' }[n]; if (feel) ui.pads.rumble(m, feel);
-```
-
-Afterwards run `tools/keys.mjs`, `tools/pad.mjs` and the two-player tests, then add the new files to the lists in AGENTS.md and CONTRACT.md. The privacy page needs no change: nothing about a controller is stored or sent.
+- **Hints:** `ui.onPad[n]` is true while player n uses a controller. `_hints()` then draws its buttons in place of the keys: the settings list, the picker, and the few seconds on the start grid. In a one-player race nothing is added to the screen.
+- **A new key hint** needs nothing if it is a `kbd` inside `.who`, `.pcap` or an arrow of the picker. A new row in the controls list needs a line in `PAD_CONTROLS`.
+- **Holding A** sprays for as long as it is down when you are the helper in Fire (`pads.held`).
+- **The rumble switch** is in settings once a controller has been used, and is kept on the device with the others.
 
 ## Testing
 
-`node tools/pad.mjs <url of your own server>` uses pretend controllers in Chromium and WebKit. Accidental spins, over about 22 minutes of pretend driving each:
+`node tools/padplay.mjs <url of your own server> [track] [part]` plays the real game with pretend controllers: from the first screen to results and home, Police, Fire, two controllers, one controller and the keyboard, a shared car, a tablet with two controllers, and unplugging.
+
+`node tools/pad.mjs <url of your own server>` tests `pad.js` alone. It uses pretend controllers in Chromium and WebKit. Accidental spins, over about 22 minutes of pretend driving each:
 
 | Driver | You steer | Car drives itself |
 |---|---|---|

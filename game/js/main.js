@@ -39,7 +39,7 @@ function resize() { const [cw, ch] = size(); if (renderer.domElement.width !== c
 /** one view in the menu and for one player; two in the picker and for two players */
 function setViews(n) { if (views.length === n) return; views = n > 1 ? [main, new View(1)] : [main]; near = false; resize(); }
 addEventListener('resize', () => resize()); document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { if (mode === 'race' && !paused && race?.state === 'race' && !race.over && !race.player.finished) { paused = true; ui.showPause(); } audio.suspend(); } else if (!paused) audio.resume(); });
-for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { audio.unlock(); if (mode === 'menu') audio.playMusic('menu'); }, { capture: true });
+for (const e of ['pointerdown', 'keydown', 'gamepadconnected']) addEventListener(e, () => { audio.unlock(); if (mode === 'menu') audio.playMusic('menu'); }, { capture: true });
 
 const goOn = () => { paused = false; last = performance.now(); audio.resume(); };
 function toMenu() { ui.two = false; setViews(1); garage.quiet(audio); token++; busy = false; mode = 'menu'; clearRace(); if (pair) { pair = false; setTier(); } state = ui.choice; garage.set(state); world?.dispose(); world = null; audio.engine({ on: false, rpm: 0, load: 0, speed: 0, boost: 0 }); audio.pair(false); audio.skid(0); audio.wind(0); audio.playMusic('menu'); ui.showMenu(); }
@@ -108,9 +108,11 @@ function regroup() {
 function begin() { mode = 'race'; paused = false; cd = 3.9; cdN = 4; ui.fresh(); ui.showHUD(); ui.cue(5.2); audio.playMusic(world.level.music ?? world.level.id); last = performance.now(); }
 const _w = new THREE.Vector3(), _v = new THREE.Vector3();
 const say = (m, k) => { if (k === 'lap') ui.toast(m, k); }; // only lap banners: stunt, smash and boost words were distracting
+/** what a controller shakes for, and how (RUMBLE in ui/pad.js) */
+const FEEL = { boost: 'boost', land: 'land', bump: 'bump', smash: 'bump', shove: 'bump', touch: 'bump', catch: 'bump' };
 /** something happened to player m: their side shakes and flashes. Slow motion would hold up the other one, so two players have none */
 function onEvent(n, d, m = 0) {
-  const p = race.players[m].car, c = cars[m], V = views[m] ?? main, F0 = FP[m], v = _v.copy(F0.tan).multiplyScalar(p.v), slowly = s => { if (!race.two) slowT = s; }; crew?.event(n, d); _w.copy(c.group.position).y += .6;
+  const p = race.players[m].car, c = cars[m], V = views[m] ?? main, F0 = FP[m], v = _v.copy(F0.tan).multiplyScalar(p.v), slowly = s => { if (!race.two) slowT = s; }; crew?.event(n, d); if (FEEL[n]) ui.pads.rumble(race.crew?.seats > 1 ? race.crew.driver : m, FEEL[n]); _w.copy(c.group.position).y += .6;
   if (n === 'boost') { audio.sfx('boost'); V.shake = .5; V.flash = .16; V.flashC = '#ffd9a0'; fx.burst(_w.clone().addScaledVector(F0.tan, -2.4), v, 26); }
   else if (n === 'spin') { audio.sfx('spin'); if (!calm.matches) jolt(V, .15); fx.ring(_w.setY(_w.y - .4), v, F0.right, F0.tan, calm.matches); }
   else if (n === 'jump') { audio.sfx('ramp'); if (d > 1.3) say('BIG AIR!', 'air'); } else if (n === 'stuntStart') { audio.sfx('whoosh'); slowly(.55); } else if (n === 'land') { audio.sfx('land'); V.shake = Math.min(.9, .35 + d.air * .3); fx.burst(_w.setY(_w.y - .5), v, 22, world.level.dust ? 'dust' : 'smoke'); if (p.vyLand < -12) fx.burst(_w, v, 20); }
@@ -190,7 +192,7 @@ function drawBoth(dt, rdt, draw) {
 }
 let camS, last = performance.now(), jsMs = 0, probe = null; const player = main.player;
 function tick(now) {
-  requestAnimationFrame(tick); const rdt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; if (paused && stale && mode === 'race' && world) { stale = false; post.rp.scene = scene; post.rp.camera = camera; views.length > 1 ? drawBoth(0, 0, true) : post.render(0); meters.draw(0, race.crew?.seats ?? views.length); } if (paused || mode === 'loading') return; stale = false; adapt(rdt); const j = performance.now(); probe?.begin(); renderer.info.reset(); frame(rdt); const ms = performance.now() - j; probe?.end(ms); jsMs += (ms - jsMs) * .05;
+  requestAnimationFrame(tick); ui.frame(now); const rdt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; if (paused && stale && mode === 'race' && world) { stale = false; post.rp.scene = scene; post.rp.camera = camera; views.length > 1 ? drawBoth(0, 0, true) : post.render(0); meters.draw(0, race.crew?.seats ?? views.length); } if (paused || mode === 'loading') return; stale = false; adapt(rdt); const j = performance.now(); probe?.begin(); renderer.info.reset(); frame(rdt); const ms = performance.now() - j; probe?.end(ms); jsMs += (ms - jsMs) * .05;
 }
 function frame(rdt, draw = true) {
   t += rdt; if (mode === 'menu') { const duo = views.length > 1; garage.update(rdt, duo ? views[0].w / views[0].h : innerWidth / innerHeight, duo); if (draw && garage.car) { post.rp.scene = garage.scene; post.rp.camera = garage.cam; post.setGrade({ exposure: 1, contrast: 1.08, vignette: .45, bloom: { strength: .22, radius: .7, threshold: 1.4 } }); post.speedBlur = 0; post.flash('#fff', 0); if (duo) views.forEach((v, n) => { garage.look(n); post.render(n ? 0 : rdt, v); }); else post.render(rdt); } return; }
