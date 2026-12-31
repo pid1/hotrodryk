@@ -13,7 +13,7 @@ export async function build(ctx) {
   const gm = groundMaterial(bake, T, low), sky = heavens(root, low || mid); await terrain(land, root, gm, low, mid, pause); await step(.7, 'Filling the rivers'); const vg = verge(land, root, gm, low, mid); roadSkin(road, land, bake, T, low); mergeRoad(road); waters(land, root, bake, T, low, time); await pause(); bake.finish(); await step(.76, 'Tuning the tuba');
   const act = await show(S, root, { at, noise: T.nz, low, mid, pause, mv, uDog });
   const info = {
-    sunDir: SUN, sunColor: 0xfff0d8, sunIntensity: 5.2, shadowRadius: 75, hemi: [0xa8c8f0, 0x9fae70, 1], envObjects: [sky], envIntensity: 1.1,
+    keepClear: S.spots.map(p => [p.x, p.z]), sunDir: SUN, sunColor: 0xfff0d8, sunIntensity: 5.2, shadowRadius: 75, hemi: [0xa8c8f0, 0x9fae70, 1], envObjects: [sky], envIntensity: 1.1,
     atmosphere: { color: 0xa9c8e6, density: .0003, sunColor: 0xffe8c0, sunGlow: .5, falloff: .004, baseHeight: 0, sunPower: 8 },
     grade: { exposure: 1, contrast: 1.05, saturation: 1.05, lift: 0x202838, vignette: .2, ao: .85, shafts: .25, shaftColor: 0xfff0d0, bloom: { strength: .22, radius: .6, threshold: 1.25 } },
     dispose() { for (const k in T) T[k].userData?.free?.(); },

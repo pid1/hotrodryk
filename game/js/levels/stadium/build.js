@@ -20,5 +20,5 @@ export async function build({ root, track, road, ramps, quality, ultra, onProgre
   let race = null; const info = { sunDir: new THREE.Vector3(.42, .8, .43).normalize(), sunColor: 0xfff0dc, sunIntensity: 1.9, shadows: false, hemi: [0xb0b4f0, 0xb07a58, 2.2], envObjects: [env], envIntensity: .95, atmosphere: { color: 0x2c1c44, density: .0007, sunColor: 0x5a4058, sunGlow: .4, sunPower: 4, falloff: .004 }, grade: { exposure: 1.08, contrast: 1.05, saturation: 1.12, vignette: .24, ao: 0, shafts: 0, bloom: { strength: .32, threshold: 1 } },
     obstacles() { race = this; return EMPTY; },
     update(dt, t, player) { time.value = t; const pl = player?.track ? player : null; doCull(pl); show.update(Math.min(dt, .1), t, pl, race?.cars, info); } };
-  info.stats = { people: crowd.people, cards: crowd.n }; return info;
+  info.stats = { people: crowd.people, cards: crowd.n }; info.keepClear = [...crowd.near, ...E.jets.map(j => [j.p[0], j.p[2], 4])]; return info;
 }

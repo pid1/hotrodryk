@@ -6,7 +6,7 @@ import { CrewKit } from './kit.js'; import { Water } from './water.js'; import {
 /** the ring takes the color of whoever aims: the left player's, the right player's. On its own it is orange */
 const RING = [[1, .55, 0], [.02, .55, 1]], V = () => new THREE.Vector3();
 /** from places.js; a track that isn't in it yet is searched, once, which takes a second or two. After changing the roadside of a track, run tools/fires.mjs */
-export const findPlaces = world => lineUp(world, { count: FIRES, gap: 90 }), firePlaces = world => world.firePlaces ??= PLACES[world.level.id] ? atPlaces(world, PLACES[world.level.id]) : findPlaces(world);
+export const findPlaces = (world, check) => lineUp(world, { count: FIRES, gap: 90, check }), firePlaces = world => world.firePlaces ??= PLACES[world.level.id] ? atPlaces(world, PLACES[world.level.id]) : findPlaces(world);
 export class CrewStage {
   constructor({ scene, world, race, cars, audio, quality, night }) {
     Object.assign(this, { race, cars, audio, vel: V(), at: V() }); const set = TRACK_FIRES[world.level.id] ?? { props: ['hay'], water: 'water' }; this.f = { pos: V(), tan: V(), right: V(), up: V() };

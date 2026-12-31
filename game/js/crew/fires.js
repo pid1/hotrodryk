@@ -25,27 +25,31 @@ const DOUBLE = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 export function roadside(world, s, side = 1, kind = 'hay', size = 1, { search = world.track.length / 2, ...o } = {}) { for (let k = 0; k <= search; k += k < 60 ? 6 : 20) for (const g of k ? [k, -k] : [0]) { const at = world.track.wrap(s + g), p = spotAt(world, at, side, kind, size, o); if (p) return Object.assign(p, { s: at }); } return null; }
 /** stretches of road that stay free of fires: [from m, to m, side (-1 left, 1 right, none = both)]. A fire is never a danger to anybody, and never beside something people care about */
 const KEEP_CLEAR = {
-  germany: [[270, 430]], // Omi and Opi's bench
-  america: [[60, 450], [720, 980]], // the flags, the monument and the White House
-  stadium: [[1290, 1500, 1], [1540, 1800, -1], [1800, 2090]], // the crowd along the fairground
+  germany: [[270, 430], [3240, 3280, 1]], // Omi and Opi's bench; a phone post
+  america: [[60, 450], [670, 980], [2600, 2990, 1]], // the flags, the monument, the big puppy and the White House; the launch pad and its cloud
+  stadium: [[0, 240, -1], [1290, 1500, 1], [1540, 1800, -1], [1800, 2090], [2990, 3160], [3340, 3570, -1]], // the crowd along the fairground; the wall of show fire, and the row of it at the start
+  reef: [[0, 310], [1560, 1770], [3250, 3570]], // the piers and the wreck
+  snow: [[430, 880, -1]], // where the huskies run
 };
+/** and this far (m) from anybody who stands by the road: a track lists them in `info.keepClear`, [[x, z], ...], with its flags; and [x, z, m] for show fire and the like, which may be closer */
+const SHY = 7;
 /** a lap of fires, ready for Fires.add: `count` of them evenly from `from` to `to` (m along the track; the whole lap less the start by default), never closer than `gap`. Returns fewer if the track has no more room */
-export function lineUp(world, { count = 12, kinds = TRACK_FIRES[world.level?.id]?.props.slice(0, 3) ?? ['hay'], sizes = [1.35, 1.7, 1.1], from = 120, to = world.track.length - 60, gap = 45 } = {}) {
-  const clear = (KEEP_CLEAR[world.level?.id] ?? []), free = (s, side) => !clear.some(([a, b, w]) => s > a && s < b && (!w || w === side)), spot = (s, side, kind, size) => { if (!free(s, side)) side = -side; const p = free(s, side) && spotAt(world, s, side, kind, size); return p && free(s, p.side) ? p : null; };
+export function lineUp(world, { count = 12, kinds = TRACK_FIRES[world.level?.id]?.props.slice(0, 3) ?? ['hay'], sizes = [1.35, 1.7, 1.1], from = 120, to = world.track.length - 60, gap = 45, check = null } = {}) { // check(place, kind, size) -> false: not there. tools/fires.mjs looks at what is really drawn, which rays can't see (waving, copied and moving things)
+  const clear = (KEEP_CLEAR[world.level?.id] ?? []), free = (s, side) => !clear.some(([a, b, w]) => s > a && s < b && (!w || w === side)), spot = (s, side, kind, size) => { if (!free(s, side)) side = -side; const p = free(s, side) && spotAt(world, s, side, kind, size, { ok: ok(s, kind, size) }); return p && free(s, p.side) ? p : null; }, folk = world.info?.keepClear ?? [], ok = (s, kind, size) => (p, side) => free(s, side) && !folk.some(q => Math.hypot(q[0] - p.pos.x, q[1] - p.pos.z) < (q[2] ?? SHY) + PROPS[kind].r * size) && (!check || check({ ...p, s }, PROPS[kind], size));
   const out = [], step = (to - from) / count, W = world.track.length, far = (s, g = gap) => out.every(o => { const d = Math.abs(o.s - s); return Math.min(d, W - d) >= g; }); for (let i = 0; i < count; i++) { const kind = kinds[i % kinds.length], size = sizes[i % sizes.length], mid = from + (i + .5) * step; for (let k = 0, done = false; k <= step && !done; k += k < 48 ? 8 : 16) for (const g of k ? [k, -k] : [0]) { const s = mid + g; if (s < from || s > to || !far(s)) continue; const p = spot(s, i % 2 ? -1 : 1, kind, size); if (p) { out.push({ kind, size, s, ...p }); done = true; break; } } }
   for (const g of [3.2, 2, 1]) for (let s = from, i = out.length; out.length < count && s < to; s += 16) if (far(s, gap * g)) { const kind = kinds[i % kinds.length], size = sizes[i % sizes.length], p = spot(s, i % 2 ? -1 : 1, kind, size); if (p) { out.push({ kind, size, s, ...p }); i++; } } // a slot without room (a long tunnel, say): make it up elsewhere, in the widest gaps first
   return out.sort((a, b) => a.s - b.s);
 }
 /** places found earlier (places.js, written by tools/fires.mjs): searching takes a second or more. list = [[s, d, how far above the road's own plane, kind, size], ...] */
 export const atPlaces = (world, list) => list.map(([s, d, up, kind, size]) => { const p = world.track.at(s, d, 0), f = world.track.frame(s), side = Math.sign(d); return { kind, size, s, d, side, pos: p.setY(p.y + up), yaw: Math.atan2(-f.tan.x - f.right.x * side * .75, -f.tan.z - f.right.z * side * .75) }; });
-function spotAt(world, s, side, kind, size, { yaw = null, float = TRACK_FIRES[world.level?.id]?.float } = {}) {
+function spotAt(world, s, side, kind, size, { yaw = null, float = TRACK_FIRES[world.level?.id]?.float, ok = null } = {}) {
   const T = world.track, r = PROPS[kind].r * size, turn = (f, sd) => yaw ?? Math.atan2(-f.tan.x - f.right.x * sd * .75, -f.tan.z - f.right.z * sd * .75); if (float) { const d = side * (T.width / 2 + r + float), f = T.frame(s); return { pos: T.at(s, d, .1), yaw: turn(f, side), side, d }; } // nothing to stand on: it hovers
   const R = new THREE.Raycaster(), D = V().set(0, -1, 0), f = T.frame(s), o = V(), skip = m => m.isPoints || m.isSprite || (m.material?.transparent && !m.material.depthWrite), [floor, walls] = nearby(world.root, f.pos, 26, skip);
   const down = (x, z, y) => { R.set(o.set(x, y + 9, z), D); R.far = 16; const h = R.intersectObject(floor, false); return h.length ? h[0].point.y - y : -99; };
   // it must be seen from the road, not stand behind a tunnel wall or a house: look from the middle of the road, beside it and a little before
   const hits = (a, b, short) => { R.set(o.copy(a), V().copy(b).sub(a)); R.far = R.ray.direction.length() - short; R.ray.direction.normalize(); return R.intersectObject(floor, false).length || R.intersectObject(walls, false).length; };
   const seen = p => { const from = V(), to = V(), c = V().copy(p).setY(p.y + 2.6); for (const back of [0, 14, 24]) if (hits(T.at(s - back, 0, 2.6, from), c, .2)) return false; for (let a = 0; a < 6; a++) for (const h of [1.6, 3.4]) if (hits(c.setY(p.y + h), to.set(c.x + Math.cos(a * 1.05) * r, c.y, c.z + Math.sin(a * 1.05) * r), 0)) return false; return true; }; // and the flames have air on every side of them
-  for (const sd of [side, -side]) for (const out of [.5, 1.6, 3, 4.6, 6.5]) { const d = sd * (T.width / 2 + r * .85 + out), p = T.at(s, d, 0); let lo = 9, hi = -9; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const h = down(p.x + f.right.x * a * r * .8 + f.tan.x * b * r * .8, p.z + f.right.z * a * r * .8 + f.tan.z * b * r * .8, p.y); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (lo > -1.5 && hi < .9 && hi - lo < .75 && seen(p)) return { pos: p.setY(p.y + (hi * .7 + lo * .3)), yaw: turn(f, sd), side: sd, d }; }
+  for (const sd of [side, -side]) for (const out of [.5, 1.6, 3, 4.6, 6.5, 8.5]) { const d = sd * (T.width / 2 + r * .85 + out), p = T.at(s, d, 0); let lo = 9, hi = -9; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const h = down(p.x + f.right.x * a * r * .8 + f.tan.x * b * r * .8, p.z + f.right.z * a * r * .8 + f.tan.z * b * r * .8, p.y); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (lo > -1.5 && hi < .9 && hi - lo < .75 && seen(p)) { const q = { pos: p.setY(p.y + (hi * .7 + lo * .3)), yaw: turn(f, sd), side: sd, d }; if (!ok || ok(q, sd)) return q; } }
   return null;
 }
 export class Fires {

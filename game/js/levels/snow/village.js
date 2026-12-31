@@ -62,7 +62,7 @@ export class Village {
 export function poles(kit, root, mat, lamps, low) {
   const T = kit.track, L = T.length, g = kit.loose(k => { const n = low ? 4 : 6; k.lathe(0, 0, n, [[.07, -.5], [.07, 1.25]], k.flat([.95, .30, .03], 0)); k.lathe(0, 0, n, [[.075, 1.25], [.075, 1.6]], k.glow([1, .75, .35], .42)); k.lathe(0, 0, n, [[.07, 1.6], [.065, 2.25]], k.flat([.95, .30, .03], 0)); k.lathe(0, 0, n, [[.11, 2.22], [.12, 2.32], [.01, 2.42]], k.flat([.86, .9, .96])); }), it = [], o = [0, 0, 0];
   const st = low ? 24 : 15; for (let s = 6; s < L - 6; s += st) for (const d of [-9.35, 9.35]) { const f = s / L; if (f > Z.cave0 - .003 && f < Z.cave1 + .003) continue; const p = T.at(s, d, .25), fr = T.frame(s); lamps.at(p.x, p.y + 1, p.z, 0, .5, 0, o); it.push({ s, m: mat4(p.x, p.y, p.z, Math.atan2(fr.tan.x, fr.tan.z)), l: [...o, 1] }); }
-  const b = new Belt(T, g, mat, it, { ahead: low ? 330 : 520, behind: 12, name: 'poles' }); root.add(b.mesh); return b;
+  const b = new Belt(T, g, mat, it, { ahead: low ? 330 : 520, behind: 12, name: 'poles' }); root.add(b.mesh); b.near = it.map(q => [q.m.elements[12], q.m.elements[14], .8]); return b;
 }
 /** red arrow boards on the outside of tight bends, log piles, fences, signposts */
 export function roadside(V) {

@@ -9,7 +9,7 @@ const vec3 MX[10]=vec3[10](vec3(.82,.80,.76),vec3(.60,.62,.66),vec3(.06,.07,.10)
 const vec3 XT[5]=vec3[5](vec3(1.,.72,.03),vec3(.95,.08,.05),vec3(.05,.45,1.),vec3(.95,.95,.92),vec3(.35,.95,.10));
 float h1(float n){ return fract(sin(n*127.1+3.7)*43758.547); }`;
 export class Crowd {
-  constructor(S, low, mid) { this.S = S; this.low = low; this.mid = mid; this.ch = new Map(); this.R = rng(404); this.o = [0, 0, 0]; this.seats = []; this.n = 0; this.people = 0; }
+  constructor(S, low, mid) { this.S = S; this.low = low; this.mid = mid; this.ch = new Map(); this.R = rng(404); this.o = [0, 0, 0]; this.seats = []; this.n = 0; this.people = 0; this.near = []; }
   /** a card of `n` people: centre x,y,z, facing angle, along = metres round the bowl (-1 outside) */
   card(key, x, y, z, ang, n, along, hue, lift = 1, card = -1, row = 0) { const c = this.ch.get(key) ?? this.ch.set(key, { P: [], Q: [], T: [] }).get(key); this.S.at(x, y + 1.2, z, Math.sin(ang) * .6, .7, Math.cos(ang) * .6, this.o); const l = (this.o[0] + this.o[1] + this.o[2]) / 3 * lift; c.P.push(x, y, z, ang); c.Q.push(this.R() * 91, n, along, hue); c.T.push(enc(this.o[0] * .55 + l * .45), enc(this.o[1] * .55 + l * .45), enc(this.o[2] * .55 + l * .45), 255); (c.K ??= []).push(card, row); this.n++; this.people += n; }
   stands() {
@@ -20,7 +20,7 @@ export class Crowd {
         const cnt = Math.max(1, Math.round(np / nc)), along = b.p.u + a, isCard = up && b.pi === 1, col = isCard ? (1 - (a / arcLen)) * CARDS.w : -1; this.card(low ? key : key + up, x, y, z, Math.atan2(-nx, -nz), cnt, along, hue, (up ? .95 : .92) * (1 - .25 * r / T.n) * (.92 + R() * .12), col, r); if (R() < .05) this.seats.push([x - nx * .3, y + 1.75, z - nz * .3]); } } }
   }
   /** a loose group standing on open ground */
-  group(x, y, z, ang, n, hue) { this.card('g' + (this.low ? (z > 100 ? 1 : 0) : Math.floor((x + 1200) / 320)), x, y, z, ang, n, -1, hue, 1.12); }
+  group(x, y, z, ang, n, hue) { this.near.push([x, z]); this.card('g' + (this.low ? (z > 100 ? 1 : 0) : Math.floor((x + 1200) / 320)), x, y, z, ang, n, -1, hue, 1.12); }
   build(root, tex, cards, time, hero) {
     const { low } = this, mat = this.mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, alphaToCoverage: true, uniforms: { ...fogUniforms(), tF: { value: tex }, tK: { value: cards }, uTime: time, uHero: hero, uWave: { value: 0 }, uCheer: { value: .3 }, uCard: { value: new THREE.Vector2(0, 0) } }, vertexShader: `attribute vec4 iP,iQ,iL; attribute vec2 iK; varying vec2 vU; varying vec4 vQ,vX; varying vec3 vL; uniform vec4 uHero; uniform float uTime,uWave;
 #include <fog_pars_vertex>
