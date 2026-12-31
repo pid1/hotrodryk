@@ -117,16 +117,20 @@ If something private does get in, stop and tell the maintainer straight away. Do
   with one or two bottles holds calm amber fire; the third makes its rings white-hot and its fire roar: count the glowing rings to count the boosts. A boost
   burns three bottles' worth down in **blue** from the very top, leaving empty glass. Bottles fly in from where they were earned (`ui.gain`): one from the road, three for a trick. No numbers or words.
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
-- Arrows appear only on touch devices. Wide screen: level with each other at the left and right edges, at mid height or higher, so the right one
-  stays above the bottle; on a very low screen it sits beside the bottle. Upright: one row at the
-  bottom, left arrow, boost, right arrow.
+- Arrows appear only on touch devices. Wide screen: level with each other at the left and right edges, as low as the bottle in the right corner allows (a thumb resting in the
+  corner has to reach both). On a sideways phone the bottle is a little smaller to make that possible. Upright: one row at the bottom, left arrow, boost, right arrow; the siren and
+  water buttons sit just above the arrows.
 - Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
   "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
   is used. The menu starts on GO, pause on Keep racing, results on Next track.
 - Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The menu keeps the car, the four games, the tracks and GO. Each car
   remembers its own look.
 - Upright and wide are both fully supported. Never ask the player to rotate the device.
-- Controls are for small fingers: 72 px minimum for main controls, 44 px for paint swatches. Icons before words; he may not read yet.
+- Controls are for small fingers: 72 px minimum for main controls (GO, the games, everything pressed in a race), 48 px for all others, 8 px or more between neighbours, 16 px from the
+  left and right edges, and nothing under a notch or home bar. `tools/touch.mjs` measures all of it. Icons before words; he may not read yet.
+- **Phones and tablets have their own layout** (`.hand` at the end of `ui.css`; a computer never gets it). Upright: who drives and settings beside the title, the car, one row with
+  everything about the car (arrows, customizer), the games, the tracks, GO. Phone on its side: car and tracks on the left, who drives, the games in two rows of two and GO in a column under
+  the right thumb. When the page is very short the kinds of car are only in the customizer. The games, the tracks and GO are never folded away.
 
 **Cars**
 - Each is a clear, different category with a silhouette a child can name. All cars share the same colors and finishes.
@@ -369,7 +373,8 @@ With `npm start` running:
 | Fire, or one car with two jobs | `node tools/crewsim.mjs <track> fire` and `police`; `node tools/crewplay.mjs <url> <track>` plays both with real keys and touch; `node tools/leak.mjs <url> <track>` |
 | The side of a road, or a new track | `node tools/fires.mjs <url> <track>` and look at the pictures |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`, `fire`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
-| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
+| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640`, and `node tools/touch.mjs <url> phones`, then `tablets`: every screen on twelve sizes with notch and home bar, and several fingers at once |
+| A layout for phones | `node tools/samelook.mjs <url before> <url after>`: the computer's menu is the same to the pixel |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |

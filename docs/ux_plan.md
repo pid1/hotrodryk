@@ -15,9 +15,16 @@ The whole game works with the arrow keys and Enter. `node tools/keys.mjs` plays 
 - **In a race** Enter pauses, so it no longer boosts. A key held since the menu, or a second press within 0.6 seconds, is ignored.
 - **A list of controls** is in the settings sheet, with the touch buttons on touch devices. No remapping yet.
 
-## 2. Touch
-- Every button within easy reach of a thumb, on real phones.
-- Probably a separate phone layout that collapses parts of the menu.
+## 2. Touch (built)
+Phones and tablets have their own layout; computers are unchanged. The rules are in AGENTS.md under "On screen during a race"; `node tools/touch.mjs` checks them.
+- **Upright menu:** the title shares its row with "who drives" and settings, and the car's arrows and customizer sit in one row under the car, so nothing covers the car and it is
+  drawn larger. When the browser's bars leave little height, the kinds of car move into the customizer; the arrows still go through every car.
+- **Phone on its side:** two parts. The car, its arrows and the tracks on the left; who drives, the four games and GO in a column under the right thumb.
+- **Customizer:** colors, finishes and the police version are all on one screen, 48 px or more each.
+- **Race:** arrows larger when upright, and lower on a sideways phone, just above a slightly smaller bottle. The list of flames is one row on a sideways phone.
+- **Pause and results:** upright, the big button is in the lower half with Home and Again side by side under it. They used to run into the gear and the podium on short phones.
+- **Settings:** the list of controls shows keys only after somebody uses a keyboard.
+- **Still to check on a real phone:** reach with a small hand, the swipe-from-the-edge gestures, and the browser's bars coming and going.
 
 ## Idea to explore: a car configurator
 Now that cars have their own row of kinds, paint and finish could move into the car picker as a small configurator, which would free space on the main menu. Built: see the car customizer below.
