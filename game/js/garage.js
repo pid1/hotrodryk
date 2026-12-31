@@ -41,6 +41,9 @@ export class Garage {
     const { aspect, duo, cam } = this, close = this.close?.() ? 1 : 0, wide = aspect > 1 || duo, d = duo ? Math.max(9.6, 11.4 / aspect) : aspect > 1 ? 9.1 + Math.max(0, 1.7 - aspect) * 4 : 20; cam.aspect = aspect; cam.position.set(Math.sin(this.t * .1) * .5, 1.75 + T * .7, d * (1 + T * .36) * (1 - this.zoom * (aspect > 1 ? .05 : .04))); cam.lookAt(0, (wide ? .02 : 0) + T * .42, 0); // step back for tall trucks
     if (duo) cam.setViewOffset(100, 100, 0, 7, 100, 100); // a little above the middle, over the paints
     else if ((aspect < 1 || close) && this.stage) { const S = this.stage(), H = innerHeight; if (H > 0) cam.setViewOffset(innerWidth, H, 0, Math.round(H * .5 - (S.y + S.h * (close && aspect > 1 ? .64 : .56))), innerWidth, H); } else if (cam.view?.enabled) cam.clearViewOffset(); // upright: centre the car in the gap above the buttons
+    const S = !duo && this.stage?.(), H = innerHeight; if (S?.fit && H > 0) { // phones and tablets: as big as the gap between the buttons allows, and in the middle of it. px = pixels per meter
+      const px = Math.min(S.w * .97 / 4.7, S.h * .92 / (1.85 + T * .2)), far = 1 + T * .36, D = H / (2 * Math.tan(cam.fov * Math.PI / 360) * px) * far; cam.position.set(Math.sin(this.t * .1) * .5, 1.75 + T * .7, D); cam.lookAt(0, T * .42, 0); cam.setViewOffset(innerWidth, H, Math.round(innerWidth / 2 - (S.x + S.w / 2)), Math.round(H / 2 - (S.y + S.h / 2) - px / far * (.6 + T * .08)), innerWidth, H);
+    }
     cam.aspect = aspect; cam.updateProjectionMatrix();
   }
 }

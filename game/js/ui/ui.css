@@ -325,3 +325,74 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 @media (max-aspect-ratio:1/1){.hr-ui .hud[data-mode=fire] .left i{width:clamp(26px,7vw,48px);height:clamp(26px,7vw,48px)}.hr-ui.touch-on .solo[data-mode=fire] .n0 .tool{width:clamp(76px,19vw,120px);height:clamp(76px,19vw,120px);right:calc(var(--sr) + 4vw);bottom:calc(var(--sb) + 26px + clamp(132px,38vw,220px))}}
 .hr-ui.can2 .modes{gap:calc(15*var(--u));padding-right:calc(222*var(--u))}.hr-ui.can2 .mode{width:calc(168*var(--u))} /* four games and one-or-two cars in one row */
 @media (max-height:340px){.hr-ui .hud[data-mode=fire] .left{grid-template-columns:repeat(12,auto)}} /* one row, clear of the arrow */
+/* ==== phones and tablets (.hand = the main pointer is a finger). Nothing here applies to a computer. Checked by tools/touch.mjs ====
+   Every control is 48px or more, the main ones 72px, 8px or more apart, 16px from the sides (a swipe from there means "back"), and clear of notch and home bar. */
+.hr-ui.hand{--sl:max(16px,env(safe-area-inset-left));--sr:max(16px,env(safe-area-inset-right));--st:max(8px,env(safe-area-inset-top));--sb:max(10px,env(safe-area-inset-bottom));--db:max(22px,env(safe-area-inset-bottom)) /* under GO, whose thick edge hangs below it */;--gs:clamp(52px,7.4vh,76px);--gw:var(--gs);--kg:10px}
+.hr-ui.hand :is(.gear,.gear2,.pausebtn){width:var(--gs);height:var(--gs);padding:0;display:grid;place-items:center;opacity:.9}.hr-ui.hand :is(.gear,.pausebtn) svg{width:52%}
+.hr-ui.hand .sheet{padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.hr-ui.hand .seg button{min-height:48px;min-width:48px;display:grid;place-items:center}.hr-ui.hand .field input{height:48px}.hr-ui.hand .set{min-height:62px;padding:6px 0}
+.hr-ui.hand:not(.keys) :is(.ck,.keyonly){display:none} /* keys only when somebody uses some */
+.hr-ui.hand .rows{overscroll-behavior:contain}
+
+/* ---- upright: title, who drives and settings on top; the car; then one row with everything about the car; games, tracks, GO ---- */
+@media (max-aspect-ratio:1/1){
+.hr-ui.hand{--ah:clamp(72px,10vh,108px);--dw:clamp(112px,31vw,220px);--kw:min(150px,(100vw - var(--sl) - var(--sr) - 40px)/5);--kh:clamp(48px,7vh,84px);--shelf:calc(var(--db) + var(--dh,60%) - var(--ah))}
+.hr-ui.hand .menu .logo{width:auto;height:auto;max-width:calc(100vw - var(--sl) - var(--sr) - var(--gs) - var(--dw) - 26px);max-height:calc(var(--gs) + 8px)}
+.hr-ui.hand .driver{left:auto;right:calc(var(--sr) + var(--gs) + 12px);top:var(--st);bottom:auto;margin:0;width:var(--dw);height:var(--gs)}.hr-ui.hand .driver .half svg{height:calc(var(--gs)*.8);width:auto;max-width:84%}
+.hr-ui.hand .classes{left:var(--sl);right:var(--sr);top:calc(var(--st) + var(--gs) + 14px)}.hr-ui.hand .cz .classes{top:var(--st)}
+.hr-ui.hand .deck{bottom:var(--db);gap:12px}
+.hr-ui.hand .arrow{top:auto;bottom:var(--shelf);width:var(--ah);height:var(--ah);margin:0}.hr-ui.hand .al{left:var(--sl)}.hr-ui.hand .ar{right:var(--sr)}
+.hr-ui.hand .cust{left:auto;right:calc(var(--sr) + var(--ah) + 14px);bottom:var(--shelf);width:var(--ah);height:var(--ah);margin:0}
+.hr-ui.hand .plate{justify-self:stretch;flex-direction:column;justify-content:center;gap:9px;height:var(--ah);margin-bottom:6px;padding:0 calc(2*var(--ah) + 20px) 0 calc(var(--ah) + 6px);white-space:nowrap;font-size:clamp(13px,3.6vw,20px)}
+.hr-ui.hand .pips{gap:6px}.hr-ui.hand .pips i{width:13px;height:9px}.hr-ui.hand .pips i.on{width:24px}
+.hr-ui.hand .menu[data-mode=fire]:not(.cz) .cust{right:var(--sr)}.hr-ui.hand .menu[data-mode=fire]:not(.cz) .plate{padding:0 calc(var(--ah) + 6px)}
+.hr-ui.hand .modes{gap:12px;margin:0;padding:0 2px}.hr-ui.hand .mode{max-width:none;height:clamp(72px,10vh,128px)}
+.hr-ui.hand .track{height:clamp(74px,9vh,130px)}.hr-ui.hand .go,.hr-ui.hand .done{width:calc(100% - 24px);height:clamp(76px,11vh,128px);margin:0}
+/* the customizer: colors, then the police version beside the finishes */
+.hr-ui.hand .paints{padding:5px 6px;flex-direction:row}.hr-ui.hand .blobs{flex-wrap:wrap;flex:1}.hr-ui.hand .cz .blob{flex:0 0 16.66%;height:clamp(48px,6.6vh,80px)}
+.hr-ui.hand .cz .fins{display:flex;position:absolute;right:0;top:calc(100% + 12px);height:var(--ah);align-items:center;gap:0;padding:0 6px}.hr-ui.hand .cz .fin{width:clamp(50px,13vw,84px);height:var(--ah)}.hr-ui.hand .fin i{width:clamp(34px,8vw,52px);height:clamp(34px,8vw,52px)}
+.hr-ui.hand .fins::before{content:"";position:absolute;inset:0;transform:skewX(var(--lean));border-radius:16px;background:rgba(16,19,31,.72)}
+.hr-ui.hand .extras{justify-content:flex-start;height:var(--ah);padding:0 0 0 6px}.hr-ui.hand .pol{height:var(--ah);width:calc(100% - 4*clamp(50px,13vw,84px) - 30px)}.hr-ui.hand .pol .sw{display:none}.hr-ui.hand .pol svg{width:auto;height:60%;max-width:76%}
+.hr-ui.hand .cz:has(.pol[hidden]) .fins{left:50%;right:auto;transform:translateX(-50%)}
+.hr-ui.hand .try{position:absolute;top:0;right:calc(var(--ah) + 14px);width:var(--ah);height:var(--ah)}
+/* race: arrow, bottle, arrow in one row; siren and water above the arrows */
+.hr-ui.hand,.hr-ui.hand .boost{--bz:clamp(100px,min(38vw,18vh),220px)}.hr-ui.hand{--az:clamp(76px,22vw,124px)}
+.hr-ui.hand .boost{width:var(--bz);height:var(--bz);margin-left:calc(var(--bz)*-.5)}.hr-ui.hand .steer{width:var(--az);height:var(--az);bottom:calc(var(--sb) + 10px + (var(--bz) - var(--az))*.5)}.hr-ui.hand .sl{left:var(--sl)}.hr-ui.hand .sr{right:var(--sr)}
+.hr-ui.hand .siren,.hr-ui.hand.touch-on .solo[data-mode=fire] .n0 .tool{--z:clamp(72px,19vw,116px);width:var(--z);height:var(--z);bottom:calc(var(--sb) + 26px + (var(--bz) + var(--az))*.5)}.hr-ui.hand .siren{left:calc(var(--sl) + 4px)}.hr-ui.hand.touch-on .solo[data-mode=fire] .n0 .tool{right:calc(var(--sr) + 4px)}
+/* pause and results: within reach, Keep racing and Next track largest */
+.hr-ui.hand .pause .row{top:auto;bottom:calc(var(--sb) + 8vh);flex-flow:row wrap;gap:34px 28px;padding:0 30px}.hr-ui.hand .pause .huge{--w:min(74vw,420px);order:-1;width:var(--w);margin:0 calc((100% - var(--w))*.5);height:clamp(150px,27vh,300px)}.hr-ui.hand .big:not(.nexttrack):not(.huge){width:clamp(116px,32vw,190px);height:clamp(84px,13vh,150px)}
+.hr-ui.hand{--nh:clamp(104px,17vh,200px)}.hr-ui.hand .results .row{gap:26px 24px;bottom:calc(var(--db) + 4px);padding:0 16px}.hr-ui.hand .nexttrack{--w:min(86vw,560px);width:var(--w);margin:0 calc((100% - var(--w))*.5);height:var(--nh)}
+.hr-ui.hand .rs-podium{top:calc(var(--st) + 12vh);bottom:calc(var(--db) + var(--nh) + clamp(84px,13vh,150px) + 44px)}.hr-ui.hand .rs-place svg{height:clamp(84px,17vh,220px)}
+.hr-ui.hand .ld-road{left:24px;right:calc(38px + 72*var(--u));max-width:none}
+}
+/* short, as when the browser shows its bars: the kinds of car move into the customizer (the arrows still go through them all), so the car stays big */
+@media (max-aspect-ratio:1/1) and (max-height:620px){.hr-ui.hand .menu:not(.cz) .classes{display:none}}
+@media (max-aspect-ratio:1/1) and (max-width:640px) and (min-height:741px){.hr-ui.hand .tracks{gap:10px}}
+
+/* ---- phone on its side: the car and the tracks on the left; who drives, the four games and GO in a column under the right thumb ---- */
+@media (min-aspect-ratio:1/1) and (max-height:500px){
+.hr-ui.hand{--st:max(6px,env(safe-area-inset-top));--db:max(14px,env(safe-area-inset-bottom));--sb:max(8px,env(safe-area-inset-bottom));--gs:60px;--col:clamp(192px,28vw,250px);--gh:clamp(72px,23vh,100px);--ah:clamp(72px,19vh,76px);--kw:clamp(48px,6.6vw,64px);--kh:50px;--low:calc(var(--db) + var(--gh) + 22px)}
+.hr-ui.hand .driver{left:auto;right:calc(var(--sr) + var(--gs) + 10px);top:var(--st);margin:0;width:calc(var(--col) - var(--gs) - 10px);height:var(--gs)}.hr-ui.hand .driver .half svg{height:calc(var(--gs)*.8);width:auto;max-width:84%}
+.hr-ui.hand .menu:not(.cz) .classes{right:calc(var(--sr) + var(--col) + 18px);left:auto}.hr-ui.hand .cz .classes{left:var(--sl);right:calc(var(--sr) + var(--col) + 18px);justify-content:center}
+.hr-ui.hand .menu .logo{width:auto;height:auto;max-height:64px;max-width:calc(100vw - var(--sl) - var(--sr) - var(--col) - 5*var(--kw) - 4*var(--kg) - 34px)}.hr-ui.hand .menu[data-mode=fire] .logo{max-width:240px}
+.hr-ui.hand .deck{top:var(--st);bottom:var(--db);grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:var(--gs) minmax(0,1fr) var(--gh);grid-template-areas:". ." "plate modes" "tracks go";gap:10px 18px}
+.hr-ui.hand .modes{grid-area:modes;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-self:stretch;padding:0}.hr-ui.hand .mode{width:auto;height:auto}.hr-ui.hand .mode.on{transform:scale(1.02)}.hr-ui.hand .mode .tick{right:-3px;top:-3px;width:26px;height:26px;padding:6px;border-radius:8px;box-shadow:0 0 0 3px var(--ink)}
+.hr-ui.hand .go{width:auto;height:var(--gh);margin:0 6px 0 4px}.hr-ui.hand .track{width:clamp(108px,17vw,146px);height:max(72px,var(--gh) - 6px)}.hr-ui.hand .tracks{gap:12px}
+.hr-ui.hand .plate{position:static;transform:none;margin:0 0 2px;font-size:13px}
+.hr-ui.hand .arrow{top:auto;bottom:var(--low);margin:0;width:72px;height:var(--ah)}.hr-ui.hand .al{left:var(--sl)}.hr-ui.hand .ar{right:calc(var(--sr) + var(--col) + 18px)}
+.hr-ui.hand .cust{top:auto;margin:0;right:calc(var(--sr) + var(--col) + 18px);bottom:calc(var(--low) + var(--ah) + 16px);width:72px;height:clamp(60px,17vh,72px)}.hr-ui.hand .menu[data-mode=fire] .cust{bottom:var(--low);height:var(--ah)}
+.hr-ui.hand :is(.arrow,.cust)::before{border-width:4px;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 6px 0 #7a3000,0 6px 0 4px var(--ink)}.hr-ui.hand .cust::before{box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 6px 0 #0a0d18,0 6px 0 4px var(--ink)}
+/* the customizer: colors and finishes in the column; arrows, police version and siren along the bottom */
+.hr-ui.hand .cz .deck{grid-template-rows:minmax(0,1fr) var(--gh);grid-template-areas:"plate paints" "tracks go"}.hr-ui.hand .paints{align-self:stretch;flex-direction:column;gap:0;padding:8px 0 0}.hr-ui.hand .blobs{flex:3 1 0;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.hr-ui.hand .cz .blob{height:auto;min-height:48px}.hr-ui.hand .cz .blob i{height:min(38px,76%);width:80%}
+.hr-ui.hand .cz .fins{display:grid;grid-template-columns:repeat(4,1fr);position:relative;left:0;top:0;flex:1 1 0;width:100%;padding:0;border:0;border-top:3px solid rgba(255,246,224,.2)}.hr-ui.hand .cz .fin{width:auto;height:auto;min-height:48px}.hr-ui.hand .cz .fin i{width:30px;height:30px}
+.hr-ui.hand .done{width:auto;height:var(--gh);margin:0 6px 0 4px}.hr-ui.hand .cz .arrow{bottom:calc(var(--db) + (var(--gh) - var(--ah))*.5)}.hr-ui.hand .cz .plate{display:none}
+.hr-ui.hand .extras{align-self:center;justify-content:center;gap:14px;padding:0 84px}.hr-ui.hand .pol{width:112px;height:var(--ah)}.hr-ui.hand .pol .sw{display:none}.hr-ui.hand .pol svg{width:66%}.hr-ui.hand .try{width:76px;height:var(--ah)}
+/* race: the bottle in the corner, both arrows as low as it allows */
+.hr-ui.hand{--bz:clamp(116px,33vh,132px)}.hr-ui.hand .boost{width:var(--bz);height:var(--bz)}.hr-ui.hand .steer{--h:84px;width:88px;top:auto;bottom:calc(var(--sb) + var(--bz)*1.19 + 6px)}.hr-ui.hand .sl{left:var(--sl)}.hr-ui.hand .sr{right:var(--sr)}
+.hr-ui.hand .siren{left:calc(var(--sl) + 2px)}.hr-ui.hand.touch-on .solo[data-mode=fire] .n0 .tool{right:calc(var(--sr) + var(--bz) + 14px)}.hr-ui.hand .hud[data-mode=fire] .left{grid-template-columns:repeat(12,auto)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:350px){.hr-ui.hand .menu .plate{display:none}}
+.hr-ui.hand .cz .fin{min-width:48px}.hr-ui.hand .card header{margin-bottom:9px}
+/* the narrowest phones */
+@media (max-aspect-ratio:1/1) and (max-width:340px){.hr-ui.hand .plate>*{display:none}.hr-ui.hand .paints{padding:5px 0}.hr-ui.hand .place svg{height:64px}}
+@media (min-aspect-ratio:1/1) and (max-height:500px) and (max-width:620px){.hr-ui.hand .menu:not([data-mode=fire]) .logo{visibility:hidden}} /* no room beside the kinds of car */
