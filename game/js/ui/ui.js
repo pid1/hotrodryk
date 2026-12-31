@@ -1,10 +1,10 @@
 // All 2D interface. Built for a player who cannot read: pictures, big targets, nothing that can be got wrong.
 import { Bottle, PER } from './bottle.js'; import { lettering, logo, digit, nextId } from './letters.js';
-import { icon, sideCar, picture, podium, chaseEnd, burst, classIcon, modeIcon, driverIcon, pairIcon } from './art.js'; import { crewUI, toolButton, shareSwitch, TRUCK } from './crew.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js';
+import { icon, sideCar, picture, podium, chaseEnd, burst, classIcon, modeIcon, driverIcon, pairIcon } from './art.js'; import { crewUI, toolButton, shareSwitch, TRUCK } from './crew.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js'; import { padUI } from './padplay.js';
 
 export const cssUrl = new URL('./ui.css', import.meta.url).href;
 import { playerName, setPlayerName, drawable, DEFAULT_NAME, MAX_NAME } from '../lib/name.js';
-const KEY = 'sunbolt.ui.v1', DEFAULTS = { name: '', autodrive: true, sound: true, music: true, quality: 'auto', alwaysWin: true };
+const KEY = 'sunbolt.ui.v1', DEFAULTS = { name: '', autodrive: true, sound: true, music: true, quality: 'auto', alwaysWin: true, rumble: true };
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)) || {}, old = 'thunderjaw', now = 'chromejaw'; if (s.carId === old) s.carId = now; if (s.paint?.[old]) { s.paint[now] ??= s.paint[old]; delete s.paint[old]; } return s; } catch { return {}; } }; // that car was renamed; keep a saved choice
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x) || 0;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -12,9 +12,9 @@ const ORD = n => ['th', 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10 < 4 ? n %
 // what each control is, how to do it by touch, and by keyboard; pictures first, words for the grown-up
 const CAP = { l: ['left', 'Left arrow'], r: ['right', 'Right arrow'], u: ['up', 'Up arrow'], d: ['down', 'Down arrow'] }, cap = k => `<kbd${CAP[k] ? ' class="k1"' : ''}>${CAP[k] ? icon[CAP[k][0]] + `<span class="vh">${CAP[k][1]}</span>` : k}</kbd>`;
 const CONTROLS = [['steer', 'Steer', ['left', 'right'], 'The arrow buttons', 'lr'], ['whirl', 'Spin', ['left', 'right'], 'Tap an arrow button twice, quickly', 'lr', '<em>2×</em>'], ['bottle', 'Boost', ['bottle'], 'The bottle button', ['Space', 'u']], ['siren', 'Lights and siren', ['siren'], 'The siren button', 'd'], ['drop', 'Water, in Fire', ['drop'], 'Hold the water button, slide it to aim', '', '', 'touchonly'], ['pause', 'Pause', ['pause'], 'The pause button', ['Enter', 'Esc']], ['move', 'Move', null, '', 'lrud'], ['tick', 'Choose', ['tap'], 'Tap it', ['Enter']], ['back', 'Back', null, '', ['Esc']]];
-const controls = () => CONTROLS.map(([i, what, t, say, keys, twice = '', only = t ? '' : 'keyonly']) => `<li${only && ` class="${only}"`}><span class="ci">${icon[i]}</span><b>${what}</b>${t ? `<span class="ct">${twice}${t.map(x => `<i class="t-${x}">${icon[x]}</i>`).join('')}<span class="vh">${say}</span></span>` : ''}<span class="ck">${twice}${[...keys].map(cap).join('')}</span></li>`).join('');
+const controls = () => CONTROLS.map(([i, what, t, say, keys, twice = '', only = t ? '' : 'keyonly']) => `<li${only && ` class="${only}"`}><span class="ci">${icon[i]}</span><b>${what}</b>${t ? `<span class="ct">${twice}${t.map(x => `<i class="t-${x}">${icon[x]}</i>`).join('')}<span class="vh">${say}</span></span>` : ''}<span class="ck" data-row="${i}">${twice}${[...keys].map(cap).join('')}</span></li>`).join('');
 // two players: the left one's keys, the right one's keys
-const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['bottle', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']], ['aim', 'Helper: aim', ['A', 'D'], ['l', 'r']], ['drop', 'Helper: water or cup', ['W'], ['u']], ['swap', 'Helper: swap seats', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${a.map(cap).join('')}<em>+</em>${b.map(cap).join('')}</span></li>`).join('');
+const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['bottle', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']], ['aim', 'Helper: aim', ['A', 'D'], ['l', 'r']], ['drop', 'Helper: water or cup', ['W'], ['u']], ['swap', 'Helper: swap seats', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${[a, b].map((k, n) => `<span class="kp" data-n="${n}" data-i="${i}">${k.map(cap).join('')}</span>`).join('<em>+</em>')}</span></li>`).join('');
 /** the four keys of one player, laid out as on the keyboard: [up, left, down, right] */
 const KEYS4 = [['W', 'A', 'S', 'D'], ['u', 'l', 'd', 'r']], cluster = n => `<div class="who w${n}" aria-hidden="true">${KEYS4[n].map((k, i) => `<span class="q${i}">${cap(k)}</span>`).join('')}<i class="wf">${icon.bottle}</i><i class="ws">${icon.siren}</i><i class="wr"></i></div>`;
 /** the four games, chosen by picture; the names are for screen readers and grown-ups */
@@ -37,7 +37,7 @@ export class UI {
     /** the second player's car; `two` = two people are playing now (a race, or the picker before it) */
     this.mate = { carId: has(cars, 'id', s.two?.carId) ? s.two.carId : spare?.id, color: spare?.defaultColor, finish: this.state.finish, police: false }; this._usePaint(1); this.two = false; this.dirs = [0, 0]; this.tapsOf = [new DoubleTap(), new DoubleTap()]; this.hs = [{}, {}]; this.bottles = [new Bottle(), new Bottle()]; this.moved = true;
     this.screen = ''; this.keys = new Set(); this.touches = new Map(); this.h = {}; this.keysOn = false; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
-    this.el = document.createElement('div'); this.el.className = 'hr-ui'; root.append(this.el); this.logoSize = new ResizeObserver(() => this._logoH()); this._build(); this._bind(); new ResizeObserver(e => this.el.style.setProperty('--dh', e[0].contentRect.height.toFixed(0) + 'px')).observe(this.$('.deck')); // the logo's height depends on the name, and upright the row of car kinds sits right under it
+    this.el = document.createElement('div'); this.el.className = 'hr-ui'; root.append(this.el); this.logoSize = new ResizeObserver(() => this._logoH()); this._build(); this._bind(); this._padStart(); new ResizeObserver(e => this.el.style.setProperty('--dh', e[0].contentRect.height.toFixed(0) + 'px')).observe(this.$('.deck')); // the logo's height depends on the name, and upright the row of car kinds sits right under it
   }
   /** which way player 1 steers now, and their double-tap memory */
   get dir() { return this.dirs[0]; } get taps() { return this.tapsOf[0]; }
@@ -48,8 +48,8 @@ export class UI {
   _keep(n = 0) { const s = this.look(n); (n ? this.paint2 : this.paint)[s.carId] = [s.color, s.finish, s.police]; }
   /** everything the game needs to start: `mate` is the second player's car, or null; `crew` = two people in one car */
   get choice() { return { ...this.state, mate: this.two && !this.crew ? { ...this.mate } : null, crew: this.crew }; }
-  /** Two people at one keyboard need a wide screen and a mouse-and-keyboard computer: not on phones, tablets or upright windows */
-  get canTwo() { return matchMedia('(pointer: fine) and (min-width: 900px) and (min-aspect-ratio: 5/4)').matches; }
+  /** Two people need a wide screen, and a mouse-and-keyboard computer or two controllers: not phones, tablets by touch or upright windows */
+  get canTwo() { return matchMedia('(min-width: 900px) and (min-aspect-ratio: 5/4)').matches && (this.twoPads || matchMedia('(pointer: fine)').matches); }
   get car() { return this.cars.find(c => c.id === this.state.carId); }
   /** is the player's car a police version right now? Rescue vehicles have their own lights instead */
   get isPolice() { return this._police(0); }
@@ -102,7 +102,7 @@ export class UI {
   <div class="row">${btn('big b-ink', 'home', 'Home', icon.home)}${btn('big b-sun', 'again', 'Race again', icon.again)}${btn('big nexttrack b-hot', 'nexttrack', 'Next track', '<span class="pic"></span>' + icon.right)}</div></section>
 <section class="sheet" hidden><div class="dim" data-close></div><div class="card" role="dialog" aria-modal="true" aria-label="Settings"><header><h2>Grown-up settings</h2>${btn('x', 'close', 'Close settings', icon.close)}</header><div class="rows">
   <label class="set name field"><span><b>Name on the game</b><small class="nm-note"></small></span><input type="text" maxlength="${MAX_NAME}" placeholder="${DEFAULT_NAME}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-1p-ignore data-lpignore="true"></label>
-  ${[['autodrive', 'Car drives itself', 'Off: the player has to steer round the bends.'], ['alwaysWin', 'Always wins', 'On: the player always finishes first.'], ['sound', 'Sound effects', ''], ['music', 'Music', '']].map(([k, a, b]) => `<button type="button" class="set" role="switch" data-act="toggle" data-k="${k}"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span><i class="sw"></i></button>`).join('')}
+  ${[['autodrive', 'Car drives itself', 'Off: the player has to steer round the bends.'], ['alwaysWin', 'Always wins', 'On: the player always finishes first.'], ['sound', 'Sound effects', ''], ['music', 'Music', ''], ['rumble', 'Controller rumble', '']].map(([k, a, b]) => `<button type="button" class="set" role="switch" data-act="toggle" data-k="${k}"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span><i class="sw"></i></button>`).join('')}
   <div class="set q"><span><b>Picture quality</b><small>Lower this if the game stutters.</small></span><div class="seg" role="group" aria-label="Picture quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(q => `<button type="button" data-act="quality" data-k="${q}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div></div>
   <section class="controls" aria-label="Controls"><h3>Controls</h3><ul>${controls()}</ul><div class="keyonly2"><h3>Two players: left + right</h3><ul>${pairKeys()}</ul></div></section></div></div></section>
 <div class="here" aria-hidden="true" hidden><i></i>${icon.here}</div>`;
@@ -146,7 +146,7 @@ export class UI {
     let sw = null; const sp = this.$('.swipe'); sp.addEventListener('pointerdown', e => { sw = [e.pointerId, e.clientX, e.clientY]; }); window.addEventListener('pointerup', e => { if (sw?.[0] === e.pointerId) { const dx = e.clientX - sw[1]; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - sw[2])) this._act(dx < 0 ? 'next' : 'prev'); } sw = null; }); window.addEventListener('pointercancel', () => { sw = null; });
 
     // steering arrows: touch screens only (or as soon as a finger touches a hybrid laptop)
-    if (matchMedia('(pointer: coarse)').matches) this.el.classList.add('touch-on'); window.addEventListener('resize', () => this.el.classList.toggle('can2', this.canTwo)); window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') this.el.classList.add('touch-on'); }, true);
+    const hand = matchMedia('(pointer: coarse)'), held = () => { this.el.classList.toggle('hand', hand.matches); if (hand.matches) this.el.classList.add('touch-on'); }; held(); hand.addEventListener('change', held); /* hand = a phone or tablet: its own layout, at the end of ui.css */ window.addEventListener('resize', () => this.el.classList.toggle('can2', this.canTwo)); window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { this.el.classList.add('touch-on'); this._padDown(0); } }, true);
     // race: every finger is tracked on its own so steer + boost work together
     const hud = this.d.hud, side = e => (e.clientX < innerWidth / 2 ? -1 : 1);
     hud.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); const t = e.target; try { t.releasePointerCapture?.(e.pointerId); } catch { } if (t.closest('[data-act=pause]')) return this._pause(); const n = +(t.closest('.side')?.dataset.n ?? 0); if (t.closest('.siren')) return this._siren(n); if (t.closest('.t-swap')) this._siren(n); else if (t.closest('.tool')) { this.two ? this._boost(n) : this._hose(e); } else if (t.closest('.boost')) { this.touches.set(e.pointerId, 'boost'); this._boost(n); } else if (!this.two) { this.touches.set(e.pointerId, side(e)); this._press(side(e), e); } this._steer(); });
@@ -164,7 +164,7 @@ export class UI {
     window.addEventListener('keyup', e => { if (K[e.code]) this.tapsOf[who(e.code)].release(K[e.code], e.timeStamp); if (this.keys.delete(e.code)) this._steer(); if (BOOST.includes(e.code)) { const n = who(e.code), q = this.d.sides[n]; q.boost.classList.remove('down'); q.tool.classList.remove('down'); if (this.crew) this._fire('hold', false, n); } if (e.code === 'Space' && e.target.closest?.('.hr-ui button')) e.preventDefault(); letGo(); });
     window.addEventListener('blur', letGo);
     window.addEventListener('keydown', e => {
-      const c = e.code; if (e.isComposing || e.metaKey || ((e.ctrlKey || e.altKey) && !(this.two && this.screen === 'hud' && c.startsWith('Arrow')))) return; /* an elbow on Ctrl must not stop the partner's arrows */ const enter = ENTER.includes(c) || e.key === 'Enter', go = c === 'Space' || enter, eat = () => e.preventDefault(), typing = e.target.closest?.('.hr-ui input');
+      const c = e.code; if (e.isComposing || e.metaKey || ((e.ctrlKey || e.altKey) && !(this.two && this.screen === 'hud' && c.startsWith('Arrow')))) return; /* an elbow on Ctrl must not stop the partner's arrows */ this._padDown(who(c)); const enter = ENTER.includes(c) || e.key === 'Enter', go = c === 'Space' || enter, eat = () => e.preventDefault(), typing = e.target.closest?.('.hr-ui input');
       if (this.screen === 'hud') {
         if (K[c]) { eat(); if (!e.repeat) { this.keys.delete(c); this.keys.add(c); this._press(K[c], e, who(c)); this._steer(); } } else if (BOOST.includes(c)) { eat(); if (!e.repeat) { this._boost(who(c)); if (this.crew) this._fire('hold', true, who(c)); } }
         else if (SIREN.includes(c)) { eat(); if (!e.repeat) this._siren(who(c)); }
@@ -172,7 +172,7 @@ export class UI {
       }
       const scope = this._scope(); if (!scope) { if (go || WAY[c] || c === 'Tab') eat(); return; }
       if (scope === this.d.pick) { // the one screen where the keys don't move a highlight: two people choose at once, each with their own four keys
-        if (c === 'Tab' && !e.shiftKey && this.state.mode === 'police') { eat(); return e.repeat ? undefined : this._share(); } if (c === 'Tab') return this._keysOn(true); if (WAY[c]) { eat(); if (e.repeat) return; const n = c.startsWith('Arrow') && !this.crew ? 1 : 0; if (K[c] && this.fire) return this._repaint(0, K[c]); return K[c] ? this._swap(n, K[c]) : this._repaint(n, WAY[c] === 'u' ? -1 : 1); }
+        if (c === 'Tab' && !e.shiftKey && this.state.mode === 'police') { eat(); return e.repeat ? undefined : this._share(); } if (c === 'Tab') return this._keysOn(true); if (WAY[c]) { eat(); if (e.repeat) return; return this._pick(who(c), WAY[c]); }
         const at = scope.contains(document.activeElement) && this.keysOn ? document.activeElement : this._home(); if (go) { eat(); if (e.repeat) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } else if (c === 'Escape' && !e.repeat) { eat(); this._keysOn(true); this._act('one'); } return;
       }
       if (typing) { // letters, Space, Left and Right belong to the text box
@@ -223,12 +223,10 @@ export class UI {
       const css = `left:${b[0].toFixed(1)}px;top:${b[1].toFixed(1)}px;width:${b[2].toFixed(1)}px;height:${b[3].toFixed(1)}px`, cls = 'here' + (list ? ' list' : r.top < innerHeight * .12 ? ' under' : '') + (chip ? ' chip' : '') + (e.matches('.fin') ? ' round' : ''); if (H.hidden) H.hidden = false; if (css !== was) H.style.cssText = was = css; if (H.className !== cls) H.className = cls; this._hereRaf = requestAnimationFrame(step);
     }; step();
   }
-  /** whose key is it? Two players: the arrows are the right one's, all others the left one's. One player: every key works */
-  _who(code) { return this.two && code.startsWith('Arrow') ? 1 : 0; }
   /** a steering arrow goes down: the second of two quick taps on the same side is a spin */
   _press(dir, e, n = 0) { if (this.tapsOf[n].press(dir, e.timeStamp, this.settings.autodrive !== false)) this._fire('spin', dir, n); }
   _steer() {
-    const D = [0, 0]; for (const k of this.keys) D[this._who(k)] = k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1; for (const v of this.touches.values()) if (v === 1 || v === -1) D[0] = v; // the newest press wins
+    const D = [...this.padSteer]; for (const k of this.keys) D[this._who(k)] = k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1; for (const v of this.touches.values()) if (v === 1 || v === -1) D[0] = v; // the newest press wins
     const held = [...this.touches.values()].includes('boost'); if (!held && this._boostTouch) for (const q of this.d.sides) q.boost.classList.remove('down'); this._boostTouch = held;
     D.forEach((d, n) => { if (d === this.dirs[n]) return; this.dirs[n] = d; if (!n) { this.d.sl.classList.toggle('on', d < 0); this.d.sr.classList.toggle('on', d > 0); } this._fire('steer', d, n); });
   }
@@ -243,7 +241,7 @@ export class UI {
   _swap(n, way) { const m = this.look(n), k = this.cars.findIndex(c => c.id === m.carId), N = this.cars.length; m.carId = this.cars[(k + way + N) % N].id; this._usePaint(n); this._snd('select'); const e = this.$(`.pk.n${n} ${way > 0 ? '.ar' : '.al'}`); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); this._garage(); }
   _repaint(n, way) { const m = this.look(n), N = this.colors.length, k = this.colors.findIndex(c => c.hex === m.color); m.color = this.colors[(k + way + N) % N].hex; this._keep(n); this._snd('click'); this._garage(); }
   _pause() { if (this.screen !== 'hud') return; this._snd('click'); this.showPause(); this._fire('pause'); }
-  _set(k, v) { this.settings[k] = v; this._save(); this._sync(); this._fire('setting', k, v); }
+  _set(k, v) { this.settings[k] = v; this._save(); this._sync(); if (k === 'rumble') { this.pads.rumbling = v; this.pads.rumble(0, 'boost'); } this._fire('setting', k, v); }
   /** have the loading screen's photo ready before GO is pressed */
   _photo() { const u = shotUrl(this.level.id, true); if (u) (this._pre ??= new Image()).src = u; }
   _garage() { this._photo(); this._save(); this._sync(); this._fire('garage', this.choice); }
@@ -292,7 +290,7 @@ export class UI {
 
   /* ---------------- screens ---------------- */
   _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; d.pause.classList.toggle('two', this.two); this._roles();
-    if (n === 'hud') this.enterFrom = performance.now() + 600; const h = this._home(); if (h) h.focus({ preventScroll: true }); else if (this.el.contains(document.activeElement)) document.activeElement.blur(); if (this.keysOn) this._here(); }
+    if (n === 'hud') this.enterFrom = performance.now() + 600; const h = this._home(); if (h) h.focus({ preventScroll: true }); else if (this.el.contains(document.activeElement)) document.activeElement.blur(); if (this.keysOn) this._here(); this.pads.mode = n === 'hud' ? 'race' : n === 'loading' ? 'off' : 'menu'; }
   showMenu() { this._sync(); this._show('menu');  this._center(); this._photo(); }
   /** how the little side-view car is dressed */
   _look(n = 0) { const c = this.cars.find(c => c.id === this.look(n).carId), police = this._police(n); return { police, bar: police || !!c?.siren, sack: this.state.mode === 'outlaw', voice: c?.voice, color: this.look(n).color }; }
@@ -320,7 +318,13 @@ export class UI {
     this.d.res.dataset.place = n; this._show('results'); this.quiet = performance.now() + 900; /* a child still hammering BOOST must not skip the party */ this._confetti();
   }
   /** free area (CSS px) the car should be framed in while the menu is up */
-  getStage() { const m = this.d.menu; if (m.hidden) return { x: 0, y: 0, w: innerWidth, h: innerHeight }; const L = m.querySelector('.logo').getBoundingClientRect(), D = m.querySelector('.deck').getBoundingClientRect(), C = m.querySelector('.classes')?.getBoundingClientRect(), y = this.screen === 'custom' ? C.bottom : innerWidth > innerHeight * 1.9 ? 0 : innerWidth < innerHeight ? Math.max(L.bottom, C?.bottom ?? 0) : L.bottom * .55; return { x: 0, y, w: innerWidth, h: Math.max(80, D.top - y) }; }
+  getStage() { const m = this.d.menu; if (m.hidden) return { x: 0, y: 0, w: innerWidth, h: innerHeight }; if (this.el.classList.contains('hand') && (innerHeight >= innerWidth || innerHeight <= 500)) return this._handStage(m); const L = m.querySelector('.logo').getBoundingClientRect(), D = m.querySelector('.deck').getBoundingClientRect(), C = m.querySelector('.classes')?.getBoundingClientRect(), y = this.screen === 'custom' ? C.bottom : innerWidth > innerHeight * 1.9 ? 0 : innerWidth < innerHeight ? Math.max(L.bottom, C?.bottom ?? 0) : L.bottom * .55; return { x: 0, y, w: innerWidth, h: Math.max(80, D.top - y) }; }
+  /** phones, and tablets held upright: the gap between the controls, which the car then fills (`fit`). Upright it is a band above the row with the arrows; sideways it lies between the arrows */
+  _handStage(m) {
+    const R = s => { const r = m.querySelector(s)?.getBoundingClientRect(); return r?.width ? r : null; }, W = innerWidth, C = R('.classes'), P = R('.plate'), wide = W > innerHeight, cz = this.screen === 'custom', y = Math.max(C?.bottom ?? 0, cz ? 0 : R('.logo')?.bottom ?? 0) + 6;
+    if (!wide) return { fit: true, x: 0, y, w: W, h: Math.max(60, m.querySelector('.deck').getBoundingClientRect().top - y) };
+    const l = R('.arrow.al')?.right ?? R('.logo')?.left ?? 0, r = Math.min(R('.cust')?.left ?? W, R('.arrow.ar')?.left ?? W), low = R('.arrow.al')?.top ?? W, b = cz ? low : P?.top ?? R('.tracks').top + 10; return { fit: true, x: cz ? l - 60 : l, y, w: Math.max(80, cz ? r - l + 120 : r - l), h: Math.max(60, b - y - 4) };
+  }
 
   _confetti() {
     this._stopConfetti(); if (this.calm.matches) return; const c = this.$('.confetti'), g = c.getContext('2d'), k = Math.min(1.5, devicePixelRatio || 1), W = c.width = innerWidth * k, H = c.height = innerHeight * k, C = ['#ffd60a', '#ff4b12', '#19c3ff', '#7be01f', '#ff4fa0', '#fff6e0', this.state.color];
@@ -349,5 +353,5 @@ export class UI {
   /** a new race, or somebody joined or left: show the next count as it is, without a fuss */
   fresh() { for (const b of this.bottles) b.hud = -1; this.moved = true; }
 }
-Object.defineProperties(UI.prototype, Object.getOwnPropertyDescriptors(crewUI));
+for (const part of [crewUI, padUI]) Object.defineProperties(UI.prototype, Object.getOwnPropertyDescriptors(part));
 export default UI;

@@ -80,11 +80,28 @@ every color, and all of them are there from the start.
 
 W, A, S and D work like the arrow keys, and P like Esc in a race. The same list is behind the gear.
 
+### Controllers
+
+Connect an Xbox, PlayStation or similar controller and press any button. The whole game works from the couch. The letters are an Xbox controller's; on others, go by where the button sits.
+
+| | Controller |
+|---|---|
+| Steer | Left stick or D-pad |
+| Boost | A, or the right trigger |
+| Spin | A shoulder button, or flick the stick twice, quickly |
+| Lights and siren | X |
+| Pause | Menu |
+| Move around a menu, choose, go back | Left stick or D-pad, A, B |
+
+Two controllers make two players: the first to press a button is on the left. With one, its player is on the left and the other one has the whole keyboard. Rumble has a switch behind the gear.
+
+This is new and has only been tested with simulated controllers, so if yours does something odd, tell us. [More about controllers](docs/controllers.md).
+
 ### Two players, one keyboard
 
 On a computer, press the button with two cars. Each of you picks a car and a paint with your own keys, then you race side by side as one team. Somebody can join or leave from the pause screen.
 
-In Fire you share the fire truck: one drives, the other works the hose. In Police you can choose that too, with a suction cup that reels in the bad guys (press Tab, or the picture at the bottom left). The helper aims with their left and right keys, sprays or shoots with their boost key, and swaps seats with their siren key.
+In Fire you share the fire truck: one drives, the other works the hose. In Police you can choose that too, with a suction cup that reels in the bad guys (press Tab, X on a controller, or the picture at the bottom left). The helper aims with their left and right keys, sprays or shoots with their boost key, and swaps seats with their siren key.
 
 | | Left player | Right player |
 |---|---|---|

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Controller test page: http://localhost:<port>/js/ui/dev/pad.html   Shows each pad as the browser reports it, and the actions ui/pad.js makes of it.
+     Not part of the game: no build includes it. Sends nothing anywhere. tools/pad.mjs drives it with pretend pads. -->
+<html lang="en"><head><meta charset="utf-8"><title>Controller test</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:18px clamp(14px,3vw,36px) 48px;font:16px/1.4 system-ui,sans-serif;background:#1b2136;color:#fff6e0}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px}p{margin:4px 0;max-width:75ch}#state b{color:#ffd60a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button{font:600 16px system-ui;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #56638c;background:#2a3352;color:inherit}button[aria-pressed=true]{background:#ffd60a;color:#10131f;border-color:#ffd60a}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}.box{background:#262e4a;border-radius:16px;padding:14px;min-width:0}.box h3{margin:0 0 8px;font-size:17px;overflow-wrap:anywhere}
+.track{position:relative;height:44px;border-radius:12px;background:#10131f;margin:8px 0}.track i{position:absolute;top:6px;width:32px;height:32px;border-radius:50%;background:#ffd60a;left:calc(50% - 16px)}
+.did{display:flex;flex-wrap:wrap;gap:6px}.did span{padding:5px 10px;border-radius:9px;background:#10131f}.did span.hot{background:#ff4b12;color:#fff}
+.raw{display:flex;flex-wrap:wrap;gap:4px;font:13px ui-monospace,monospace}.raw span{padding:4px 6px;border-radius:7px;background:#10131f;min-width:38px;text-align:center}.raw span.on{background:#ffd60a;color:#10131f}
+#log{font:14px/1.5 ui-monospace,monospace;height:190px;overflow:auto;background:#10131f;border-radius:12px;padding:10px;margin:0;white-space:pre-wrap}
+.menu{display:grid;grid-template-columns:repeat(4,56px);gap:6px}.menu i{height:44px;border-radius:10px;background:#10131f}.menu i.at{outline:4px solid #7fe3ff}.menu i.yes{background:#ffd60a}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 24px}li{display:flex;align-items:center;gap:8px}li b{flex:1;font-weight:500}li i{width:44px;height:44px;display:block}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<h1>Controller test</h1><p id="state"></p>
+<div class="bar" id="modes"><button data-mode="race">Race</button><button data-mode="menu">Menus</button><button data-n="1">One player</button><button data-n="2">Two players</button><button id="easy">Car drives itself</button><button id="keys">Keyboard has seat one</button><button id="shake">Rumble</button></div>
+<div class="bar"><button data-r="boost">Feel a boost</button><button data-r="bump">Feel a bump</button><button data-r="land">Feel a landing</button></div>
+<div class="two" id="players"></div>
+<h2>What the browser reports</h2><div class="two" id="raw"><p>Nothing yet. Press any button on the controller.</p></div>
+<h2>What happened</h2><pre id="log" aria-live="off"></pre>
+<h2>Pictures for the controls list</h2><div class="bar" id="kinds"></div><ul id="pics"></ul>
+<script type="module">
+import { Pads, BUTTONS, padCell, PAD_CONTROLS } from '../pad.js';
+const $ = s => document.querySelector(s), log = window.log = [], t0 = performance.now(), NAMES = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'View', 9: 'Menu', 10: 'L3', 11: 'R3', 12: '▲', 13: '▼', 14: '◀', 15: '▶', 16: 'Home' }, DID = ['spin', 'boost', 'siren', 'pause', 'choose', 'back'];
+let easy = true; const seen = [0, 1].map(() => ({ steer: 0, at: 0, yes: -1, hot: {} }));
+$('#players').innerHTML = [0, 1].map(i => `<div class="box" id="p${i}"><h3></h3><div class="track"><i></i></div><div class="did">${DID.map(d => `<span data-d="${d}">${d}</span>`).join('')}</div><p>Highlight:</p><div class="menu">${'<i></i>'.repeat(8)}</div></div>`).join('');
+const say = (p, what, v) => { log.push([p, what, v]); if (log.length > 5000) log.splice(0, 2500); if (what === 'steer') return; const L = $('#log'); L.textContent = `${((performance.now() - t0) / 1000).toFixed(2).padStart(7)}s  player ${p + 1}  ${what} ${v === 1 && what !== 'spin' ? '' : v ?? ''}\n` + L.textContent.slice(0, 6000); };
+const pads = window.pads = new Pads({ easy: () => easy, join: (p, s) => { say(p, 'joined:', `${s.kind}, ${s.standard ? 'standard layout' : 'layout guessed'}`); if (kindPick === null) pics(s.kind); }, leave: p => say(p, 'controller gone', ''),
+  act(p, what, v) { say(p, what, v); const s = seen[p]; s.hot[what] = performance.now(); if (what === 'spin') s.dir = v; if (what === 'steer') s.steer = v; if (what === 'boost') pads.rumble(p, 'boost'); if (what === 'choose') s.yes = s.at; if (what === 'back') s.yes = -1; if (what === 'move') { const c = s.at % 4, r = s.at >> 2; s.at = (v === 'u' ? 0 : v === 'd' ? 1 : r) * 4 + (v === 'l' ? Math.max(0, c - 1) : v === 'r' ? Math.min(3, c + 1) : c); } } });
+pads.mode = 'race'; let kindPick = null;
+const marks = () => { for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === pads.mode); for (const b of document.querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', +b.dataset.n === pads.players); $('#easy').setAttribute('aria-pressed', easy); $('#keys').setAttribute('aria-pressed', pads.keyboard === 0); $('#shake').setAttribute('aria-pressed', pads.rumbling); };
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mode) pads.mode = b.dataset.mode; if (b.dataset.n) pads.players = +b.dataset.n; if (b.id === 'easy') easy = !easy; if (b.id === 'keys') pads.keyboard = pads.keyboard === 0 ? -1 : 0; if (b.id === 'shake') pads.rumbling = !pads.rumbling; if (b.dataset.r) for (const p of [0, 1]) if (pads.has(p)) say(p, 'rumble ' + b.dataset.r + ':', pads.rumble(p, b.dataset.r) ? 'sent' : 'not available here'); if (b.dataset.k) { kindPick = b.dataset.k; pics(kindPick); } marks(); b.blur(); });
+const ROW = { steer: 'Steer', whirl: 'Spin', bottle: 'Boost', siren: 'Lights and siren', pause: 'Pause', move: 'Move', tick: 'Choose', back: 'Back' };
+function pics(k) { $('#pics').innerHTML = Object.keys(PAD_CONTROLS).map(r => `<li><b>${ROW[r]}</b>${padCell(r, k)}</li>`).join(''); for (const b of document.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', b.dataset.k === k); }
+$('#kinds').innerHTML = [['xbox', 'Letters A, B, X'], ['nintendo', 'Letters B, A, Y'], ['other', 'No letters']].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join(''); pics('xbox'); marks();
+$('#state').innerHTML = `Controllers in this browser: <b>${pads.supported ? 'yes' : 'no'}</b>. Secure page: <b>${isSecureContext ? 'yes' : 'no'}</b>. <span id="how"></span>`;
+let shape = ''; const f = v => (v < 0 ? '' : ' ') + v.toFixed(2);
+function draw(now) {
+  requestAnimationFrame(draw); if (!window.manual) pads.poll(now);
+  $('#how').textContent = pads.blocked ? 'This page is not allowed to use controllers.' : pads.awake ? 'Reading every frame.' : 'Asleep until a controller appears.';
+  for (const i of [0, 1]) { const s = seen[i], P = $('#p' + i); P.hidden = i >= pads.players; P.querySelector('h3').textContent = `Player ${i + 1}: ${pads.has(i) ? pads.kind(i) || 'controller connected' : pads.keyboard === i ? 'keyboard' : 'press a button to join'}`; P.querySelector('.track i').style.left = `calc(${50 + s.steer * 44}% - 16px)`; for (const d of P.querySelectorAll('[data-d]')) { const w = d.dataset.d; d.classList.toggle('hot', now - (s.hot[w] ?? -1e9) < 350); if (w === 'spin') d.textContent = 'spin ' + (s.dir === 1 ? 'right' : s.dir === -1 ? 'left' : ''); } P.querySelectorAll('.menu i').forEach((e, k) => { e.classList.toggle('at', k === s.at); e.classList.toggle('yes', k === s.yes); }); }
+  if (!pads.awake) { if (shape) { shape = ''; $('#raw').innerHTML = '<p>Nothing now. Press any button on the controller.</p>'; } return; }
+  let list = []; try { list = [...navigator.getGamepads()].filter(g => g && g.connected !== false); } catch { } const key = list.map(g => g.index + g.id + g.buttons.length + g.axes.length).join('|');
+  if (key !== shape) { shape = key; $('#raw').textContent = list.length ? '' : 'Nothing now. Press any button on the controller.'; for (const g of list) { const d = document.createElement('div'); d.className = 'box'; d.innerHTML = `<h3></h3><p>Place ${g.index}, layout: ${g.mapping || 'not known to the browser'}, rumble: ${g.vibrationActuator?.playEffect ? 'yes' : 'no'}</p><div class="raw b">${g.buttons.map((_, i) => `<span>${g.mapping === 'standard' ? NAMES[i] ?? i : i}</span>`).join('')}</div><p>Sticks and sliders</p><div class="raw a">${g.axes.map(() => '<span></span>').join('')}</div>`; d.querySelector('h3').textContent = g.id; $('#raw').append(d); } }
+  list.forEach((g, n) => { const d = $('#raw').children[n]; if (!d) return; d.querySelectorAll('.b span').forEach((s, i) => { s.classList.toggle('on', g.buttons[i].pressed); s.title = g.buttons[i].value.toFixed(2); }); d.querySelectorAll('.a span').forEach((s, i) => { s.textContent = `${i}:${f(g.axes[i])}`; }); });
+}
+requestAnimationFrame(draw); window.READY = true;
+</script></body></html>

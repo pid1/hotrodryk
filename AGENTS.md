@@ -96,7 +96,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - Eight cars in these games, both players' included. Police: six bad guys, any catch counts for both, and each player has one of their own to chase. Outlaws: three police cars each.
 - "Drive for me" and "always wins" apply to both. Someone who presses nothing for 6 seconds is driven along, so a race never waits for somebody who left.
 - The one car / two cars button is on the menu (one press on GO is still one player) and on the pause screen: anybody can join or leave without losing the race. Whoever stays keeps
-  their car. Only screens wide enough to split, with a mouse or trackpad, show it: not phones or tablets.
+  their car. Only screens wide enough to split, with a mouse or trackpad or two controllers, show it: not phones or tablets by touch.
 - Each side has its own boost button in its outer corner; lap, place and bad guys are shared, top middle. On the start grid each side shows the keys that drive it, in its car's
   color, and they fade at GO.
 - Two views cost nearly twice as much, so two players get one quality step less than one would; already on Low, three quarters of the resolution. No slow motion for two. A car between a
@@ -105,6 +105,11 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - **Tracks:** a second view asks your `update()` again with `dt = 0`, or your own `look(t, player)`. Hide, light and simplify by the `player` you are given. Whatever remembers the last frame or
   runs on its own clock must leave that alone when `dt` is 0, or it fires twice, or never.
 
+**Controllers** ([docs/controllers.md](docs/controllers.md))
+- They do what the keys do, everywhere: a new screen or button has to work with stick, A and B too. In a one-player race they add nothing to the screen; key hints show the controller's buttons for whoever uses one.
+- First controller left, second right. With one controller and two players, the whole keyboard belongs to the other player. Losing the one in use pauses.
+- Rumble is short and gentle, for boosts and bumps only, with a switch in settings.
+
 **On screen during a race**
 - Keep it quiet. What is there now is the whole list: position, lap, pause, boost, and on touch devices the steering arrows and the siren button
   in a car that has one. Police shows the bad guys still to catch, and Fire the fires still burning, as small pictures instead of the position; Outlaws shows no position.
@@ -112,16 +117,20 @@ If something private does get in, stop and tell the maintainer straight away. Do
   with one or two bottles holds calm amber fire; the third makes its rings white-hot and its fire roar: count the glowing rings to count the boosts. A boost
   burns three bottles' worth down in **blue** from the very top, leaving empty glass. Bottles fly in from where they were earned (`ui.gain`): one from the road, three for a trick. No numbers or words.
 - Words that pop up: only the 3-2-1-GO countdown and the lap / final-lap banners.
-- Arrows appear only on touch devices. Wide screen: level with each other at the left and right edges, at mid height or higher, so the right one
-  stays above the bottle; on a very low screen it sits beside the bottle. Upright: one row at the
-  bottom, left arrow, boost, right arrow.
+- Arrows appear only on touch devices. Wide screen: level with each other at the left and right edges, as low as the bottle in the right corner allows (a thumb resting in the
+  corner has to reach both). On a sideways phone the bottle is a little smaller to make that possible. Upright: one row at the bottom, left arrow, boost, right arrow; the siren and
+  water buttons sit just above the arrows.
 - Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
   "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
   is used. The menu starts on GO, pause on Keep racing, results on Next track.
 - Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The menu keeps the car, the four games, the tracks and GO. Each car
   remembers its own look.
 - Upright and wide are both fully supported. Never ask the player to rotate the device.
-- Controls are for small fingers: 72 px minimum for main controls, 44 px for paint swatches. Icons before words; he may not read yet.
+- Controls are for small fingers: 72 px minimum for main controls (GO, the games, everything pressed in a race), 48 px for all others, 8 px or more between neighbours, 16 px from the
+  left and right edges, and nothing under a notch or home bar. `tools/touch.mjs` measures all of it. Icons before words; he may not read yet.
+- **Phones and tablets have their own layout** (`.hand` at the end of `ui.css`; a computer never gets it). Upright: who drives and settings beside the title, the car, one row with
+  everything about the car (arrows, customizer), the games, the tracks, GO. Phone on its side: car and tracks on the left, who drives, the games in two rows of two and GO in a column under
+  the right thumb. When the page is very short the kinds of car are only in the customizer. The games, the tracks and GO are never folded away.
 
 **Cars**
 - Each is a clear, different category with a silhouette a child can name. All cars share the same colors and finishes.
@@ -206,7 +215,7 @@ game/js/levels/<id>.js one track each, with its parts in levels/<id>/
 game/js/bottles.js         draws the boost meters over the finished picture; rules in ui/bottle.js, pictures in bottle_art.js
 game/js/flames.js, fx.js   boost fire; smoke, sparks, light trails
 game/js/lib/           shared: road, track math, sky, atmosphere, noise, post-processing, world setup and clean-up
-game/js/ui/            menus and race display (HTML/CSS/SVG)       game/js/audio.js   all music and sound
+game/js/ui/            menus, race display (HTML/CSS/SVG), controllers     game/js/audio.js   all music and sound
 tools/                 servers, tests, measuring and screenshot scripts; each has a usage line at the top
 game/img/              photos of the tracks for the menu and loading screen, taken by tools/cards.mjs
 docs/                  research notes for cars and tracks, hosting, the release checklist; docs/media/ is taken by tools/press.mjs
@@ -364,12 +373,14 @@ With `npm start` running:
 | Fire, or one car with two jobs | `node tools/crewsim.mjs <track> fire` and `police`; `node tools/crewplay.mjs <url> <track>` plays both with real keys and touch; `node tools/leak.mjs <url> <track>` |
 | The side of a road, or a new track | `node tools/fires.mjs <url> <track>` and look at the pictures |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`, `fire`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
-| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
+| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640`, and `node tools/touch.mjs <url> phones`, then `tablets`: every screen on twelve sizes with notch and home bar, and several fingers at once |
+| A layout for phones | `node tools/samelook.mjs <url before> <url after>`: the computer's menu is the same to the pixel |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
 | The keyboard, or any button on any screen | `node tools/keys.mjs`: the whole game by key presses |
+| Controllers, or any button or hint | `node tools/padplay.mjs <url> [track] [part]`: the whole game with pretend controllers; `node tools/pad.mjs <url>` for `ui/pad.js` alone |
 | Anything two players see or do | `node tools/two.mjs <url> race <track>` (also `police`, `outlaw`): picker, both playing at once, joining, leaving, one trophy. `node tools/sim.mjs <track> all onlytwo`, `node tools/e2e.mjs 0 <url> race two`, `node tools/leak.mjs <url> <track> 4 all two` |
 | A car's wheels, `cars/ride.js`, a ramp or the road's shape | `node tools/ground.mjs <url> [tracks] [low,high] [cars]`: no tire more than 3 cm off the road standing, 6 cm moving |
 | How fast two views are | `node tools/split_time.mjs <track> race <url>`, alone; pictures: `node tools/split_shot.mjs` |

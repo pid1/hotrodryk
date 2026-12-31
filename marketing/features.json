@@ -143,6 +143,16 @@
    "status": "shipped"
   },
   {
+   "id": "controllers",
+   "title": "Play it from the couch",
+   "line": "Connect a controller and press any button. Two controllers make two players, or one of you takes the keyboard.",
+   "icon": "plug",
+   "section": "play",
+   "size": "feature",
+   "status": "shipped",
+   "notes": "Tested with simulated controllers only; no real one has been tried yet."
+  },
+  {
    "id": "tracks",
    "title": "A place for every mood",
    "line": "Dinosaurs, neon, marigolds, a steam train, outer space, an undersea city, a monster truck stadium, a very silly Germany and an even bigger Texas.",
