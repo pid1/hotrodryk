@@ -32,7 +32,7 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 - **Blue nitrous bottles.** Drive through them, crash into rivals and land tricks to fill the boost, then light the fuse.
 - **Flames that match your paint.** Green car, green fire. Pink car, pink fire. This is important.
 - **Four games.** Race. Be the police and catch the bad guys, who are not good at hiding their money. Be the outlaw and bump the police cars away. Or drive the fire truck and put out every fire.
-- **Two players, one keyboard.** Split screen, same team, no arguing about who won.
+- **Two players.** One keyboard or two controllers. Split screen, same team, no arguing about who won.
 - **A spin move.** Tap left or right twice and whirl into everyone.
 - **Lights and sirens** on every car, if you want them, and a button to turn them off, if a grown-up wants that.
 - **Jumps, flips and barrel rolls.** Bumped rivals tumble away and carry on racing.

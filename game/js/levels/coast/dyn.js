@@ -22,9 +22,10 @@ export class Scatter {
   }
   tick(cam) {
     cam.updateMatrixWorld(); this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = this.fr.planes, cx = cam.position.x, cy = cam.position.y, cz = cam.position.z, f = cam.getWorldDirection(this.f), fl = Math.hypot(f.x, f.z) || 1, sx = cx + f.x / fl * 52, sz = cz + f.z / fl * 52;
-    for (const k of this.all) { const { M, C, ms, far, band, lv, ed, nn, sr } = k, top = lv.length - 1, tint = lv[0].instanceColor, soft = far < 1000 && tint ? far * .86 : 1e9, S = ms?.instanceMatrix.array; let ns = 0; nn.fill(0);
+    for (const k of this.all) { const { M, C, ms, far, band, lv, ed, nn, sr } = k, sun = this.sun, top = lv.length - 1, tint = lv[0].instanceColor, soft = far < 1000 && tint ? far * .86 : 1e9, S = ms?.instanceMatrix.array; let ns = 0; nn.fill(0);
       for (const c of k.cells) { const dx = c.x - cx, dy = c.y - cy, dz = c.z - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (ms && Math.hypot(c.x - sx, c.z - sz) < (sr ?? 84) + c.r) { if (!sr) { copy(S, ns, M, c.a, c.b, 16); ns += c.b - c.a; } else for (let i = c.a; i < c.b; i++) { const o = i * 16, x = M[o + 12], z = M[o + 14]; if ((x - cx) * f.x + (z - cz) * f.z < -24 * fl || (x - sx) ** 2 + (z - sz) ** 2 > sr * sr) continue; put(S, ns++, M, o, null); } }
+        const up = sun && !sr ? Math.max(0, c.y - cy - 6) / sun.y : 0; // up on a cliff: what counts is where the shadow lands
+        if (ms && Math.hypot(c.x - sx - (sun?.x ?? 0) * up, c.z - sz - (sun?.z ?? 0) * up) < (sr ?? 84 - Math.min(up, 6)) + c.r) { if (!sr) { copy(S, ns, M, c.a, c.b, 16); ns += c.b - c.a; } else for (let i = c.a; i < c.b; i++) { const o = i * 16, x = M[o + 12], z = M[o + 14]; if ((x - cx) * f.x + (z - cz) * f.z < -24 * fl || (x - sx) ** 2 + (z - sz) ** 2 > sr * sr) continue; put(S, ns++, M, o, null); } }
         if (d - c.p > far) continue; let vis = true; for (let i = 0; i < 5; i++) { const q = P[i]; if (q.normal.x * c.x + q.normal.y * c.y + q.normal.z * c.z + q.constant < -c.r - 6) { vis = false; break; } } if (!vis) continue;
         let l = 0; while (l < top && d - c.p > ed[l] + band) l++; // the whole cell at one level of detail?
         if ((l === top || d + c.p < ed[l] - band) && d + c.p < soft) { const m = lv[l]; copy(m.instanceMatrix.array, nn[l], M, c.a, c.b, 16); if (tint) copy(m.instanceColor.array, nn[l], C, c.a, c.b, 3); nn[l] += c.b - c.a; continue; }

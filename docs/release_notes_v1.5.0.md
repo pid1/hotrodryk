@@ -1,7 +1,5 @@
 # Hot Rodryk 1.5
 
-<!-- DRAFT. Still to add before release: the visual fixes and the touch changes. -->
-
 You can play it from the couch now.
 
 **Play:** https://hotrodryk-app.pid1.space
@@ -15,8 +13,13 @@ You can play it from the couch now.
 
 We tested all of this with pretend controllers. They were very well behaved. Real ones haven't had a turn yet, so if yours does something odd, please tell us.
 
-<!-- **Looks better**: visual fixes -->
+**Tidied up**
+- **Dinosaurs, horses and riders no longer run through the fires.** They never seemed to mind, but we did.
+- **The winner stays in the picture.** No more police truck parked in front of the camera at the finish.
+- **Dozens of small things** that poked through other things, or vanished while you were looking at them.
 
-<!-- **On phones and tablets**: touch changes -->
+**On phones and tablets**
+- **You can see the car.** The menu used to park buttons on top of it.
+- **Bigger buttons, closer to thumbs,** whichever way up you hold it.
 
 Like before: no ads, no shop, and it collects nothing.
