@@ -350,6 +350,36 @@ const SONGS = {
     },
   },
   // Old West surf-rock: springy tremolo guitar, tumbling toms
+  // "The Old Chisholm Trail", as printed in John A. Lomax, Cowboy Songs and Other Frontier Ballads (1910): his melody and chords, every note twice as long, up from E flat to A.
+  // The two-step, the hoedown variation (H) and the marching band (D) are ours. See docs/music_sources.md
+  texas: {
+    bpm: 132, swing: 0, bassTone: 'round', level: .8, order: ['I', 'A', 'S', 'H', 'D', 'A', 'H'],
+    I: {
+      bar: 8, chords: 'A A E7 A', k: ['X...X...'], s: ['..x...x.', '..x...xx'], bass: ['r...5...'], comp: ['..x...x.'], compTone: 'guitar',
+      lead: 'fiddle', tune: 'E5/1 E5/1 E5/2 E5/1 E5/1 E5/2 | A4/1 A4/1 C#5/2 E5/1 E5/1 A5/2 | B4/1 B4/1 E5/2 B4/1 D5/1 G#4/2 | A4/4 -/4',
+    },
+    A: {
+      bar: 8, chords: 'A E7 A E7 A E7 A E7 A E7 A E7 A E7 A A',
+      k: ['X...X...'], s: ['..x...x.', '..x...xo'], h: ['x.x.x.x.'], bass: ['r...5...', 'r...5...', 'r...5...', 'r...5.n.'], comp: ['..x...x.'], compTone: 'guitar',
+      lead: 'fiddle', tune: 'E5/2 E5/2 E5/4 | D5/4 D5/4 | E5/2 E5/2 E5/2 E5/2 | B4/4 A4/4 | E5/2 E5/2 E5/2 E5/2 | D5/2 D5/2 B4/2 B4/2 | E5/4 E5/2 E5/2 | B4/4 A4/2 A4/2 | E5/4 E5/4 | E5/2 E5/2 B4/2 B4/2 | A4/4 A4/2 A4/2 | D5/4 F#5/3 F#5/1 | E5/4 E5/4 | E5/2 E5/2 B4/2 B4/2 | A4/8 | A4/4 -/4',
+    },
+    S: { // the steel guitar has the tune, the fiddle answers in the gaps
+      bar: 8, chords: 'A E7 A E7 A E7 A E7 A E7 A E7 A E7 A A',
+      k: ['X...X...'], s: ['..x...x.'], clap: ['..X...X.'], h: ['x.x.x.x.'], bass: ['r...5...', 'r...5...', 'r.3.5...', 'r...5.n.'], comp: ['..x...x.'], compTone: 'guitar', pad: true,
+      lead: 'steel', tune: 'E5/2 E5/2 E5/4 | D5/4 D5/4 | E5/2 E5/2 E5/2 E5/2 | B4/4 A4/4 | E5/2 E5/2 E5/2 E5/2 | D5/2 D5/2 B4/2 B4/2 | E5/4 E5/2 E5/2 | B4/4 A4/2 A4/2 | E5/4 E5/4 | E5/2 E5/2 B4/2 B4/2 | A4/4 A4/2 A4/2 | D5/4 F#5/3 F#5/1 | E5/4 E5/4 | E5/2 E5/2 B4/2 B4/2 | A4/8 | A4/8',
+      lead2: 'fiddle', tune2: '-/8 | -/8 | -/8 | -/4 A5/1 B5/1 C#6/2 | -/8 | -/8 | -/8 | -/4 E5/1 G#5/1 B5/2 | -/8 | -/8 | -/8 | -/8 | -/8 | -/8 | E5/1 F#5/1 A5/1 B5/1 C#6/1 B5/1 A5/2 | E5/1 E5/1 A5/2 A5/2 -/2',
+    },
+    H: { // hoedown: the same tune with the bow going twice as fast
+      bar: 8, chords: 'A E7 A E7 A E7 A E7 A E7 A E7 A E7 A A',
+      k: ['X...X...', 'X...X.x.'], s: ['..X...X.', '..X..xXx'], h: ['xxxxxxxx'], clap: ['..X...X.'], bass: ['r.5.o.5.', 'r.5.o.5.', 'r.5.o.5.', 'r.5.o.n.'], comp: ['..x...x.'], compTone: 'guitar',
+      lead: 'fiddle', tune: 'E5/1 C#5/1 E5/1 C#5/1 E5/2 C#5/1 E5/1 | D5/2 B4/1 D5/1 D5/2 B4/1 G#4/1 | E5/1 C#5/1 E5/1 C#5/1 E5/1 C#5/1 E5/1 C#5/1 | B4/2 G#4/1 B4/1 A4/4 | E5/1 F#5/1 E5/1 C#5/1 E5/1 F#5/1 E5/1 C#5/1 | D5/1 E5/1 D5/1 B4/1 B4/1 C#5/1 B4/1 G#4/1 | E5/2 C#5/1 E5/1 E5/1 F#5/1 E5/1 C#5/1 | B4/2 G#4/1 B4/1 A4/1 G#4/1 A4/2 | E5/2 A5/1 E5/1 E5/2 C#5/1 E5/1 | E5/1 F#5/1 E5/1 D5/1 B4/1 D5/1 B4/1 G#4/1 | A4/2 C#5/1 A4/1 A4/1 B4/1 A4/2 | D5/2 B4/1 D5/1 F#5/2 G#5/1 F#5/1 | E5/2 A5/1 E5/1 E5/2 C#5/1 E5/1 | E5/1 F#5/1 E5/1 D5/1 B4/1 D5/1 B4/1 G#4/1 | A4/1 B4/1 C#5/1 E5/1 A5/1 E5/1 C#5/1 E5/1 | A5/2 E5/2 A4/4',
+    },
+    D: { // Friday night: the school band takes it, drumline underneath
+      bar: 8, chords: 'A E7 A E7 A E7 A E7 A E7 A E7 A E7 A A',
+      k: ['X...X...'], s: ['x.xxx.xx', 'xxx.x.XX'], tom: ['l...m...', 'l.l.m.h.'], cow: ['x...x...'], bass: ['r...5...'], comp: ['..x...x.'], compTone: 'organ', pad: true,
+      lead: 'horn', tune: 'E5/2 E5/2 E5/4 | D5/4 D5/4 | E5/2 E5/2 E5/2 E5/2 | B4/4 A4/4 | E5/2 E5/2 E5/2 E5/2 | D5/2 D5/2 B4/2 B4/2 | E5/4 E5/2 E5/2 | B4/4 A4/2 A4/2 | E5/4 E5/4 | E5/2 E5/2 B4/2 B4/2 | A4/4 A4/2 A4/2 | D5/4 F#5/3 F#5/1 | E5/4 E5/4 | E5/2 E5/2 B4/2 B4/2 | A4/8 | A4/4 -/4',
+    },
+  },
   west: {
     bpm: 150, swing: 0, bassTone: 'round', level: 1, order: ['A', 'B', 'A', 'C', 'B'],
     A: {
@@ -546,6 +576,12 @@ class Music {
         if (e.tone === 'clarinet' || e.tone === 'accordion') { // cheeky: scoops up into every note, wobbles on the long ones
           const cl = e.tone === 'clarinet', g = this.env(t, .012, (cl ? .5 : .34) * e.v, .2, .8, d * .82, .03, ch.lead), fl = this.filt('lowpass', cl ? 2300 : 3800, .8, g), os = (cl ? [0] : [-14, 0, 13]).map(c => this.osc('square', f, t, t + d + .25, fl, c));
           for (const o of os) { o.frequency.setValueAtTime(f * .92, t); o.frequency.exponentialRampToValueAtTime(f, t + .045); } if (d > .28) { const l = this.osc('sine', 6.2, t, t + d + .25, this.filt('allpass', 100, 1, fl)), lg = this.ctx.createGain(); l.disconnect(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(26, t + .3); l.connect(lg); for (const o of os) lg.connect(o.detune); } return; }
+        if (e.tone === 'fiddle') { // bowed: bites a little under the note, a wooden body, wobbles when held
+          const g = this.env(t, .016, .5 * e.v, .2, .8, d * .9, .035, ch.lead), body = this.filt('peaking', 480, 1.4, g), fl = this.filt('lowpass', 4200, .8, body), os = [-6, 6].map(c => this.osc('sawtooth', f, t, t + d + .2, fl, c)); body.gain.value = 6;
+          for (const o of os) { o.frequency.setValueAtTime(f * .965, t); o.frequency.exponentialRampToValueAtTime(f, t + .03); } if (d > .3) { const l = this.ctx.createOscillator(), lg = this.ctx.createGain(); l.frequency.value = 6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(16, t + .25); l.connect(lg); for (const o of os) lg.connect(o.detune); l.start(t); l.stop(t + d + .2); } return; }
+        if (e.tone === 'steel') { // slides up into every note and sings
+          const g = this.env(t, .02, .62 * e.v, .5, .7, d, .09, ch.lead), fl = this.filt('lowpass', 2600, 1.2, g), os = [this.osc('triangle', f, t, t + d + .45, fl), this.osc('sawtooth', f, t, t + d + .45, this.filt('lowpass', 1300, .5, fl), 4)], l = this.ctx.createOscillator(), lg = this.ctx.createGain();
+          for (const o of os) { o.frequency.setValueAtTime(f * (d > .4 ? .84 : .944), t); o.frequency.exponentialRampToValueAtTime(f, t + (d > .4 ? .13 : .06)); } l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(20, t + .35); l.connect(lg); for (const o of os) lg.connect(o.detune); l.start(t); l.stop(t + d + .45); return; }
         const horn = e.tone === 'horn', g = this.env(t, horn ? .025 : .012, .55 * e.v, .25, .7, d * .94, .05, ch.lead), fl = this.filt('lowpass', 1200, horn ? .7 : 2, g);
         fl.frequency.setValueAtTime(900, t); fl.frequency.linearRampToValueAtTime(horn ? 3000 : 3600, t + .05); fl.frequency.setTargetAtTime(1900, t + .06, .25);
         const end = t + d + .3, os = horn ? [this.osc(B.wHorn, f, t, end, fl, -5), this.osc(B.wHorn, f, t, end, fl, 6)] : [this.osc('sawtooth', f, t, end, fl, -8), this.osc('sawtooth', f, t, end, fl, 8)];
@@ -745,6 +781,15 @@ export class GameAudio {
       case 'moo': T({ dur: 1.3, type: 'sawtooth', f0: 128, f1: 172, bend: .35, gain: .17, hold: .6, a: .12, rev: .5 }); T({ at: .1, dur: 1.2, type: 'triangle', f0: 256, f1: 340, bend: .35, gain: .12, hold: .5, a: .15, rev: .5 }); break;
       case 'neigh': for (let i = 0; i < 7; i++) T({ at: i * .1, dur: .13, type: 'sawtooth', f0: 1150 - i * 85 + (i % 2) * 190, f1: 950 - i * 80, bend: .09, gain: .06, rev: .4 }); break;
       case 'ufo': for (let i = 0; i < 9; i++) T({ at: i * .22, dur: .32, type: 'sine', f0: i % 2 ? 620 : 410, f1: i % 2 ? 410 : 620, bend: .22, gain: .11, a: .05, rev: .8 }); break; // friendly warble
+      case 'beep': for (const at of [0, .2]) for (const f of [370, 466]) T({ at, dur: at ? .34 : .13, type: 'square', f0: f, gain: .045, a: .008, hold: at ? .2 : .06, rev: .2 }); break; // a friendly car horn: toot-toot
+      case 'yeehaw': [[330, 620, 0, .34], [600, 300, .36, .75]].forEach(([a, b, at, dur]) => { T({ at, dur, type: 'sawtooth', f0: a, f1: b, bend: dur * .8, gain: .07, hold: dur * .45, a: .03, rev: .5 }); T({ at, dur, type: 'triangle', f0: a * 2, f1: b * 2, bend: dur * .8, gain: .09, hold: dur * .45, a: .03, rev: .5 }); N({ at, dur, type: 'bandpass', f0: a * 3.2, f1: b * 3.6, q: 3, gain: .05, a: .03 }); }); break;
+      case 'creak': [[0, 210, 300], [.42, 290, 190]].forEach(([at, a, b]) => { for (let i = 0; i < 9; i++) T({ at: at + i * .036, dur: .05, type: 'sawtooth', f0: a + (b - a) * i / 8, gain: .05, rev: .4 }); }); T({ at: .8, dur: .3, type: 'sine', f0: 92, f1: 60, gain: .3 }); break; // an oil pump nods
+      case 'sizzle': N({ dur: 1.7, type: 'highpass', f0: 3200, f1: 5200, gain: .09, a: .12 }); for (let i = 0; i < 16; i++) N({ at: .05 + i * .095 + (i * 7 % 5) * .013, dur: .035, type: 'bandpass', f0: 2300 + (i * 5 % 7) * 520, q: 3, gain: .16 }); break;
+      case 'bubble': for (let i = 0; i < 9; i++) { const f = 150 + (i * 5 % 7) * 42; T({ at: i * .12 + (i % 3) * .03, dur: .13, type: 'sine', f0: f, f1: f * 2.1, bend: .1, gain: .17, a: .01, rev: .2 }); } break;
+      case 'drumline': [0, .11, .22, .275, .33, .44, .55, .66, .77, .825, .88, .935, .99].forEach((at, i) => N({ at, dur: .09, type: 'bandpass', f0: 2100, q: .7, gain: i % 4 ? .12 : .24, rev: .35 })); [0, .44, .66, .99].forEach((at, i) => T({ at, dur: .24, f0: i % 2 ? 96 : 118, f1: 52, gain: .4, rev: .3 })); break;
+      case 'cheer': N({ dur: 2.4, type: 'bandpass', f0: 850, f1: 1250, q: .6, gain: .24, a: .35, rev: .5 }); N({ at: .1, dur: 2.1, type: 'bandpass', f0: 2300, f1: 1900, q: .9, gain: .1, a: .4, rev: .5 }); for (let i = 0; i < 5; i++) T({ at: .1 + i * .19, dur: .45, type: 'triangle', f0: 520 + (i * 3 % 5) * 90, f1: 820 + (i * 2 % 5) * 90, bend: .3, gain: .028, a: .08, rev: .6 }); break;
+      case 'goal': N({ dur: 3, type: 'bandpass', f0: 800, f1: 1500, q: .6, gain: .34, a: .2, rev: .5 }); [[0, 440], [.14, 554.4], [.28, 659.3], [.42, 880]].forEach(([at, f], i) => { for (const m of [1, .5]) T({ at, dur: i === 3 ? 1 : .2, type: H, f0: f * m, gain: .11, a: .01, hold: i === 3 ? .5 : .06, rev: .5 }); }); break;
+      case 'ding': [0, .13].forEach(at => [1318.5, 2637].forEach((f, i) => T({ at, dur: .7, type: 'sine', f0: f, gain: i ? .05 : .15, a: .002, rev: .4 }))); break; // the bell at the pumps
       case 'alphorn': [[174.6, 0, .7], [261.6, .7, .5], [349.2, 1.2, .5], [261.6, 1.7, 1.5]].forEach(([f, at, dur]) => { T({ at, dur, type: 'sawtooth', f0: f * .97, f1: f, bend: .08, gain: .07, a: .07, hold: dur * .6, rev: .7 }); T({ at, dur, type: 'sine', f0: f, f1: f, gain: .16, a: .06, hold: dur * .6, rev: .6 }); }); break; // long, mellow, far across the valley
       case 'yodel': [[392, 0], [659, .16], [392, .34], [659, .5], [784, .68]].forEach(([f, at], i) => T({ at, dur: i === 4 ? 1 : .19, type: 'triangle', f0: f * .94, f1: f, bend: .04, gain: .17, a: .02, hold: i === 4 ? .5 : .1, rev: .6 })); break;
       case 'cuckoo': [0, .75].forEach(k => { T({ at: k, dur: .24, type: 'sine', f0: 784, f1: 784, gain: .2, a: .02, hold: .12, rev: .4 }); T({ at: k + .28, dur: .4, type: 'sine', f0: 622, f1: 622, gain: .2, a: .02, hold: .18, rev: .4 }); }); break;

@@ -55,6 +55,7 @@ Hot Rodryk is made for kids who are too small to read and too fast to wait. It w
 | ![](game/img/reef.webp)<br>**Undersea City.** Splash into the city under the sea. | ![](game/img/snow.webp)<br>**Snowy Peak.** Race the avalanche under the northern lights. |
 | ![](game/img/site.webp)<br>**Construction Site.** Diggers, a wrecking ball and the biggest jump of all. | ![](game/img/stadium.webp)<br>**Monster Stadium.** Crushed cars, giant trucks and a roaring crowd. |
 | ![](game/img/germany.webp)<br>**Wurst Case Scenario.** Pretzels, polka and a very, very long dachshund. | ![](game/img/america.webp)<br>**Star-Spangled Speedway.** Presidents in sunglasses, a rocket launch and a very big pie. |
+| ![](game/img/texas.webp)<br>**Bigger in Texas.** A longhorn as tall as a tower, a barbecue you drive through and a field goal scored by car. | |
 
 ## The cars
 

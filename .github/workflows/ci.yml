@@ -30,13 +30,13 @@ jobs:
       - name: Build
         run: npm run build && npm run build:site
 
-      # "Always wins" must hold on every track in all four games, hands off or not: 12 tracks x 4 games x 5 ways to play.
+      # "Always wins" must hold on every track in all four games, hands off or not: 13 tracks x 4 games x 5 ways to play.
       - name: Race simulations
         shell: bash
         run: |
-          node tools/sim.mjs coast,neon,canyon,muertos,west,space,reef,snow,site,stadium,germany,america | tee sim.txt
+          node tools/sim.mjs coast,neon,canyon,muertos,west,space,reef,snow,site,stadium,germany,america,texas | tee sim.txt
           rows=$(grep -E '^ (hands off|boost masher|random steering|stuck left|manual no hands) ' sim.txt)
-          [ "$(echo "$rows" | wc -l)" -eq 240 ] && ! echo "$rows" | grep -v 'wins 25/25'
+          [ "$(echo "$rows" | wc -l)" -eq 260 ] && ! echo "$rows" | grep -v 'wins 25/25'
           node tools/company.mjs
 
       # The public builds send nothing, and the home-network collector keeps its rules. No Cloudflare account or secrets.

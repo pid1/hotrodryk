@@ -27,6 +27,8 @@ export function roadside(world, s, side = 1, kind = 'hay', size = 1, { search = 
 const KEEP_CLEAR = {
   germany: [[270, 430]], // Omi and Opi's bench
   america: [[60, 450], [720, 980]], // the flags, the monument and the White House
+  // the flags and the big cowboy, the armadillos, the longhorns, the Alamo, the smoker, the river jump, the rodeo, the stadium, the dance hall and the petrol pumps
+  texas: [[0, 470], [440, 800, -1], [700, 1075], [1390, 1845], [1950, 2150, -1], [2130, 2225], [2470, 2640, -1], [2640, 3125], [3180, 3605], [3600, 3860, -1]],
   stadium: [[1290, 1500, 1], [1540, 1800, -1], [1800, 2090]], // the crowd along the fairground
 };
 /** a lap of fires, ready for Fires.add: `count` of them evenly from `from` to `to` (m along the track; the whole lap less the start by default), never closer than `gap`. Returns fewer if the track has no more room */
