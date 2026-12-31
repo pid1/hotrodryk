@@ -30,7 +30,7 @@ export default {
     const bT = new StaticBatch('terrain', gm, { order: 2 }), bR = one ? bT : new StaticBatch('rock', rm, { order: 1 }), // medium and low: ground and rocks share one draw call
       bS = new StaticBatch('solid', sm, { order: 1 }), batches = one ? [bT, bS] : [bT, bR, bS]; if (one) bR.fill = { zone: [-9, 0, 0, 0] }; for (const g of kerbs) bS.add(g, { cast: false, tag: 'kerb' });
     await buildTerrain(bT, land, quality, pause); buildFarLand(bT, [[2300, -900, 900, 520, 330, 3], [-2500, 1300, 800, 420, 260, 8], [1700, 2100, 620, 300, 190, 14], [-1900, -1900, 900, 500, 300, 21], [500, -2700, 1100, 420, 280, 29], [-600, 3100, 900, 300, 170, 35]], low ? 0 : mid ? 1 : 2); if (!one) bT.build(root); mark('terrain'); onProgress?.(.5, 'Building the village'); await pause();
-    const S = new Scatter(), P = await buildProps(root, track, land, bS, quality, pause); mark('props'); onProgress?.(.62, 'Carving the cliffs'); await pause();
+    const S = Object.assign(new Scatter(), { sun: SUN }), P = await buildProps(root, track, land, bS, quality, pause); mark('props'); onProgress?.(.62, 'Carving the cliffs'); await pause();
     // ---- rocks
     let tiki, signM, buildRocks; const vines = [], plant = [], cliffs = []; // [x,y,z,scale] soil pockets on rock meshes
     { const g = gallery(track, low ? 1.7 : mid ? 1.4 : 1.15); bR.add([g, gallery(track, 2.4)], { dist: [low ? 60 : mid ? 90 : 260], far: 900, tag: 'gallery' }); ledges(g, 24, low ? 40 : 100, 3, .7).forEach(p => plant.push([...p, r(.8, 1.7)])); await pause();
