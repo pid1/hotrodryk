@@ -1,6 +1,6 @@
 {
  "name": "hot-rodryk",
- "version": "1.4.0",
+ "version": "1.5.0",
  "description": "An arcade racing game for young children that runs in a browser. No purchases, ads or tracking.",
  "scripts": {
   "start": "node tools/serve.mjs 5180",
