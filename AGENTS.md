@@ -75,6 +75,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
   nothing wins; on a touch screen a water button takes over (hold to spray, slide to aim). Other cars are ordinary traffic and are only pushed aside. With "always wins" on, no fire is ever left.
   - Rules: `crew/rules.js`, no drawing. Pictures and sound: `crew/stage.js`. The places are found by `node tools/fires.mjs <url> <track>`, which writes `crew/places.js`:
     **run it after changing anything within 20 m of a road, and for every new track**, then look at its twelve pictures. A track without places is searched while loading, a second or more.
+    A track lists who and what a fire must stay 7 m away from (people, flags) in `info.keepClear`, `[[x, z], ...]`; whole stretches are in `KEEP_CLEAR` in `crew/fires.js`.
 - Comic, never menacing: no weapons, no injuries, nobody is arrested or locked up, losing looks friendly. With "always wins" off, boosting and
   steering a little should win about half the time or more; doing nothing usually loses. The sacks are play money for show: never a score, a currency or a prize.
 - **Lights and siren are one switch.** Its round button shows only on touch screens, in a car that has them; with a keyboard and mouse there is a key and nothing on screen. On at the start of Police, off at the start of the others; the last choice is kept until
@@ -371,7 +372,8 @@ With `npm start` running:
 | Spin, drift, tire smoke | `node tools/spin.mjs <url> <track,track> [car] [WxH] [low\|high] [reduced]` and look at the pictures; `node tools/taps.mjs` for accidental spins |
 | Outlaws | `node tools/company.mjs`: is there always someone to hit? `node tools/lights.mjs <url> neon`: can you spot them at night? |
 | Fire, or one car with two jobs | `node tools/crewsim.mjs <track> fire` and `police`; `node tools/crewplay.mjs <url> <track>` plays both with real keys and touch; `node tools/leak.mjs <url> <track>` |
-| The side of a road, or a new track | `node tools/fires.mjs <url> <track>` and look at the pictures |
+| The side of a road, or a new track | `node tools/fires.mjs <url> <track>`, then `node tools/jet.mjs <url> <track> low` (and `high`): is anything inside a fire, in the way of the water, or under the flowers? Look at the pictures of both |
+| Scenery, cameras, a new game or view | `node tools/lap.mjs <url> <track> <race\|police\|outlaw\|fire> <low\|high> <1\|2\|share> [pictures] [finish]`: a whole lap, or the seconds after the line, as contact sheets to look at |
 | Looks of a track, all games | `node tools/firecheck.mjs <url> <track> <quality>` (is each fire clear?), `node tools/lapsheet.mjs <url> <track> <game> <quality> <one\|two>` (a lap in pictures), `node tools/pops.mjs <url> <track> <quality>` (does scenery pop?), `node tools/finish.mjs <url> <track> <quality>` (finish camera), `node tools/winch.mjs <url> <track> all` (the rope), and look at the pictures |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`, `fire`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
 | UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640`, and `node tools/touch.mjs <url> phones`, then `tablets`: every screen on twelve sizes with notch and home bar, and several fingers at once |

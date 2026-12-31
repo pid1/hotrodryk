@@ -38,15 +38,15 @@ function tiers(root, S, low) {
   const P = [], N = [], A = [], I = [], Hh = [], add = (T, b, up) => { const n = Math.max(1, Math.round((b.b - b.a) * stretch(b.p, T.o + T.n * T.t) / (b.p.k === 'a' || b.pi === 4 ? 4.6 : 14))), h = blockHue(b); for (let k = 0; k < n; k++) { const a0 = b.a + (b.b - b.a) * k / n, a1 = b.a + (b.b - b.a) * (k + 1) / n, rows = low ? 1 : 3; for (let r = 0; r < rows; r++) { const o0 = T.o + T.t * T.n * r / rows, o1 = T.o + T.t * T.n * (r + 1) / rows, y0 = T.y + T.h * T.n * r / rows, y1 = T.y + T.h * T.n * (r + 1) / rows, q = [[a0, o0, y0], [a1, o0, y0], [a1, o1, y1], [a0, o1, y1]].map(([a, o, y]) => { const s = spot(b.p, a, o); return { p: [s[0], y, s[1]], n: s, w: (b.b - b.a) * stretch(b.p, o), l: (a - b.a) * stretch(b.p, o), r: (o - T.o) / T.t }; }); if (!up && q.every(v => inTunnelGap(v.p[0], v.p[2]))) continue; const o = P.length / 3; for (const v of q) { P.push(...v.p); N.push(-v.n[2] * .5, .86, -v.n[3] * .5); A.push(v.l, v.w, v.r, up ? 1 : 0); Hh.push(...HUES[h]); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); } } };
   for (const b of BLOCKS) { add(LOW, b, false); add(UP, b, true); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(A, 4)); g.setAttribute('aH', new THREE.Float32BufferAttribute(Hh, 3)); g.setIndex(I); bakeGeo(g, S);
-  const m = freeze(new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, uniforms: fogUniforms(), vertexShader: `attribute vec4 aS,aL; attribute vec3 aH; varying vec4 vS; varying vec3 vL,vH;
+  const m = freeze(new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, uniforms: fogUniforms(), vertexShader: `attribute vec4 aS,aL; attribute vec3 aH; varying vec4 vS; varying vec3 vL,vH; varying vec2 vP;
 #include <fog_pars_vertex>
 ${LDEC}
-void main(){ vS=aS; vH=aH*aH; vL=ldec(aL.rgb); vec4 mvPosition=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mvPosition;
+void main(){ vS=aS; vP=position.xz; vH=aH*aH; vL=ldec(aL.rgb); vec4 mvPosition=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
-}`, fragmentShader: `varying vec4 vS; varying vec3 vL,vH;
+}`, fragmentShader: `varying vec4 vS; varying vec3 vL,vH; varying vec2 vP;
 #include <common>
 #include <fog_pars_fragment>
-void main(){ float e=min(vS.x,vS.y-vS.x),r=fract(vS.z),ed=smoothstep(.72,.6,e),far=smoothstep(.15,.6,fwidth(vS.z)); float seat=smoothstep(.5,.4,abs(fract(vS.x/.55)-.5))*smoothstep(.0,.1,r)*smoothstep(.62,.5,r); vec3 c=mix(vec3(.085,.08,.10),vH*.8,mix(seat,.4,far)); vec3 st=mix(vec3(.24,.23,.24),vec3(.75,.5,.06),smoothstep(.86,.92,r)*(1.-far)); c=mix(c,st,ed); c*=mix(.55+.45*r,.75,far);
+void main(){ if(vS.w<.5&&vP.x<${(WEST + 3).toFixed(1)}&&abs(abs(vP.y)-${TZ.toFixed(1)})<13.4) discard; /* the tunnels: a row is long, so its end reaches in (inTunnelGap) */ float e=min(vS.x,vS.y-vS.x),r=fract(vS.z),ed=smoothstep(.72,.6,e),far=smoothstep(.15,.6,fwidth(vS.z)); float seat=smoothstep(.5,.4,abs(fract(vS.x/.55)-.5))*smoothstep(.0,.1,r)*smoothstep(.62,.5,r); vec3 c=mix(vec3(.085,.08,.10),vH*.8,mix(seat,.4,far)); vec3 st=mix(vec3(.24,.23,.24),vec3(.75,.5,.06),smoothstep(.86,.92,r)*(1.-far)); c=mix(c,st,ed); c*=mix(.55+.45*r,.75,far);
  gl_FragColor=vec4(c*vL*(vS.w>.5?.95:.85),1.);
 #include <fog_fragment>
 }` }))); m.name = 'tiers'; root.add(m); return m;
@@ -63,7 +63,7 @@ export function bowl(kit, screens, S, root, track, halo, low) {
       face(a0, a1, 0, 2.25, .5, 2.4, g.flat([.6, .6, .66])); // coping
       const yT = LOW.y + LOW.n * LOW.h, oT = LOW.o + LOW.n * LOW.t; face(a0, a1, oT, yT, oT, 15.8, g.m('win', [1, .95, .9], .55), [0, 0, Math.min(1, w / 9), 1]); face(a0, a1, oT, 15.8, UP.o, 15.8, g.m('conc', [.3, .28, .36]), [0, 0, 1, 1]);
       strip(UP.o - .02, 15.8, 17.5, 54.4); const yU = UP.y + UP.n * UP.h, oU = UP.o + UP.n * UP.t; face(a0, a1, oU, yU, oU, 40, g.m('conc', [.42, .36, .55]), [0, 0, uw, 1]);
-      face(a0, a1, 5, 44.5, oU, 40, g.m('panel', [.50, .42, .72]), [0, 0, uw, 1], true); face(a0, a1, oU + 5, 41.4, 4, 46.4, g.flat([.16, .15, .24]), undefined, true, gx); // roof: underside and top
+      face(a0, a1, oU, 40, 5, 44.5, g.m('panel', [.50, .42, .72]), [0, 0, uw, 1], true); face(a0, a1, 4, 46.4, oU + 5, 41.4, g.flat([.16, .15, .24]), undefined, true, gx); // roof: underside (faces down) and top (faces up)
       face(a0, a1, 4, 44.4, 4, 46.4, g.m('panel', [.22, .2, .34])); face(a0, a1, 4.6, 43.4, 4.2, 44.6, g.m('lamp', [1, .97, .9], 1.7), [0, 0, 1, .25]);
       // outside: a swelling skin with glowing seams
       const pr = [[BACK + 1, 0], [BACK + 6, 10], [BACK + 9, 22], [BACK + 8, 34], [BACK + 3, 42]]; for (let i = 0; i < 4; i++) { const t = i / 3, c = [.62 + .3 * t, .22 + .12 * t, .62 - .3 * t]; face(a0, a1, pr[i][0], pr[i][1], pr[i + 1][0], pr[i + 1][1], g.m('panel', c, .10 + .05 * i), [0, 0, uw, 1], false); }
