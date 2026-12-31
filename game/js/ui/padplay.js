@@ -8,14 +8,16 @@ export const padUI = {
   _padStart() {
     this.padSteer = [0, 0]; this.padHeld = [false, false]; this.onPad = [false, false]; this.padKind = ['', ''];
     this.pads = new Pads({ easy: () => this.settings.autodrive !== false, act: (n, what, v, again) => this._pad(n, what, v, again),
-      join: n => { this.el.classList.add('pad-seen'); this._padUsed(n); this._can(); if (this.screen !== 'hud') this._keysOn(true); },
+      join: n => { this._pastIntro(); this.el.classList.add('pad-seen'); this._padUsed(n); this._can(); if (this.screen !== 'hud') this._keysOn(true); },
       leave: n => { if (this.two || !this.pads.kind(0)) this.onPad[n] = false; this._can(); this._hints(); } });
     this.pads.rumbling = this.settings.rumble;
   },
+  /** any button ends the intro (index.html), and does nothing else. true = it was still playing */
+  _pastIntro() { const I = globalThis.__intro; if (!I || I.over) return false; I.skip(); return true; },
   /** once a frame. Without a controller this is two comparisons */
   frame(now) { const P = this.pads, q = this.two ? 2 : 1; if (q !== P.players) this._padSeats(q); P.poll(now); if (this.padHeld[0] || this.padHeld[1]) this._padLetGo(); },
-  /** one player became two, or the other way round. A controller nobody has touched since doesn't take a seat's keys away */
-  _padSeats(q) { const P = this.pads, any = this.onPad[0] || this.onPad[1], s = this.onPad[0] ? P.slots[P.last[0]]?.seat ?? -1 : -1; P.players = q; this.onPad = q > 1 ? [s === 0, s === 1] : [any, false]; for (const n of [0, 1]) if (!this.onPad[n]) P.elsewhere(n); this._hints(); },
+  /** one player became two, or the other way round. A controller nobody has touched since doesn't take a seat's keys away, unless there are no keys: a tablet with two controllers */
+  _padSeats(q) { const P = this.pads, both = this.twoPads && !matchMedia('(pointer: fine)').matches, any = this.onPad[0] || this.onPad[1], s = this.onPad[0] ? P.slots[P.last[0]]?.seat ?? -1 : -1; P.players = q; this.onPad = q > 1 ? [both || s === 0, both || s === 1] : [any, false]; for (const n of [0, 1]) if (!this.onPad[n]) P.elsewhere(n); this._hints(); },
   _padLetGo() { for (const n of [0, 1]) if (this.padHeld[n] && !this.pads.held(n, 'boost')) { this.padHeld[n] = false; const q = this.d.sides[n]; q.boost.classList.remove('down'); q.tool.classList.remove('down'); if (this.crew) this._fire('hold', false, n); } },
   _can() { this.el.classList.toggle('can2', this.canTwo); },
   /** two controllers will do where there is no mouse and keyboard */
@@ -35,11 +37,11 @@ export const padUI = {
       if (what === 'spin') this._fire('spin', v, n); else if (what === 'boost') { this.padHeld[n] = true; this._boost(n); if (this.crew) this._fire('hold', true, n); }
       else if (what === 'siren') this._siren(n); else if (what === 'pause') { this._keysOn(true); this._pause(); } return;
     }
-    if (globalThis.__intro && !globalThis.__intro.over) { if (v !== 0 && !again) globalThis.__intro.skip(); return; }
+    if (globalThis.__intro && !globalThis.__intro.over) { if (v !== 0 && !again) this._pastIntro(); return; }
     const scope = this._scope(), pick = scope === this.d.pick; if (!scope) return;
     if (what === 'share') { if (pick && this.state.mode === 'police') this._share(); return; }
     if (pick && what === 'move') { if (!again) this._pick(n, v); return; } // held, it changes one car, like a key
-    const seen = this.keysOn, home = this._home(), at = scope.contains(document.activeElement) ? document.activeElement : home; this._keysOn(true);
+    const seen = this.keysOn, home = this._home(), at = this._in(document.activeElement) ? document.activeElement : home; this._keysOn(true);
     if (what === 'move') { if (scope === this.d.sheet || !this._turn(v, again)) this._move(at, v); } else if (what === 'choose') { if (seen || at === home) at.click(); } // never press something that wasn't showing
     else if (what === 'back') { const to = scope === this.d.sheet ? 'close' : { pause: 'resume', results: 'home' }[this.screen]; if (to) this._act(to); else this._back(); }
   },

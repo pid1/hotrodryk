@@ -1,8 +1,9 @@
-# The hosted game: static files on Cloudflare. There is no server code, no database and nothing that collects.
+# The hosted game: static files on Cloudflare, plus a few lines that hand out films in pieces (worker/films.js). No database, and nothing that collects.
 #
 # This is the ONE place that sets the public address of the game. The build reads it below. To rename, change "hotrodryk" everywhere in one go:
 #   grep -rl hotrodryk . --exclude-dir=node_modules --exclude-dir=.git
 name = "hotrodryk"
+main = "worker/films.js" # only for /vid/*: pieces of films, which Safari needs
 compatibility_date = "2026-12-01"
 workers_dev = false
 preview_urls = false
@@ -13,6 +14,8 @@ command = "npm run build:site"
 
 [assets]
 directory = "./build/site"
+binding = "ASSETS"
+run_worker_first = ["/vid/*"]
 not_found_handling = "404-page"
 
 # Off on purpose: the project keeps no request logs.
@@ -32,6 +35,8 @@ command = "npm run build:beta"
 
 [env.beta.assets]
 directory = "./build/beta"
+binding = "ASSETS"
+run_worker_first = ["/vid/*"]
 not_found_handling = "404-page"
 
 [[env.beta.routes]]

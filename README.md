@@ -16,7 +16,7 @@
 
 ## About this game
 
-Pick a car. Paint it any color you like. Press **GO**.
+Pick a game. Pick a car, and paint it any color you like. Pick a track. Press **GO**. Next time, **Same again** skips all of that.
 
 That's the whole tutorial. The car steers itself, the ramps are enormous, and the big fire bottle makes everything faster and more on fire. Somewhere
 around the next bend there's a volcano, a dragon made of lanterns, or a pretzel the size of a house.
@@ -74,9 +74,10 @@ every color, and all of them are there from the start.
 | Lights and siren, in a car that has them | The round light button | Down |
 | Pause | The button at the top right | Enter or Esc |
 | Move around a menu | | The arrow keys: a blue ring shows where you are |
-| Choose a car, color, track or setting | Tap it (or swipe to change the car) | Enter or Space |
-| Start | GO | Enter or Space: the menu opens on GO |
-| Go back | | Esc |
+| Change the car or the track | The arrows, a swipe, or tap a picture | Left and Right |
+| Choose, or go on to the next step | Tap it | Enter or Space |
+| Skip the intro | Tap anywhere | Enter |
+| Go back a step | The arrow at the top left, or an earlier step along the top | Esc |
 
 W, A, S and D work like the arrow keys, and P like Esc in a race. The same list is behind the gear.
 

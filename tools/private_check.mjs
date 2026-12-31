@@ -14,6 +14,7 @@ const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--
 let bad = 0; const say = (f, what) => { bad++; console.log(`${f}: ${what}`); };
 for (const f of files) {
   if (/(^|\/)(telemetry\/|\.env|\.dev\.vars)|\.(jsonl|pem|p8|key|log)$/.test(f)) say(f, 'this kind of file must not be added'); const b = fs.readFileSync(R + f);
+  if (/\.mp4$/i.test(f)) { const s = b.toString('latin1'); if (/\xa9xyz|com\.apple|<x:xmpmeta|location|creationdate/i.test(s)) say(f, 'film carries metadata'); continue; } // the rest is random bytes
   if (/\.(jpe?g|png|webp|gif)$/i.test(f)) { const s = b.toString('latin1'); if (/Exif\0|<x:xmpmeta|photoshop:|tEXt|iTXt|eXIf|EXIF/.test(s)) say(f, 'picture carries metadata'); continue; }
   if (!f.startsWith('game/vendor/')) for (const [n, k] of scan(b.toString('utf8'))) say(`${f}:${n}`, k);
 }

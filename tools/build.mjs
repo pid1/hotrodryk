@@ -10,7 +10,8 @@ const read = f => fs.readFileSync(f, 'utf8'), put = (f, s) => { fs.mkdirSync(pat
 const METRICS = ['js/metrics.js', 'js/metrics_schema.js'], clean = (s, f) => { if (/metrics/i.test(s)) throw Error('performance metrics got into ' + f); return s; };
 const notices = `Hot Rodryk\n\n${read(R + '/LICENSE')}\n\n${read(R + '/THIRD_PARTY_NOTICES.md')}`; if (notices.includes('-->')) throw Error('a license text would end the HTML comment early');
 let commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA; if (!commit) try { commit = execSync('git rev-parse HEAD', { cwd: R, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { }
-const version = JSON.parse(read(R + '/package.json')).version + (beta ? ' beta' : '') + (commit ? ` (${commit.slice(0, 7)})` : '');
+const changed = () => { try { return !!execSync('git status --porcelain -uno', { cwd: R, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return false; } };
+const version = JSON.parse(read(R + '/package.json')).version + (beta ? ' beta' : '') + (commit ? ` (${commit.slice(0, 7)}${changed() ? ' + changes' : ''})` : '');
 const r = await build({ entryPoints: [G + '/js/main.js'], bundle: true, write: false, format: 'esm', metafile: true, target: 'safari16', alias: { three: G + '/vendor/three.module.js' }, minify: true, legalComments: 'inline', define: { NO_METRICS: 'true', GAME_VERSION: JSON.stringify(version) }, logLevel: 'error', outdir: D });
 const js = r.outputFiles.find(f => f.path.endsWith('.js')).text.replaceAll('import.meta.url', 'document.baseURI'), css = read(G + '/js/ui/ui.css'), index = read(G + '/index.html'), importmap = /<script type="importmap">.*?<\/script>/s, main = /<script type="module" src=.*?<\/script>/;
 fs.rmSync(D, { recursive: true, force: true });

@@ -1,12 +1,25 @@
 # Release checklist
 
+## From an idea to the public game
+
+1. **Build** on a branch, never on `main`: Cloudflare publishes every push to `main`.
+2. **Check** it as below, set the new version in `package.json` and `package-lock.json`, write `docs/release_notes_vX.Y.Z.md`, commit, and don't push yet.
+3. **Test copy:** `npm run deploy:beta`, then check https://hotrodryk-beta.pid1.space: `/.build-id` is your commit, the policy says `connect-src 'none'`,
+   and one race of each new thing plays. Give the maintainer the address and what couldn't be tested (real phones, real controllers).
+4. **Wait for the maintainer to say yes.** Fixes go to the test copy again, with the same version number.
+5. **Promote:** `git merge --ff-only` the branch into `main`, push, `npm run deploy`, check the live game, tag, publish the release, then the website. The
+   commit that was approved is the commit that goes out.
+
+An urgent fix for the public game may skip the wait when the maintainer says so.
+
 ## Every release
 
 1. `npm run check:private`, then read the whole diff.
 2. Run the checks in [AGENTS.md](../AGENTS.md#checking-your-work) for what changed.
    Always run everything the `check` job in `.github/workflows/ci.yml` runs, `node tools/company.mjs` included, **before** the tag. 1.3.0 went out with that one
    failing (two simulated players were left alone on the road slightly too long; 1.4.0 fixed it).
-3. If a track or car changed how it looks: `node tools/cards.mjs` for the track's photo, then `node tools/press.mjs` for the README and website
+3. If a track or car changed how it looks: `node tools/cards.mjs` for the track's photo, `node tools/film.mjs <url> tracks <track>` for its film, `... intro`
+   if the intro shows it, then `node tools/press.mjs` for the README and website
    pictures. File names stay the same. Look at every picture: no real player's name, nothing in front of the car.
 4. If a track or car was added, renamed or removed, update these lists. They are the only places outside the game that name or count them:
    - `README.md`: "The tracks", and the picture description and sentence under "The cars"

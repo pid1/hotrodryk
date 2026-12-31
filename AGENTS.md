@@ -55,7 +55,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - One big button (boost) and optional steering. Every new feature must work for someone who never touches it.
 - With "always wins" on (the default), the player wins every race, including hands-off or holding one direction. This is tested, not hoped for.
 - Obstacles and set pieces never block, stop or punish. The T. rex is driven *between the legs* of.
-- Self-driving and "always wins" are two switches behind the gear. One picture button on the menu turns both on or off together: a robot at the wheel, or two hands.
+- Self-driving and "always wins" are two switches behind the gear. The switch in the corner of the title screen, "Drives for me", turns both on or off together.
   If the two differ, it shows who is driving. Both stay **on** by default (decided). Up and Down skip this button, so a child mashing keys doesn't switch the helper off.
 - Every setting also works from the pause screen, and the race goes on where it was. Picture quality changes at once; the amount of scenery changes at the next race.
   "Always wins" switched on part-way must still come true: `node tools/late.mjs`.
@@ -64,7 +64,17 @@ If something private does get in, stop and tell the maintainer straight away. Do
 - **Drift is only for show:** nothing in the race rules reads the angle (`slip`), so it can't make a car slower or harder to steer. Heavy cars slide less, rally and muscle cars more
   (`LOOSE` in `main.js`). Smoke from the tires stays slight: it never hides the road or the car.
 
-**The four games** (`state.mode`, picked by picture on the menu)
+**From the start to the race** (`ui/flow.js`, `ui/clips.js`)
+
+- One question at a time: title, who's playing, which game, which vehicle, which track. Never put two of them on one screen again: the old menu had everything on one
+  and nobody could tell what was selected or where to go next.
+- Tapping a card answers and moves on. The trail along the top shows the answers, and tapping one goes back to it. Back, Esc and controller B go back one step.
+- "Same again" on the title starts at once with the last choices, so the new steps never stand between a child and a race. Every step also starts on the last choice.
+- Films play behind the menu, always over a photo, so nothing is missing without them: offline file, slow connection, reduced motion.
+- The intro (`game/index.html`) plays while the game loads. It's silent, because browsers block sound before the first tap. Any key, tap or controller button skips it,
+  and that press does nothing else. If it can't play, the title appears. Automated browsers skip it; add `?intro` to see it there.
+
+**The four games** (`state.mode`, picked on their own step)
 - **Race** is the original. Changes for the others must leave it exactly as it was: `node tools/same.mjs` compares it with the last commit.
 - **Police:** you always drive a police version or a rescue vehicle. Seven bad guys with a masked money sack on the roof flee ahead. Any touch catches one: coins fly, it
   spins and pulls over. There is always one within reach. The race ends just after the last catch, or at the line.
@@ -96,7 +106,7 @@ If something private does get in, stop and tell the maintainer straight away. Do
   can't smash, catch or spin each other. Whoever is behind quietly gets a little faster; whoever is ahead is never slowed. The first one home celebrates until the other arrives.
 - Eight cars in these games, both players' included. Police: six bad guys, any catch counts for both, and each player has one of their own to chase. Outlaws: three police cars each.
 - "Drive for me" and "always wins" apply to both. Someone who presses nothing for 6 seconds is driven along, so a race never waits for somebody who left.
-- The one car / two cars button is on the menu (one press on GO is still one player) and on the pause screen: anybody can join or leave without losing the race. Whoever stays keeps
+- "Who's playing?" is the first step after PLAY where two can play, and the one car / two cars button is on the pause screen: anybody can join or leave without losing the race. Whoever stays keeps
   their car. Only screens wide enough to split, with a mouse or trackpad or two controllers, show it: not phones or tablets by touch.
 - Each side has its own boost button in its outer corner; lap, place and bad guys are shared, top middle. On the start grid each side shows the keys that drive it, in its car's
   color, and they fade at GO.
@@ -123,8 +133,9 @@ If something private does get in, stop and tell the maintainer straight away. Do
   water buttons sit just above the arrows.
 - Every screen works with the arrow keys and Enter alone; Escape goes one step back. Arrows only move the highlight; Enter or Space chooses.
   "Where I am" is the icy blue ring with a pointer; "what is chosen" is yellow, a tick or a white ring. Never mix the two. The ring shows only after a key
-  is used. The menu starts on GO, pause on Keep racing, results on Next track.
-- Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The menu keeps the car, the four games, the tracks and GO. Each car
+  is used. The title starts on PLAY, each step on what was chosen last, the vehicle step on the vehicle itself, the track step on GO, pause on Keep racing,
+  results on Next track.
+- Paint, finish and the police version live in the customizer, behind the brush-and-wrench button. The vehicle step keeps the car, its kind, Paint and NEXT. Each car
   remembers its own look.
 - Upright and wide are both fully supported. Never ask the player to rotate the device.
 - Controls are for small fingers: 72 px minimum for main controls (GO, the games, everything pressed in a race), 48 px for all others, 8 px or more between neighbours, 16 px from the
@@ -219,6 +230,7 @@ game/js/lib/           shared: road, track math, sky, atmosphere, noise, post-pr
 game/js/ui/            menus, race display (HTML/CSS/SVG), controllers     game/js/audio.js   all music and sound
 tools/                 servers, tests, measuring and screenshot scripts; each has a usage line at the top
 game/img/              photos of the tracks for the menu and loading screen, taken by tools/cards.mjs
+game/vid/              short films of the tracks and games, and the intro, made by tools/film.mjs
 docs/                  research notes for cars and tracks, hosting, the release checklist; docs/media/ is taken by tools/press.mjs
 wrangler.toml          hosting (static files on Cloudflare)
 marketing/   facts and pictures for the landing page
@@ -227,7 +239,7 @@ game/shots/, dist/, telemetry/   generated, not in git
 
 **Adding a track:** see [Building a track](#building-a-track). In short: write `levels/<id>.js`; import it and add it to `LEVELS` in `main.js` (tests and
 tools read that list); write its song in `audio.js`; add it to `ui/demo.html`; and when it looks right, photograph it for the menu and loading screen
-with `node tools/cards.mjs`.
+with `node tools/cards.mjs`, film it with `node tools/film.mjs <url> tracks <id>` (it needs a line in `TRACKS` there), and give it one line in `SAY` in `ui/flow.js`.
 
 **Adding a car:** start with [references](#designing-from-references). Write `cars/<id>.js`; add it to `DEFS` in `cars.js`; give it a flame size, pipe directions and light-trail positions in `FLAME` in
 `flames.js`; check it in the garage (tall ones move the camera), and with every finish. **Adding a paint:** add its fire to `FIRE` in the same file.
@@ -311,6 +323,7 @@ For agents working for a lead: under 300 words: what is where (lap fractions), b
 - Every track has its own song in `audio.js`: original, or a tune old enough to be in the public domain, arranged by us (America plays the national anthem, Germany
   splices four folk songs). Take the notes from a published score, never from memory, and list it in `docs/music_sources.md`. A section can use `bar: 12` for waltz time. Songs are checked by `node game/js/ui/dev/audio_test.mjs`.
 - The track row in the menu slides sideways, so any number of tracks fits.
+- Its film loops for three seconds, stays under about 900 KB, and shows the same headline moment as the photo. Refilm it when the track's look changes.
 
 ### Ultra quality
 Automatic picks Ultra only on very fast graphics cards (speed test under 1.5 ms). It is High drawn at up to 4K and scaled down, with finer light and shadow, full-detail
@@ -376,13 +389,14 @@ With `npm start` running:
 | Scenery, cameras, a new game or view | `node tools/lap.mjs <url> <track> <race\|police\|outlaw\|fire> <low\|high> <1\|2\|share> [pictures] [finish]`: a whole lap, or the seconds after the line, as contact sheets to look at |
 | Looks of a track, all games | `node tools/firecheck.mjs <url> <track> <quality>` (is each fire clear?), `node tools/lapsheet.mjs <url> <track> <game> <quality> <one\|two>` (a lap in pictures), `node tools/pops.mjs <url> <track> <quality>` (does scenery pop?), `node tools/finish.mjs <url> <track> <quality>` (finish camera), `node tools/winch.mjs <url> <track> all` (the rope), and look at the pictures |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`, `fire`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
-| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640`, and `node tools/touch.mjs <url> phones`, then `tablets`: every screen on twelve sizes with notch and home bar, and several fingers at once |
+| UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640`, and `node tools/touch.mjs <url> phones`, then `tablets`: every screen on fifteen sizes with notch and home bar, and several fingers at once |
 | A layout for phones | `node tools/samelook.mjs <url before> <url after>`: the computer's menu is the same to the pixel |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
 | A sky, or `lib/world.js` | `node tools/skycheck.mjs <url>`: one bad pixel in a sky once turned the road and every car black on some computers. Clamp before `pow()` |
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
+| The intro, or the steps from the title to the race | `node tools/flow.mjs <url> [intro,film,mouse,keys,back,garage,home]`: every way in, forward and back. Run the parts side by side |
 | The keyboard, or any button on any screen | `node tools/keys.mjs`: the whole game by key presses |
 | Controllers, or any button or hint | `node tools/padplay.mjs <url> [track] [part]`: the whole game with pretend controllers; `node tools/pad.mjs <url>` for `ui/pad.js` alone |
 | Anything two players see or do | `node tools/two.mjs <url> race <track>` (also `police`, `outlaw`): picker, both playing at once, joining, leaving, one trophy. `node tools/sim.mjs <track> all onlytwo`, `node tools/e2e.mjs 0 <url> race two`, `node tools/leak.mjs <url> <track> 4 all two` |
@@ -403,6 +417,8 @@ Fix a failing test's cause. Change the test only when the design really changed,
 - Keep changes focused. Several people or agents may be working at once: edit only the files your task needs, and say so if you need a shared one
   (`lib/`, `main.js`, `race.js`).
 - Don't add dependencies or a build step for development without agreeing it first.
+- New work goes to the test copy first (`npm run deploy:beta`), and to the public game only once the maintainer has tried it and said yes. See
+  [the release checklist](docs/release_checklist.md).
 - Agents: don't commit, push, publish or deploy unless the maintainer asks, and follow [the public repository rules](#this-is-a-public-repository)
   every time you do. Stop only processes you started. Ask before deleting something you didn't make.
 - Report plainly: what changed, what you tested, what you didn't, and what is still weak.

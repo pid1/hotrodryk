@@ -107,10 +107,10 @@ ${loadHTML}
     name.addEventListener('input', () => { this.settings.name = name.value; this._save(); this._name(name.value); }); name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); }); name.addEventListener('blur', () => scrollTo(0, 0)); // iPhones leave the page shifted after the keyboard closes
     for (const t of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart', 'dblclick']) el.addEventListener(t, stop);
     document.addEventListener('gesturestart', stop, { passive: false }); el.addEventListener('mousedown', stop); // keeps focus off tapped buttons so Space stays "boost"
-    el.addEventListener('touchmove', e => { if (!e.target.closest('.card')) e.preventDefault(); }, { passive: false });
+    el.addEventListener('touchmove', e => { if (!e.target.closest('.card,.tracks')) e.preventDefault(); }, { passive: false });
     // taps: forgiving about small fingers that slide, act on release
     el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'pause' || (e.button > 0)) return; b.classList.add('down'); this.press = { b, id: e.pointerId, scroll: b.closest('.rows')?.scrollTop, x: e.clientX, y: e.clientY }; });
-    const up = e => { const p = this.press; if (!p || p.id !== e.pointerId) return; this.press = null; p.b.classList.remove('down'); if (e.type !== 'pointerup') return; const r = p.b.getBoundingClientRect(), m = 34; if (p.scroll != null && Math.abs(e.clientY - p.y) > 14) return; if (e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m) this._act(p.b.dataset.act, p.b); };
+    const up = e => { const p = this.press; if (!p || p.id !== e.pointerId) return; this.press = null; p.b.classList.remove('down'); if (e.type !== 'pointerup') return; const r = p.b.getBoundingClientRect(), m = 34; if (p.scroll != null && Math.abs(e.clientY - p.y) > 14) return; if (p.b.matches('.stage') && Math.abs(e.clientX - p.x) > 40) return; /* a swipe over the vehicle, see below */ if (e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m) this._act(p.b.dataset.act, p.b); };
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     // the track row: fingers scroll it natively; a mouse can drag it or use the wheel
     const row = this.$('.tracks'); let drag = null; row.addEventListener('scroll', () => this._edges(), { passive: true }); window.addEventListener('resize', () => this._center());
@@ -119,7 +119,7 @@ ${loadHTML}
     window.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) { this.press?.b.classList.remove('down'); this.press = null; row.scrollLeft = drag.l - dx; } }); window.addEventListener('pointerup', () => { drag = null; });
     el.addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('[data-act]'); if (b) this._act(b.dataset.act, b); } }); // keyboard and switch-control activation
     this.$('[data-close]').addEventListener('pointerup', () => this._act('close'));
-    let sw = null; const sp = this.$('.swipe'); sp.addEventListener('pointerdown', e => { sw = [e.pointerId, e.clientX, e.clientY]; }); window.addEventListener('pointerup', e => { if (sw?.[0] === e.pointerId) { const dx = e.clientX - sw[1]; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - sw[2])) this._act(dx < 0 ? 'next' : 'prev'); } sw = null; }); window.addEventListener('pointercancel', () => { sw = null; });
+    let sw = null; this.d.menu.addEventListener('pointerdown', e => { if (this.step === 'car' && e.target.closest('.swipe,.stage')) sw = [e.pointerId, e.clientX, e.clientY]; }); /* on the vehicle step, over the vehicle or beside it */ window.addEventListener('pointerup', e => { if (sw?.[0] === e.pointerId) { const dx = e.clientX - sw[1]; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - sw[2])) this._act(dx < 0 ? 'next' : 'prev'); } sw = null; }); window.addEventListener('pointercancel', () => { sw = null; });
 
     // steering arrows: touch screens only (or as soon as a finger touches a hybrid laptop)
     const hand = matchMedia('(pointer: coarse)'), held = () => { this.el.classList.toggle('hand', hand.matches); if (hand.matches) this.el.classList.add('touch-on'); }; held(); hand.addEventListener('change', held); /* hand = a phone or tablet: its own layout, at the end of ui.css */ window.addEventListener('resize', () => this.el.classList.toggle('can2', this.canTwo)); window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { this.el.classList.add('touch-on'); this._padDown(0); } }, true);
@@ -149,12 +149,12 @@ ${loadHTML}
       const scope = this._scope(); if (!scope) { if (go || WAY[c] || c === 'Tab') eat(); return; }
       if (scope === this.d.pick) { // the one screen where the keys don't move a highlight: two people choose at once, each with their own four keys
         if (c === 'Tab' && !e.shiftKey && this.state.mode === 'police') { eat(); return e.repeat ? undefined : this._share(); } if (c === 'Tab') return this._keysOn(true); if (WAY[c]) { eat(); if (e.repeat) return; return this._pick(who(c), WAY[c]); }
-        const at = scope.contains(document.activeElement) && this.keysOn ? document.activeElement : this._home(); if (go) { eat(); if (e.repeat) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } else if (c === 'Escape' && !e.repeat) { eat(); this._keysOn(true); this._back(); } return;
+        const at = this._in(document.activeElement) && this.keysOn ? document.activeElement : this._home(); if (go) { eat(); if (e.repeat) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } else if (c === 'Escape' && !e.repeat) { eat(); this._keysOn(true); this._back(); } return;
       }
       if (typing) { // letters, Space, Left and Right belong to the text box
         if (enter && this.keysOn) typing.focus({ preventScroll: true }); if (!['ArrowUp', 'ArrowDown', 'Escape', 'Tab'].includes(c)) return;
       }
-      const seen = this.keysOn, home = this._home(), at = scope.contains(document.activeElement) ? document.activeElement : home;
+      const seen = this.keysOn, home = this._home(), at = this._in(document.activeElement) ? document.activeElement : home;
       if (c === 'Tab') return this._keysOn(true);
       if (WAY[c]) { eat(); this._keysOn(true); if (scope === this.d.sheet || !this._turn(WAY[c], e.repeat)) this._move(at, WAY[c]); }
       else if (go) { eat(); if (e.repeat) return; this._keysOn(true); if (!seen && at !== home) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } // never press something that wasn't showing
@@ -163,13 +163,15 @@ ${loadHTML}
   }
   /* ---------------- keyboard: real focus moves about, .here is drawn round it ---------------- */
   _scope() { const d = this.d; return !d.sheet.hidden ? d.sheet : { menu: d.menu, custom: d.menu, pick: d.pick, pause: d.pause, results: d.res }[this.screen]; }
+  /** is e a button of this screen? The steps along the top belong to it too: Tab gets there, though arrows don't */
+  _in(e) { return !!(this._scope()?.contains(e) || (this.d.sheet.hidden && !this.d.bar.hidden && this.d.bar.contains(e))); }
   /** where the highlight starts on this screen: always the friendliest thing to press */
-  _home() { return this._scope()?.querySelector(this.d.sheet.hidden ? { menu: { title: '.play', players: '.players .tile.on', game: '.mode.on', car: '.stage', track: '.go' }[this.step], custom: '.drawer .done', pick: '.fore', pause: '[data-act=resume]', results: '.nexttrack' }[this.screen] : '.x'); }
+  _home() { return this._scope()?.querySelector(this.d.sheet.hidden ? { menu: { title: '.play', players: '.players .tile.on', game: '.mode.on', car: this.fire ? '.menu .fore' : '.stage' /* Fire has one truck: nothing to change, so on to NEXT */, track: '.go' }[this.step], custom: '.drawer .done', pick: '.fore', pause: '[data-act=resume]', results: '.nexttrack' }[this.screen] : '.x'); }
   _keysOn(v) { if (v !== this.keysOn) { this.keysOn = v; this.el.classList.toggle('keys', v); } if (v) this._here(); else this.d.here.hidden = true; }
   _move(from, way) {
     const scope = this._scope(), all = [...scope.querySelectorAll('button,input')].filter(e => e.offsetWidth), side = way === 'l' || way === 'r', back = way === 'l' || way === 'u';
     const row = from.closest('.classes,.blobs,.fins,.tracks,.seg'), inRow = all.filter(e => e !== from && row?.contains(e)), rest = []; // a long row counts as one thing, and you arrive at its chosen one
-    for (const e of all) { if (e === from || row?.contains(e)) continue; if (e.matches('.stage')) { if (!side) rest.push([e, this.$('.arrow.al')]); continue; } if (e.matches('.arrow') && this.screen === 'menu') continue; /* the highlight is on the vehicle, and left and right change it */ const r = e.closest('.classes,.blobs,.fins,.seg'); if (!r) rest.push([e, e]); else if (!rest.some(x => x[1] === r)) rest.push([r.querySelector('.on') ?? e, r]); }
+    for (const e of all) { if (e === from || row?.contains(e) || (!side && e.matches('.driver'))) continue; /* who drives is reached from the side only, so a child mashing Up, Down and Enter doesn't switch the helper off */ if (e.matches('.stage')) { if (!side && !this.fire) rest.push([e, this.$('.arrow.al')]); continue; } if (e.matches('.arrow') && this.screen === 'menu') continue; /* the highlight is on the vehicle, and left and right change it */ const r = e.closest('.classes,.blobs,.fins,.seg'); if (!r) rest.push([e, e]); else if (!rest.some(x => x[1] === r)) rest.push([r.querySelector('.on') ?? e, r]); }
     let to;
     if (scope === this.d.sheet) { // a plain list
       if (side) to = inRow.length ? row.children[[...row.children].indexOf(from) + (back ? -1 : 1)] : null;
@@ -192,7 +194,7 @@ ${loadHTML}
   _here() {
     if (this._hereRaf) return; const H = this.d.here; let was = '';
     const step = () => {
-      this._hereRaf = 0; const e = document.activeElement, s = this._scope(); if (!this.keysOn || !s?.contains(e) || e.matches('.stage')) { H.hidden = true; this._box = this._from = null; return; }
+      this._hereRaf = 0; const e = document.activeElement, s = this._scope(); if (!this.keysOn || !this._in(e) || e.matches('.stage')) { H.hidden = true; this._box = this._from = null; return; }
       const list = s === this.d.sheet, chip = e.matches('.blob,.fin'), on = e.matches('.on'), tile = e.matches('.tile'), r = (chip || tile ? e.firstElementChild : e).getBoundingClientRect(), p = list ? 0 : !chip ? 8 : on ? 10 : 4, deep = e.matches('.go,.play,.fore,.big,.arrow,.done') ? 16 : 0, thin = e.matches('.blob') ? r.height * .17 : tile ? r.height * .07 : 0; // the big buttons have a thick lower edge; a slanted chip's box is wider than the chip
       let b = [r.left - p + thin / 2, r.top - p, r.width + 2 * p - thin, r.height + 2 * p + deep]; b[3] = Math.min(b[3], innerHeight - 9 - b[1]); // all of it on the screen
       const k = this._from && !this.calm.matches ? Math.min(1, (performance.now() - this._t0) / 110) : 1; if (k < 1) b = b.map((v, i) => this._from[i] + (v - this._from[i]) * (1 - (1 - k) ** 2)); this._box = b;
@@ -247,7 +249,7 @@ ${loadHTML}
       case 'customize': this._snd('select'); this._sync(); return this._show('custom');
       case 'done': this._snd('click'); this._show('menu'); if (this.keysOn) this.$('.fore').focus({ preventScroll: true }); return;
       case 'level': return this._level(i);
-      case 'go': return this._race();
+      case 'go': this.two &&= this.canTwo; return this._race(); // the window may have become too narrow for two meanwhile
       // two players: the picker, and joining or leaving in the middle of a race
       case 'share': return this._share();
       case 'pprev': case 'pnext': return this._swap(+b.dataset.n, a === 'pnext' ? 1 : -1);
@@ -297,7 +299,8 @@ ${loadHTML}
   }
   /** free area (CSS px) the car should be framed in while the menu is up */
   getStage() {
-    const R = s => { const r = this.$(s)?.getBoundingClientRect(); return r?.width ? r : null; }, W = innerWidth, H = innerHeight, tall = H > W, cz = this.screen === 'custom', y = (R('.menu .classes') ?? R('.bar'))?.bottom ?? H * .12, b = (R('.drawer') ?? R('.foot'))?.top ?? H * .8, l = tall ? null : R('.menu .arrow.al'), r = tall ? null : R('.menu .arrow.ar'), under = tall && !cz ? R('.menu .arrow.al') : null, low = Math.min(b, under?.top ?? H);
+    const R = s => { const r = this.$(s)?.getBoundingClientRect(); return r?.width ? r : null; }; if (this.screen === 'pick') { const l = R('.pk.n0 .al') ?? R('.jobs .w0 .ws'), r = R('.pk.n0 .ar') ?? R('.jobs .w1 .q1'), y = (R('.pk.n0 .pkinds') ?? R('.bar')).bottom, b = R('.pk.n0 .pname').top; return { fit: true, x: l.right - 30, y: y + 6, w: r.left - l.right + 60, h: Math.max(60, b - y - 14) }; } // two people, one car
+    const W = innerWidth, H = innerHeight, tall = H > W, cz = this.screen === 'custom', y = (R('.menu .classes') ?? R('.bar'))?.bottom ?? H * .12, b = (R('.drawer') ?? R('.foot'))?.top ?? H * .8, l = tall ? null : R('.menu .arrow.al'), r = tall ? null : R('.menu .arrow.ar'), under = tall && !cz ? R('.menu .arrow.al') : null, low = Math.min(b, under?.top ?? H);
     return { fit: true, x: l ? l.right - 30 : 0, y: y + 6, w: l ? r.left - l.right + 60 : W, h: Math.max(60, low - y - 14) };
   }
 

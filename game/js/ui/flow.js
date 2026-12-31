@@ -1,7 +1,7 @@
 // From the title to the race, one question at a time: how many play, which game, which vehicle, which track. Mixed into UI, so `this` is the UI.
 //   ui.step = 'title' | 'players' | 'game' | 'car' | 'track', while ui.screen is 'menu' ('custom' is the paint drawer over 'car', 'pick' is 'car' for two people)
 // Tapping a card answers the question and moves on. The trail along the top shows the answers so far; tapping one goes back to it.
-import { icon, classIcon, modeIcon, driverIcon, pairIcon, sideCar, picture } from './art.js'; import { lettering, logo } from './letters.js'; import { film, cut } from './clips.js'; import { shareSwitch } from './crew.js';
+import { icon, classIcon, modeIcon, driverIcon, pairIcon, sideCar, picture } from './art.js'; import { lettering, logo } from './letters.js'; import { film, cut, photo } from './clips.js'; import { shareSwitch } from './crew.js';
 /** the four games: [id, title, what you do, the same for two people, colors of the title] */
 export const MODES = [['race', 'RACE', 'Be first across the finish line.', 0, 'gold'], ['police', 'POLICE', 'You are the police. Catch all the bad guys!', 0, 'ice'], ['outlaw', 'OUTLAWS', 'You are on the run. Get away from the police!', 0, 'hot'], ['fire', 'FIRE', 'Drive the fire truck and put out every fire.', 'One drives the fire truck, one sprays the water.', 'flame']];
 /** one line about each track */
@@ -18,7 +18,7 @@ export const menuHTML = (ui, { btn, esc, SWATCH }) => `
     <div class="acts">${btn('same', 'same', 'Same again', '<span class="th"></span><span class="tx"><b>Same again</b><small></small></span>')}${btn('play hot', 'play', 'Play', words('PLAY'))}</div></div>
   <div class="step players"><h1>${words("WHO'S PLAYING?", 'gold')}</h1><div class="cards">
     ${btn('tile', 'seats', 'One player', `<span class="fr" data-f="one"></span><span class="tx">${words('1 PLAYER')}<p>Just you.</p></span>`, 'data-n="1"')}
-    ${btn('tile', 'seats', 'Two players, side by side', `<span class="fr"><img src="${(globalThis.SHOT_BASE ?? '') + 'img/two_s.webp'}" alt=""></span><span class="tx">${words('2 PLAYERS')}<p>Same team, side by side, on one screen.</p></span>`, 'data-n="2"')}</div></div>
+    ${btn('tile', 'seats', 'Two players, side by side', `<span class="fr"><img src="${photo('two')}" alt=""></span><span class="tx">${words('2 PLAYERS')}<p>Same team, side by side, on one screen.</p></span>`, 'data-n="2"')}</div></div>
   <div class="step game"><h1>${words('PICK A GAME', 'gold')}</h1><div class="cards modes" role="group" aria-label="Game">${MODES.map(([k, t, say, , pal]) => btn('tile mode', 'mode', `${t[0] + t.slice(1).toLowerCase()}: ${say}`, `<span class="fr"></span><span class="mi">${modeIcon[k]}</span><span class="tx">${words(t, pal)}<p></p></span>`, `data-k="${k}"`)).join('')}</div></div>
   <div class="step car">${btn('stage', 'totrack', 'This one! Next: pick a track. Left and right change the vehicle', '')}
     <div class="classes" role="group" aria-label="Kind of vehicle">${ui.classes.map((k, i) => btn('cls', 'class', k.name, classIcon[k.id] ?? esc(k.name), `data-i="${i}"`)).join('')}</div>

@@ -5,7 +5,7 @@ import { SHOTS, shotUrl } from './shots.js';
 export const GAMES = ['police', 'outlaw', 'fire'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), base = () => globalThis.SHOT_BASE ?? '';
 const url = n => (SHOTS.includes(n) || GAMES.includes(n)) && !globalThis.__SHOTS && !calm.matches && !navigator.connection?.saveData ? `${base()}vid/${n}.mp4` : null;
-const photo = (n, big) => shotUrl(n, big) ?? globalThis.__SHOTS?.[n + '_s.webp'] ?? `${base()}img/${n}_s.webp`;
+export const photo = (n, big) => shotUrl(n, big) ?? globalThis.__SHOTS?.[n + '_s.webp'] ?? `${base()}img/${n}_s.webp`;
 /** show film n in this box. wait = ms before the film is fetched, so flicking through the tracks doesn't fetch all of them */
 export function film(box, n, { big = true, wait = 0 } = {}) {
   if (box.dataset.film !== n) { box.dataset.film = n; const old = box.firstElementChild, i = new Image(); i.alt = ''; i.draggable = false; i.src = photo(n, big); for (const e of [...box.children]) if (e !== old) e.remove(); box.append(i); if (old) { const gone = () => setTimeout(() => old.remove(), 260); i.complete ? gone() : i.addEventListener('load', gone, { once: true }); i.className = 'in'; } }
