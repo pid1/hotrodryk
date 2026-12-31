@@ -12,7 +12,9 @@
   "hosted": "wrangler dev",
   "test": "node --test tools/test/*.test.mjs",
   "check:private": "node tools/private_check.mjs",
-  "deploy": "wrangler deploy"
+  "build:beta": "node tools/build.mjs build/beta --site --beta",
+  "deploy": "wrangler deploy --env=\"\"",
+  "deploy:beta": "wrangler deploy --env beta"
  },
  "keywords": [
   "game",

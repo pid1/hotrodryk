@@ -22,3 +22,18 @@ enabled = false
 [[routes]]
 pattern = "hotrodryk-app.pid1.space"
 custom_domain = true
+
+# The test copy: `npm run deploy:beta` puts what is on this computer at its own address. The public game above changes only with `npm run deploy`.
+[env.beta]
+name = "hotrodryk-beta"
+
+[env.beta.build]
+command = "npm run build:beta"
+
+[env.beta.assets]
+directory = "./build/beta"
+not_found_handling = "404-page"
+
+[[env.beta.routes]]
+pattern = "hotrodryk-beta.pid1.space"
+custom_domain = true

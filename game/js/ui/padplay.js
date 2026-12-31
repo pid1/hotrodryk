@@ -35,12 +35,13 @@ export const padUI = {
       if (what === 'spin') this._fire('spin', v, n); else if (what === 'boost') { this.padHeld[n] = true; this._boost(n); if (this.crew) this._fire('hold', true, n); }
       else if (what === 'siren') this._siren(n); else if (what === 'pause') { this._keysOn(true); this._pause(); } return;
     }
+    if (globalThis.__intro && !globalThis.__intro.over) { if (v !== 0 && !again) globalThis.__intro.skip(); return; }
     const scope = this._scope(), pick = scope === this.d.pick; if (!scope) return;
     if (what === 'share') { if (pick && this.state.mode === 'police') this._share(); return; }
     if (pick && what === 'move') { if (!again) this._pick(n, v); return; } // held, it changes one car, like a key
     const seen = this.keysOn, home = this._home(), at = scope.contains(document.activeElement) ? document.activeElement : home; this._keysOn(true);
-    if (what === 'move') this._move(at, v); else if (what === 'choose') { if (seen || at === home) at.click(); } // never press something that wasn't showing
-    else if (what === 'back') { const to = scope === this.d.sheet ? 'close' : { pause: 'resume', custom: 'done', pick: 'one', results: 'home' }[this.screen]; if (to) this._act(to); else home.focus({ preventScroll: true }); }
+    if (what === 'move') { if (scope === this.d.sheet || !this._turn(v, again)) this._move(at, v); } else if (what === 'choose') { if (seen || at === home) at.click(); } // never press something that wasn't showing
+    else if (what === 'back') { const to = scope === this.d.sheet ? 'close' : { pause: 'resume', results: 'home' }[this.screen]; if (to) this._act(to); else this._back(); }
   },
   /** the settings list, and every key drawn on the screen: the controller's buttons for whoever uses one */
   _hints() {
@@ -52,6 +53,6 @@ export const padUI = {
       for (const e of this.el.querySelectorAll('.w' + n)) { e.classList.toggle('pad', pad); e.querySelectorAll('kbd').forEach((k, i) => swap(k, pic(CLUSTER[i]))); }
       const K = this.$('.pk.n' + n); K.classList.toggle('pad', pad); for (const e of K.querySelectorAll('.arrow kbd')) swap(e, pic('stick')); K.querySelectorAll('.pcap kbd').forEach((k, i) => swap(k, i ? pic('') : pic('updown')));
     }
-    swap(this.$('.share kbd'), any ? padIcon('x', kind(on[0] ? 0 : 1)) : null);
+    swap(this.$('.back kbd'), any ? padIcon('b', kind(on[0] ? 0 : 1)) : null); swap(this.$('.share kbd'), any ? padIcon('x', kind(on[0] ? 0 : 1)) : null);
   },
 };

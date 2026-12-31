@@ -1,6 +1,6 @@
 // All 2D interface. Built for a player who cannot read: pictures, big targets, nothing that can be got wrong.
 import { Bottle, PER } from './bottle.js'; import { lettering, logo, digit, nextId } from './letters.js';
-import { icon, sideCar, picture, podium, chaseEnd, burst, classIcon, modeIcon, driverIcon, pairIcon } from './art.js'; import { crewUI, toolButton, shareSwitch, TRUCK } from './crew.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js'; import { padUI } from './padplay.js';
+import { icon, picture, podium, chaseEnd, burst, pairIcon } from './art.js'; import { crewUI, toolButton, TRUCK } from './crew.js'; import { flowUI, MODES, menuHTML, pickHTML, barHTML, loadHTML } from './flow.js'; import { DoubleTap } from './taps.js'; import { shotUrl } from './shots.js'; import { padUI } from './padplay.js';
 
 export const cssUrl = new URL('./ui.css', import.meta.url).href;
 import { playerName, setPlayerName, drawable, DEFAULT_NAME, MAX_NAME } from '../lib/name.js';
@@ -17,8 +17,6 @@ const controls = () => CONTROLS.map(([i, what, t, say, keys, twice = '', only = 
 const PAIR = [['steer', 'Steer, twice to spin', ['A', 'D'], ['l', 'r']], ['bottle', 'Boost', ['W'], ['u']], ['siren', 'Lights and siren', ['S'], ['d']], ['aim', 'Helper: aim', ['A', 'D'], ['l', 'r']], ['drop', 'Helper: water or cup', ['W'], ['u']], ['swap', 'Helper: swap seats', ['S'], ['d']]], pairKeys = () => PAIR.map(([i, what, a, b]) => `<li><span class="ci">${icon[i]}</span><b>${what}</b><span class="ck">${[a, b].map((k, n) => `<span class="kp" data-n="${n}" data-i="${i}">${k.map(cap).join('')}</span>`).join('<em>+</em>')}</span></li>`).join('');
 /** the four keys of one player, laid out as on the keyboard: [up, left, down, right] */
 const KEYS4 = [['W', 'A', 'S', 'D'], ['u', 'l', 'd', 'r']], cluster = n => `<div class="who w${n}" aria-hidden="true">${KEYS4[n].map((k, i) => `<span class="q${i}">${cap(k)}</span>`).join('')}<i class="wf">${icon.bottle}</i><i class="ws">${icon.siren}</i><i class="wr"></i></div>`;
-/** the four games, chosen by picture; the names are for screen readers and grown-ups */
-const MODES = [['race', 'Race'], ['police', 'Police: catch the bad guys'], ['outlaw', 'Outlaws: get away from the police'], ['fire', 'Fire: put out the fires']];
 const SWATCH = { gloss: 'gloss', metallic: 'metallic', matte: 'matte', chrome: 'chrome' };
 
 export class UI {
@@ -36,8 +34,8 @@ export class UI {
     this._usePaint(); this.paint2 = s.two?.paint && typeof s.two.paint === 'object' ? s.two.paint : {}; const spare = cars.find(c => c.id !== car?.id && c.cls !== car?.cls) ?? cars[0];
     /** the second player's car; `two` = two people are playing now (a race, or the picker before it) */
     this.mate = { carId: has(cars, 'id', s.two?.carId) ? s.two.carId : spare?.id, color: spare?.defaultColor, finish: this.state.finish, police: false }; this._usePaint(1); this.two = false; this.dirs = [0, 0]; this.tapsOf = [new DoubleTap(), new DoubleTap()]; this.hs = [{}, {}]; this.bottles = [new Bottle(), new Bottle()]; this.moved = true;
-    this.screen = ''; this.keys = new Set(); this.touches = new Map(); this.h = {}; this.keysOn = false; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
-    this.el = document.createElement('div'); this.el.className = 'hr-ui'; root.append(this.el); this.logoSize = new ResizeObserver(() => this._logoH()); this._build(); this._bind(); this._padStart(); new ResizeObserver(e => this.el.style.setProperty('--dh', e[0].contentRect.height.toFixed(0) + 'px')).observe(this.$('.deck')); // the logo's height depends on the name, and upright the row of car kinds sits right under it
+    this.screen = ''; this.step = 'title'; this.lastTwo = !!s.two?.last; this.keys = new Set(); this.touches = new Map(); this.h = {}; this.keysOn = false; this.calm = matchMedia('(prefers-reduced-motion: reduce)');
+    this.el = document.createElement('div'); this.el.className = 'hr-ui'; root.append(this.el); this._build(); this._bind(); this._padStart();
   }
   /** which way player 1 steers now, and their double-tap memory */
   get dir() { return this.dirs[0]; } get taps() { return this.tapsOf[0]; }
@@ -54,7 +52,7 @@ export class UI {
   /** is the player's car a police version right now? Rescue vehicles have their own lights instead */
   get isPolice() { return this._police(0); }
   _police(n) { const s = this.look(n), m = this.state.mode; return !this.cars.find(c => c.id === s.carId)?.siren && (m === 'police' || (m !== 'outlaw' && s.police)); }
-  _save() { try { localStorage.setItem(KEY, JSON.stringify({ carId: this.fire ? this.before : this.state.carId, levelId: this.state.levelId, mode: this.state.mode, paint: this.paint, two: { carId: this.mate.carId, paint: this.paint2, together: this.together }, settings: this.settings })); } catch { } }
+  _save() { try { localStorage.setItem(KEY, JSON.stringify({ carId: this.fire ? this.before : this.state.carId, levelId: this.state.levelId, mode: this.state.mode, paint: this.paint, two: { carId: this.mate.carId, paint: this.paint2, together: this.together, last: this.lastTwo }, settings: this.settings })); } catch { } }
   _fire(n, ...a) { try { this.on[n]?.(...a); } catch (e) { console.error(e); } }
   _snd(n) { this._fire('sound', n); }
   $(s) { return this.el.querySelector(s); }
@@ -66,36 +64,15 @@ export class UI {
     const btn = (cls, act, label, body, x = '') => `<button type="button" class="${cls}" data-act="${act}" aria-label="${esc(label)}" ${x}>${body}</button>`, pair = act => btn('pair', act, 'Two players, side by side', `<span class="half p1">${pairIcon.one}</span><span class="half p2">${pairIcon.two}</span>`, 'role="switch"');
     const side = n => `<div class="side n${n}" data-n="${n}" ${n ? 'hidden' : ''}><div class="energy"><i></i><i></i></div>${cluster(n)}<div class="siren" role="button" aria-label="Lights and siren" hidden><i></i>${icon.siren}</div>
   <div class="boost" role="button" aria-label="Boost"></div>${toolButton}</div>`; /* its picture, the bottle, is drawn by ../bottles.js in the game canvas underneath */
-    this.el.innerHTML = `
-<section class="scr menu" hidden><div class="shade"></div><div class="swipe"></div>
-  ${logo(this.fullTitle)}
-  ${btn('gear', 'settings', 'Settings for grown-ups', icon.gear)}
-  ${btn('arrow al', 'prev', 'Previous car', icon.left)}${btn('arrow ar', 'next', 'Next car', icon.right)}
-  ${this.classes.length > 1 ? `<div class="classes" role="group" aria-label="Kind of car">${this.classes.map((k, i) => btn('cls', 'class', k.name, classIcon[k.id] ?? esc(k.name), `data-i="${i}"`)).join('')}</div>` : ''}
-  ${btn('cust', 'customize', 'Paint and change the car', icon.paint)}
-  ${btn('driver', 'driver', 'Drive for me: the car drives itself and always wins', `<span class="half robot">${driverIcon.robot}</span><span class="half hands">${driverIcon.hands}</span>`, 'role="switch"')}
-  <div class="deck">${pair('pair')}<div class="modes" role="group" aria-label="Game">${MODES.map(([k, n]) => btn('mode m-' + k, 'mode', n, `<span class="mi">${modeIcon[k]}</span><span class="tick">${icon.tick}</span>`, `data-k="${k}"`)).join('')}</div>
-    <div class="extras">${btn('pol', 'police', 'Police version', `${icon.bar}<i class="sw"></i>`, 'role="switch"')}${btn('try', 'trysiren', 'Try the siren', icon.siren)}</div>${btn('done', 'done', 'Done', icon.tick)}<div class="plate"><span class="carname"></span><span class="pips">${this.cars.map(() => '<i></i>').join('')}</span></div>
-    <div class="paints"><div class="blobs">${this.colors.map((c, i) => btn('blob', 'paint', c.name, `<i style="--c:${esc(c.hex)}"></i>`, `data-i="${i}"`)).join('')}</div>
-    <div class="fins">${this.finishes.map((f, i) => btn('fin f-' + (SWATCH[f] ?? 'gloss'), 'finish', f, '<i></i>', `data-i="${i}"`)).join('')}</div></div>
-    <div class="tracks">${this.levels.map((l, i) => btn('track', 'level', l.name, `<span class="pic">${picture(l)}</span><span class="tick">${icon.tick}</span>`, `data-i="${i}"`)).join('')}</div>
-    ${btn('go', 'go', 'Go! Start the race', `<i class="go-bg"></i>${lettering('GO!', { palette: 'cream', cls: 'go-word', depth: 11 })}<span class="go-arr">${icon.right}${icon.right}</span>`)}
-  </div>
-</section>
+    const parts = { btn, esc, cap, KEYS4, cluster, SWATCH }; this.el.innerHTML = `${menuHTML(this, parts)}
 <section class="scr hud" hidden><div class="touch"></div>${side(0)}${side(1)}<i class="split"></i>
   <div class="tl"><div class="place"></div><div class="left" role="img"></div><div class="lap">${icon.flag}<b></b></div></div>
   ${btn('pausebtn', 'pause', 'Pause', icon.pause)}
   <div class="steer sl">${icon.left}</div><div class="steer sr">${icon.right}</div>
-</section>
-<section class="scr pick" hidden><div class="shade"></div><i class="split"></i>
-  ${[0, 1].map(n => `<div class="pk n${n}" data-n="${n}" role="group" aria-label="${n ? 'Right' : 'Left'} player's car">
-    <div class="pkinds">${this.classes.map((k, i) => btn('cls', 'pclass', k.name, classIcon[k.id] ?? esc(k.name), `data-i="${i}" data-n="${n}"`)).join('')}</div>
-    ${btn('arrow al', 'pprev', 'Previous car', icon.left + cap(KEYS4[n][1]), `data-n="${n}"`)}${btn('arrow ar', 'pnext', 'Next car', icon.right + cap(KEYS4[n][3]), `data-n="${n}"`)}
-    <div class="ppaint"><span class="pcap">${cap(KEYS4[n][0])}${cap(KEYS4[n][2])}</span>${this.colors.map((c, i) => btn('blob', 'ppaint', c.name, `<i style="--c:${esc(c.hex)}"></i>`, `data-i="${i}" data-n="${n}"`)).join('')}</div></div>`).join('')}
-  <div class="jobs">${cluster(0)}${cluster(1)}</div>${shareSwitch}${pair('one')}${btn('go', 'gotwo', 'Go! Start the race', `<i class="go-bg"></i>${lettering('GO!', { palette: 'cream', cls: 'go-word', depth: 11 })}<span class="go-arr">${icon.right}${icon.right}</span>`)}</section>
+</section>${pickHTML(this, parts)}${barHTML(parts)}
 <div class="toasts" aria-live="polite"></div>
 <div class="count" hidden><div class="lamps"><i></i><i></i><i></i></div><div class="num"></div></div>
-<section class="scr loading" hidden><div class="ld-pic"></div><div class="ld-shade"></div>${logo(this.fullTitle)}<div class="ld-road"><i class="ld-fill"></i><span class="ld-car"></span><span class="ld-flag">${icon.flag}</span></div><p class="ld-text"></p></section>
+${loadHTML}
 <section class="scr pause" hidden><div class="dim"></div><div class="row">${btn('big b-ink', 'quit', 'Home', icon.home)}${btn('big huge b-hot', 'resume', 'Keep racing', icon.play)}${btn('big b-ink', 'restart', 'Start again', icon.again)}</div>${btn('gear2', 'settings', 'Settings for grown-ups', icon.gear)}
   ${pair('join')}${[0, 1].map(n => btn(`leave n${n}`, 'leave', `The ${n ? 'right' : 'left'} player stops playing`, `<span class="lv">${pairIcon.one}</span><span class="lx">${icon.close}</span>`, `data-n="${n}"`)).join('')}</section>
 <section class="scr results" hidden><div class="dim"></div><div class="rays"></div><canvas class="confetti"></canvas><div class="rs-place"></div><div class="rs-podium"></div><div class="rs-time"></div>
@@ -104,9 +81,9 @@ export class UI {
   <label class="set name field"><span><b>Name on the game</b><small class="nm-note"></small></span><input type="text" maxlength="${MAX_NAME}" placeholder="${DEFAULT_NAME}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-1p-ignore data-lpignore="true"></label>
   ${[['autodrive', 'Car drives itself', 'Off: the player has to steer round the bends.'], ['alwaysWin', 'Always wins', 'On: the player always finishes first.'], ['sound', 'Sound effects', ''], ['music', 'Music', ''], ['rumble', 'Controller rumble', '']].map(([k, a, b]) => `<button type="button" class="set" role="switch" data-act="toggle" data-k="${k}"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span><i class="sw"></i></button>`).join('')}
   <div class="set q"><span><b>Picture quality</b><small>Lower this if the game stutters.</small></span><div class="seg" role="group" aria-label="Picture quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(q => `<button type="button" data-act="quality" data-k="${q}">${q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div></div>
-  <section class="controls" aria-label="Controls"><h3>Controls</h3><ul>${controls()}</ul><div class="keyonly2"><h3>Two players: left + right</h3><ul>${pairKeys()}</ul></div></section></div></div></section>
+  <section class="controls" aria-label="Controls"><h3>Controls</h3><ul>${controls()}</ul><div class="keyonly2"><h3>Two players: left + right</h3><ul>${pairKeys()}</ul></div></section>${typeof GAME_VERSION === 'string' ? `<p class="version">Hot Rodryk ${GAME_VERSION}</p>` : ''}</div></div></section>
 <div class="here" aria-hidden="true" hidden><i></i>${icon.here}</div>`;
-    const q = s => this.$(s), sides = [...this.el.querySelectorAll('.side')].map(e => ({ el: e, boost: e.querySelector('.boost'), siren: e.querySelector('.siren'), who: e.querySelector('.who'), tool: e.querySelector('.tool') })); this.d = { sides, pick: q('.pick'), menu: q('.menu'), hud: q('.hud'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), left: q('.left'), siren: sides[0].siren, lap: q('.lap b'), boost: sides[0].boost, sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
+    const q = s => this.$(s), sides = [...this.el.querySelectorAll('.side')].map(e => ({ el: e, boost: e.querySelector('.boost'), siren: e.querySelector('.siren'), who: e.querySelector('.who'), tool: e.querySelector('.tool') })); this.d = { sides, pick: q('.pick'), menu: q('.menu'), hud: q('.hud'), bar: q('.bar'), load: q('.loading'), pause: q('.pause'), res: q('.results'), sheet: q('.sheet'), here: q('.here'), rows: q('.rows'), count: q('.count'), num: q('.num'), toasts: q('.toasts'), place: q('.place'), left: q('.left'), siren: sides[0].siren, lap: q('.lap b'), boost: sides[0].boost, sl: q('.sl'), sr: q('.sr'), touch: q('.touch') };
     q('.name input').value = this.settings.name; this._name(this.settings.name); this._sync();
   }
   /** new name: redraw both logos and the tab title; signs on the tracks pick it up at the next race */
@@ -114,15 +91,14 @@ export class UI {
     setPlayerName(v); this.el.querySelectorAll('.logo').forEach(e => { e.outerHTML = logo(this.fullTitle); }); document.title = `Hot ${playerName()}`;
     this.$('.nm-note').textContent = v.trim() && !/[A-Za-z0-9]/.test(drawable(v)) ? 'Sorry, the logo can only draw A to Z and numbers.' : 'For the logo and signs. Stays on this device.';
   }
-  _logoH() { const l = this.$('.menu .logo'); if (!l) return; if (this.seenLogo !== l) { this.logoSize.disconnect(); this.logoSize.observe(this.seenLogo = l); } const h = l.getBoundingClientRect().height; if (h) this.el.style.setProperty('--lh', h.toFixed(1) + 'px'); }
   _sync() {
-    this._logoH();
     const s = this.state, on = (sel, f) => this.el.querySelectorAll(sel).forEach((e, i) => { const v = f(e, i); e.classList.toggle('on', v); if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', v); });
-    on('.deck .blob', (e, i) => this.colors[i].hex === s.color); on('.fin', (e, i) => this.finishes[i] === s.finish); on('.track', (e, i) => this.levels[i].id === s.levelId); const kind = this.cars.find(c => c.id === s.carId)?.cls; this.lastCar[kind] = s.carId; on('.classes .cls', (e, i) => this.classes[i].id === kind); on('.pips i', (e, i) => { e.hidden = this.classes.length > 1 && this.cars[i].cls !== kind; return this.cars[i].id === s.carId; }); on('.seg button', e => e.dataset.k === this.settings.quality); on('.mode', e => e.dataset.k === s.mode);
-    const own = !!this.car?.siren, pol = this.$('.pol'); pol.hidden = own || s.mode === 'outlaw'; pol.classList.toggle('forced', s.mode === 'police'); pol.setAttribute('aria-checked', this.isPolice); pol.setAttribute('aria-disabled', s.mode === 'police'); this.$('.try').hidden = !own && !this.isPolice; this.d.menu.dataset.mode = s.mode;
+    on('.drawer .blob', (e, i) => this.colors[i].hex === s.color); on('.fin', (e, i) => this.finishes[i] === s.finish); on('.track', (e, i) => this.levels[i].id === s.levelId); const kind = this.cars.find(c => c.id === s.carId)?.cls; this.lastCar[kind] = s.carId; on('.classes .cls', (e, i) => this.classes[i].id === kind); on('.seg button', e => e.dataset.k === this.settings.quality); on('.mode', e => e.dataset.k === s.mode);
+    const own = !!this.car?.siren, pol = this.$('.pol'); pol.hidden = own || s.mode === 'outlaw'; pol.classList.toggle('forced', s.mode === 'police'); pol.setAttribute('aria-checked', this.isPolice); pol.setAttribute('aria-disabled', s.mode === 'police'); this.$('.menu .classes').hidden = this.fire; for (const e of this.el.querySelectorAll('.menu .arrow')) e.hidden = this.fire; this.$('.try').hidden = !own && !this.isPolice; this.d.menu.dataset.mode = s.mode;
     this.$('.driver').setAttribute('aria-checked', !!this.settings.autodrive); this.el.classList.toggle('can2', this.canTwo); for (const e of this.el.querySelectorAll('.pair:not(.share)')) e.setAttribute('aria-checked', this.two); this._roles();
+    this._words(); if (!this.d.bar.hidden) this._trail();
     for (const n of [0, 1]) { const m = this.look(n), k = this.cars.find(c => c.id === m.carId)?.cls, pc = this.crew ? ['#ff8a10', '#19a7e8'][n] : m.color /* one car: each person still has a color */, P = this.$(`.pk.n${n}`); P.style.setProperty('--paint', m.color); this.d.sides[n].el.style.setProperty('--pc', pc); this.$(`.leave.n${n}`).style.setProperty('--pc', pc); const mark = (sel, f) => P.querySelectorAll(sel).forEach((e, i) => { const v = f(i); e.classList.toggle('on', v); e.setAttribute('aria-pressed', v); }); mark('.blob', i => this.colors[i].hex === m.color); mark('.cls', i => this.classes[i].id === k); (this.last2 ??= [{}, {}])[n][k] = m.carId; }
-    this.$('.carname').textContent = this.cars.find(c => c.id === s.carId)?.name ?? ''; this.el.style.setProperty('--paint', s.color); this.el.querySelectorAll('[role=switch][data-k]').forEach(e => e.setAttribute('aria-checked', !!this.settings[e.dataset.k]));
+    this.el.style.setProperty('--paint', s.color); this.el.querySelectorAll('[role=switch][data-k]').forEach(e => e.setAttribute('aria-checked', !!this.settings[e.dataset.k]));
   }
 
   /* ---------------- input ---------------- */
@@ -173,33 +149,33 @@ export class UI {
       const scope = this._scope(); if (!scope) { if (go || WAY[c] || c === 'Tab') eat(); return; }
       if (scope === this.d.pick) { // the one screen where the keys don't move a highlight: two people choose at once, each with their own four keys
         if (c === 'Tab' && !e.shiftKey && this.state.mode === 'police') { eat(); return e.repeat ? undefined : this._share(); } if (c === 'Tab') return this._keysOn(true); if (WAY[c]) { eat(); if (e.repeat) return; return this._pick(who(c), WAY[c]); }
-        const at = scope.contains(document.activeElement) && this.keysOn ? document.activeElement : this._home(); if (go) { eat(); if (e.repeat) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } else if (c === 'Escape' && !e.repeat) { eat(); this._keysOn(true); this._act('one'); } return;
+        const at = scope.contains(document.activeElement) && this.keysOn ? document.activeElement : this._home(); if (go) { eat(); if (e.repeat) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } else if (c === 'Escape' && !e.repeat) { eat(); this._keysOn(true); this._back(); } return;
       }
       if (typing) { // letters, Space, Left and Right belong to the text box
         if (enter && this.keysOn) typing.focus({ preventScroll: true }); if (!['ArrowUp', 'ArrowDown', 'Escape', 'Tab'].includes(c)) return;
       }
       const seen = this.keysOn, home = this._home(), at = scope.contains(document.activeElement) ? document.activeElement : home;
       if (c === 'Tab') return this._keysOn(true);
-      if (WAY[c]) { eat(); this._keysOn(true); this._move(at, WAY[c]); }
+      if (WAY[c]) { eat(); this._keysOn(true); if (scope === this.d.sheet || !this._turn(WAY[c], e.repeat)) this._move(at, WAY[c]); }
       else if (go) { eat(); if (e.repeat) return; this._keysOn(true); if (!seen && at !== home) return; letGo(); (this.keyBtn = at).classList.add('down'); at.click(); } // never press something that wasn't showing
-      else if (ESC.includes(c) && !e.repeat) { eat(); this._keysOn(true); if (scope === this.d.sheet) { if (c === 'Escape') this._act('close'); } else if (this.screen === 'pause') this._act('resume'); else if (c === 'Escape') { if (this.screen === 'custom') this._act('done'); else if (this.screen === 'results') this._act('home'); else home.focus({ preventScroll: true }); } }
+      else if (ESC.includes(c) && !e.repeat) { eat(); this._keysOn(true); if (scope === this.d.sheet) { if (c === 'Escape') this._act('close'); } else if (this.screen === 'pause') this._act('resume'); else if (c === 'Escape') { if (this.screen === 'results') this._act('home'); else this._back(); } }
     });
   }
   /* ---------------- keyboard: real focus moves about, .here is drawn round it ---------------- */
   _scope() { const d = this.d; return !d.sheet.hidden ? d.sheet : { menu: d.menu, custom: d.menu, pick: d.pick, pause: d.pause, results: d.res }[this.screen]; }
   /** where the highlight starts on this screen: always the friendliest thing to press */
-  _home() { return this._scope()?.querySelector(this.d.sheet.hidden ? { menu: '.go', custom: '.done', pick: '.go', pause: '[data-act=resume]', results: '.nexttrack' }[this.screen] : '.x'); }
+  _home() { return this._scope()?.querySelector(this.d.sheet.hidden ? { menu: { title: '.play', players: '.players .tile.on', game: '.mode.on', car: '.stage', track: '.go' }[this.step], custom: '.drawer .done', pick: '.fore', pause: '[data-act=resume]', results: '.nexttrack' }[this.screen] : '.x'); }
   _keysOn(v) { if (v !== this.keysOn) { this.keysOn = v; this.el.classList.toggle('keys', v); } if (v) this._here(); else this.d.here.hidden = true; }
   _move(from, way) {
     const scope = this._scope(), all = [...scope.querySelectorAll('button,input')].filter(e => e.offsetWidth), side = way === 'l' || way === 'r', back = way === 'l' || way === 'u';
-    const row = from.closest('.classes,.modes,.blobs,.fins,.tracks,.seg'), inRow = all.filter(e => e !== from && row?.contains(e)), rest = []; // a long row counts as one thing, and you arrive at its chosen one
-    for (const e of all) { if (e === from || row?.contains(e) || !side && scope === this.d.menu && e.matches('.driver,.pair')) continue; /* who drives and how many play are reached from the side, so Up, Up, Enter still changes the car and not the helper */ const r = e.closest('.modes,.tracks,.seg'); if (!r) rest.push([e, e]); else if (!rest.some(x => x[1] === r)) rest.push([r.querySelector('.on') ?? e, r]); }
+    const row = from.closest('.classes,.blobs,.fins,.tracks,.seg'), inRow = all.filter(e => e !== from && row?.contains(e)), rest = []; // a long row counts as one thing, and you arrive at its chosen one
+    for (const e of all) { if (e === from || row?.contains(e)) continue; if (e.matches('.stage')) { if (!side) rest.push([e, this.$('.arrow.al')]); continue; } if (e.matches('.arrow') && this.screen === 'menu') continue; /* the highlight is on the vehicle, and left and right change it */ const r = e.closest('.classes,.blobs,.fins,.seg'); if (!r) rest.push([e, e]); else if (!rest.some(x => x[1] === r)) rest.push([r.querySelector('.on') ?? e, r]); }
     let to;
     if (scope === this.d.sheet) { // a plain list
       if (side) to = inRow.length ? row.children[[...row.children].indexOf(from) + (back ? -1 : 1)] : null;
       else { const n = rest.map(x => x[0]), after = n.findIndex(e => from.compareDocumentPosition(e) & 4), i = after < 0 ? n.length : after; to = n[back ? i - 1 : i]; if (!to && !back) this.d.rows.scrollTop = 1e5; if (to?.matches('.x')) this.d.rows.scrollTop = 0; }
     } else to = this._near(from, inRow.map(e => [e, e]), side, back) ?? this._near(from, rest, side, back) ?? (way === 'd' ? this._home() : null);
-    to?.focus({ preventScroll: true });
+    to?.focus({ preventScroll: true }); if (to?.matches('.menu .cls:not(.on),.menu .blob:not(.on),.menu .fin:not(.on)')) this._act(to.dataset.act, to); // see it at once
   }
   /** the closest of list [what to focus, whose box to measure] on that side */
   _near(from, list, side, back) {
@@ -216,11 +192,11 @@ export class UI {
   _here() {
     if (this._hereRaf) return; const H = this.d.here; let was = '';
     const step = () => {
-      this._hereRaf = 0; const e = document.activeElement, s = this._scope(); if (!this.keysOn || !s?.contains(e)) { H.hidden = true; this._box = this._from = null; return; }
-      const list = s === this.d.sheet, chip = e.matches('.blob,.fin'), on = e.matches('.on'), r = (chip ? e.firstElementChild : e).getBoundingClientRect(), p = list ? 0 : !chip ? 8 : on ? 10 : 4, deep = e.matches('.go,.big,.arrow,.done') ? 16 : 0, thin = e.matches('.blob') ? r.height * .17 : 0; // the big buttons have a thick lower edge; a slanted chip's box is wider than the chip
+      this._hereRaf = 0; const e = document.activeElement, s = this._scope(); if (!this.keysOn || !s?.contains(e) || e.matches('.stage')) { H.hidden = true; this._box = this._from = null; return; }
+      const list = s === this.d.sheet, chip = e.matches('.blob,.fin'), on = e.matches('.on'), tile = e.matches('.tile'), r = (chip || tile ? e.firstElementChild : e).getBoundingClientRect(), p = list ? 0 : !chip ? 8 : on ? 10 : 4, deep = e.matches('.go,.play,.fore,.big,.arrow,.done') ? 16 : 0, thin = e.matches('.blob') ? r.height * .17 : tile ? r.height * .07 : 0; // the big buttons have a thick lower edge; a slanted chip's box is wider than the chip
       let b = [r.left - p + thin / 2, r.top - p, r.width + 2 * p - thin, r.height + 2 * p + deep]; b[3] = Math.min(b[3], innerHeight - 9 - b[1]); // all of it on the screen
       const k = this._from && !this.calm.matches ? Math.min(1, (performance.now() - this._t0) / 110) : 1; if (k < 1) b = b.map((v, i) => this._from[i] + (v - this._from[i]) * (1 - (1 - k) ** 2)); this._box = b;
-      const css = `left:${b[0].toFixed(1)}px;top:${b[1].toFixed(1)}px;width:${b[2].toFixed(1)}px;height:${b[3].toFixed(1)}px`, cls = 'here' + (list ? ' list' : r.top < innerHeight * .12 ? ' under' : '') + (chip ? ' chip' : '') + (e.matches('.fin') ? ' round' : ''); if (H.hidden) H.hidden = false; if (css !== was) H.style.cssText = was = css; if (H.className !== cls) H.className = cls; this._hereRaf = requestAnimationFrame(step);
+      const css = `left:${b[0].toFixed(1)}px;top:${b[1].toFixed(1)}px;width:${b[2].toFixed(1)}px;height:${b[3].toFixed(1)}px`, cls = 'here' + (list ? ' list' : r.top < innerHeight * .12 ? ' under' : '') + (chip ? ' chip' : '') + (tile ? ' card4' : '') + (e.matches('.fin') ? ' round' : ''); if (H.hidden) H.hidden = false; if (css !== was) H.style.cssText = was = css; if (H.className !== cls) H.className = cls; this._hereRaf = requestAnimationFrame(step);
     }; step();
   }
   /** a steering arrow goes down: the second of two quick taps on the same side is a spin */
@@ -245,15 +221,15 @@ export class UI {
   /** have the loading screen's photo ready before GO is pressed */
   _photo() { const u = shotUrl(this.level.id, true); if (u) (this._pre ??= new Image()).src = u; }
   _garage() { this._photo(); this._save(); this._sync(); this._fire('garage', this.choice); }
-  _level(i) { this.state.levelId = this.levels[i].id; this._snd('select'); this._garage(); this._center(true); }
+  _level(i) { this.state.levelId = this.levels[i].id; this._snd('select'); this._photo(); this._save(); this._sync(); this._films(220); this._center(true); }
   /** slide the track row so the chosen one is in the middle */
   _center(smooth, t) { const r = this.$('.tracks'); t ??= r.children[this.levels.indexOf(this.level)]; if (!t || !r.clientWidth) return; r.scrollTo({ left: t.offsetLeft - r.offsetLeft - (r.clientWidth - t.offsetWidth) / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' }); this._edges(); }
   /** fade whichever end of the row has more tracks */
   _edges() { const r = this.$('.tracks'); r.classList.toggle('more-l', r.scrollLeft > 8); r.classList.toggle('more-r', r.scrollLeft < r.scrollWidth - r.clientWidth - 8); }
-  _race() { this._snd('select'); this._save(); this._sync(); this.showLoading(0); this._fire('race', this.choice); }
+  _race() { this.lastTwo = this.two; this._snd('select'); this._save(); this._sync(); this.showLoading(0); this._fire('race', this.choice); }
   _act(a, b) {
     const s = this.state, i = +b?.dataset.i, now = performance.now();
-    if (['go', 'gotwo', 'again', 'nexttrack', 'home', 'quit', 'restart', 'resume', 'join', 'leave'].includes(a)) { if (now < (this.quiet ?? 0)) return; this.quiet = now + 450; }
+    if (['go', 'play', 'same', 'seats', 'mode', 'totrack', 'again', 'nexttrack', 'home', 'quit', 'restart', 'resume', 'join', 'leave'].includes(a)) { if (now < (this.quiet ?? 0)) return; this.quiet = now + (['play', 'seats', 'mode', 'totrack'].includes(a) ? 250 : 450); }
     switch (a) {
       case 'prev': case 'next': { if (this.fire) return; const n = this.cars.length, k = this.cars.findIndex(c => c.id === s.carId); s.carId = this.cars[(k + (a === 'next' ? 1 : n - 1)) % n].id; this._usePaint(); this._snd('select'); const e = this.$(a === 'next' ? '.ar' : '.al'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); return this._garage(); }
       case 'class': { const k = this.classes[i].id; if (this.cars.find(c => c.id === s.carId)?.cls === k) { this._snd('click'); return; } s.carId = this.lastCar[k] ?? this.cars.find(c => c.cls === k).id; this._usePaint(); this._snd('select'); return this._garage(); }
@@ -261,15 +237,18 @@ export class UI {
       case 'finish': s.finish = this.finishes[i]; this._keep(); this._snd('click'); return this._garage();
       case 'police': if (s.mode === 'police') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return this._fire('testSiren'); } s.police = !s.police; this._keep(); this._snd('select'); return this._garage();
       case 'trysiren': return this._fire('testSiren');
-      case 'mode': if (s.mode === b.dataset.k) return this._snd('click'); this._mode(b.dataset.k); this._snd('select'); return this._garage();
+      case 'play': this._snd('select'); this.two = this.lastTwo && this.canTwo; return this._go(this.steps[0]);
+      case 'same': this.two = this.lastTwo && this.canTwo; return this._race();
+      case 'seats': this.two = b.dataset.n === '2'; this._snd('select'); return this._go('game');
+      case 'mode': this._mode(b.dataset.k); this._snd('select'); return this._go('car');
+      case 'totrack': this._snd('select'); return this._go('track');
+      case 'back': return this._back();
+      case 'jump': this._snd('click'); return this._go(b.dataset.k);
       case 'customize': this._snd('select'); this._sync(); return this._show('custom');
-      case 'done': this._snd('click'); this._show('menu'); this._center(); if (this.keysOn) this.$('.cust').focus({ preventScroll: true }); return;
+      case 'done': this._snd('click'); this._show('menu'); if (this.keysOn) this.$('.fore').focus({ preventScroll: true }); return;
       case 'level': return this._level(i);
-      case 'go': this.two = false; return this._race();
+      case 'go': return this._race();
       // two players: the picker, and joining or leaving in the middle of a race
-      case 'pair': if (!this.canTwo) return; this.two = true; this._snd('select'); this._show('pick'); return this._garage();
-      case 'one': this.two = false; this._snd('click'); this._show('menu'); this._garage(); this._center(); if (this.keysOn) this.$('.deck .pair').focus({ preventScroll: true }); return;
-      case 'gotwo': this.two = true; return this._race();
       case 'share': return this._share();
       case 'pprev': case 'pnext': return this._swap(+b.dataset.n, a === 'pnext' ? 1 : -1);
       case 'ppaint': { const n = +b.dataset.n; this.look(n).color = this.colors[i].hex; this._keep(n); this._snd('click'); return this._garage(); }
@@ -289,14 +268,13 @@ export class UI {
   }
 
   /* ---------------- screens ---------------- */
-  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; d.pause.classList.toggle('two', this.two); this._roles();
+  _show(n) { if (this.screen === n) return; if (this.screen === 'hud') this._release(); this.screen = n; const d = this.d; for (const [k, e] of [['menu', d.menu], ['pick', d.pick], ['hud', d.hud], ['loading', d.load], ['pause', d.pause], ['results', d.res]]) e.hidden = k !== n && !(k === 'hud' && n === 'pause') && !(k === 'menu' && n === 'custom'); d.menu.classList.toggle('cz', n === 'custom'); if (n !== 'results') this._stopConfetti(); if (n !== 'hud' && n !== 'pause') { d.count.hidden = true; d.toasts.textContent = ''; } d.sheet.hidden = true; d.menu.inert = d.pause.inert = false; d.hud.inert = n === 'pause'; this.el.dataset.screen = n; this._stepShown(); d.pause.classList.toggle('two', this.two); this._roles();
     if (n === 'hud') this.enterFrom = performance.now() + 600; const h = this._home(); if (h) h.focus({ preventScroll: true }); else if (this.el.contains(document.activeElement)) document.activeElement.blur(); if (this.keysOn) this._here(); this.pads.mode = n === 'hud' ? 'race' : n === 'loading' ? 'off' : 'menu'; }
-  showMenu() { this._sync(); this._show('menu');  this._center(); this._photo(); }
+  showMenu() { this.step = 'title'; this.screen = ''; this._sync(); this._show('menu'); this._photo(); }
   /** how the little side-view car is dressed */
   _look(n = 0) { const c = this.cars.find(c => c.id === this.look(n).carId), police = this._police(n); return { police, bar: police || !!c?.siren, sack: this.state.mode === 'outlaw', voice: c?.voice, color: this.look(n).color }; }
-  showLoading(frac = 0, text = '') {
-    if (this.screen !== 'loading') { this.$('.ld-pic').innerHTML = picture(this.level, true); this.$('.ld-car').innerHTML = (this.two && !this.crew ? [0, 1] : [0]).map(n => sideCar(this.look(n).color, 'sidecar', this._look(n))).join(''); this._show('loading'); }
-    const f = clamp(frac), e = this.$('.ld-road'); e.style.setProperty('--f', f.toFixed(3)); if (this.h.lt !== text) this.$('.ld-text').textContent = this.h.lt = text;
+  showLoading(frac = 0) {
+    if (this.screen !== 'loading') { this._show('loading'); this._loadStart(); } this.tail.want = clamp(frac);
   }
   showHUD() { this._show('hud'); }
   /** over: the race is already won, so nobody can join or leave it any more */
@@ -318,12 +296,9 @@ export class UI {
     this.d.res.dataset.place = n; this._show('results'); this.quiet = performance.now() + 900; /* a child still hammering BOOST must not skip the party */ this._confetti();
   }
   /** free area (CSS px) the car should be framed in while the menu is up */
-  getStage() { const m = this.d.menu; if (m.hidden) return { x: 0, y: 0, w: innerWidth, h: innerHeight }; if (this.el.classList.contains('hand') && (innerHeight >= innerWidth || innerHeight <= 500)) return this._handStage(m); const L = m.querySelector('.logo').getBoundingClientRect(), D = m.querySelector('.deck').getBoundingClientRect(), C = m.querySelector('.classes')?.getBoundingClientRect(), y = this.screen === 'custom' ? C.bottom : innerWidth > innerHeight * 1.9 ? 0 : innerWidth < innerHeight ? Math.max(L.bottom, C?.bottom ?? 0) : L.bottom * .55; return { x: 0, y, w: innerWidth, h: Math.max(80, D.top - y) }; }
-  /** phones, and tablets held upright: the gap between the controls, which the car then fills (`fit`). Upright it is a band above the row with the arrows; sideways it lies between the arrows */
-  _handStage(m) {
-    const R = s => { const r = m.querySelector(s)?.getBoundingClientRect(); return r?.width ? r : null; }, W = innerWidth, C = R('.classes'), P = R('.plate'), wide = W > innerHeight, cz = this.screen === 'custom', y = Math.max(C?.bottom ?? 0, cz ? 0 : R('.logo')?.bottom ?? 0) + 6;
-    if (!wide) return { fit: true, x: 0, y, w: W, h: Math.max(60, m.querySelector('.deck').getBoundingClientRect().top - y) };
-    const l = R('.arrow.al')?.right ?? R('.logo')?.left ?? 0, r = Math.min(R('.cust')?.left ?? W, R('.arrow.ar')?.left ?? W), low = R('.arrow.al')?.top ?? W, b = cz ? low : P?.top ?? R('.tracks').top + 10; return { fit: true, x: cz ? l - 60 : l, y, w: Math.max(80, cz ? r - l + 120 : r - l), h: Math.max(60, b - y - 4) };
+  getStage() {
+    const R = s => { const r = this.$(s)?.getBoundingClientRect(); return r?.width ? r : null; }, W = innerWidth, H = innerHeight, tall = H > W, cz = this.screen === 'custom', y = (R('.menu .classes') ?? R('.bar'))?.bottom ?? H * .12, b = (R('.drawer') ?? R('.foot'))?.top ?? H * .8, l = tall ? null : R('.menu .arrow.al'), r = tall ? null : R('.menu .arrow.ar'), under = tall && !cz ? R('.menu .arrow.al') : null, low = Math.min(b, under?.top ?? H);
+    return { fit: true, x: l ? l.right - 30 : 0, y: y + 6, w: l ? r.left - l.right + 60 : W, h: Math.max(60, low - y - 14) };
   }
 
   _confetti() {
@@ -353,5 +328,5 @@ export class UI {
   /** a new race, or somebody joined or left: show the next count as it is, without a fuss */
   fresh() { for (const b of this.bottles) b.hud = -1; this.moved = true; }
 }
-for (const part of [crewUI, padUI]) Object.defineProperties(UI.prototype, Object.getOwnPropertyDescriptors(part));
+for (const part of [crewUI, flowUI, padUI]) Object.defineProperties(UI.prototype, Object.getOwnPropertyDescriptors(part));
 export default UI;
