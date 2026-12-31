@@ -1,5 +1,5 @@
-// Shapes used again and again: bent tubes, cowboy hats, cowboy boots, stars, flags on poles, buttes, people. Frames: origin on the ground, y up, +z is the front.
-import { m, pick, nrm, sub, cross, add } from './kit.js'; import { noise2, fbm, smoothstep } from '../../lib/noise.js';
+// Shapes used again and again: bent tubes, cowboy hats, cowboy boots, stars, flags on poles, people. Frames: origin on the ground, y up, +z is the front.
+import { m, pick, nrm, sub, cross, add } from './kit.js'; import { smoothstep } from '../../lib/noise.js';
 export const fl = (c, e) => m('flat', c, e), PI = Math.PI, TAU = PI * 2, lerp = (a, b, t) => a + (b - a) * t;
 /** smooth curve through points; rad(t) = radius; mt = material or t => material */
 export function tube(b, P, rad, mt, n = 8, seg = 12, { sq = 1, caps = true, ru = 1, rv = 1 } = {}) {
@@ -37,16 +37,6 @@ export function boot(b, x, y, z, k, { c = '#a8431f', c2 = '#f3e3c0', sole = '#3a
 }
 /** flag on its pole, hoist at the pole. h = pole, f = flag height; s = 1 flies towards +x */
 export function flag(b, a, x, y, z, h, f = 2.4, low = false, ph = 0, s = 1) { b.bar([x, y, z], [x, y + h, z], h * .008 + .05, fl('#e9edf2'), low ? 4 : 7, h * .005 + .03); if (!low) b.ball(x, y + h + .12, z, .16 + h * .006, m('glass', '#ffd26a', .1), 7, 5); const w = f * 1.5, n = low ? 6 : 16, M = m('flag'), top = y + h - .25; a.joint({ at: [x, top - f / 2, z], axis: [s, 0, 0], amp: w, spin: -98, phase: ph, speed: 4.6 / Math.max(1, f / 6) ** .5 }); const R = [0, 1].map(j => Array.from({ length: n + 1 }, (_, i) => [x + s * (i / n * w + .06), top - f + j * f, z])), uv = (j, i) => [i / n, j]; a.grid(R, M, { out: s, uv }); a.grid(R, M, { out: -s, uv }); a.joint(); }
-/** cliff-sided rock: P = outline [[x,z],...] seen from above, clockwise; base height per corner; H = height; steps shape the wall */
-export function mesa(b, P, y0, H, { low = false, seed = 0, step = 9, talus = 14, tint = 0 } = {}) {
-  const pts = [], n0 = P.length; let len = 0; for (let i = 0; i < n0; i++) { const a = P[i], c = P[(i + 1) % n0], l = Math.hypot(c[0] - a[0], c[1] - a[1]), k = Math.max(1, Math.round(l / (low ? step * 2.2 : step))); for (let j = 0; j < k; j++) pts.push([a[0] + (c[0] - a[0]) * j / k, a[1] + (c[1] - a[1]) * j / k, len + l * j / k]); len += l; } const n = pts.length;
-  const N = pts.map((_, i) => { const a = pts[(i + n - 1) % n], c = pts[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [(c[1] - a[1]) / l, -(c[0] - a[0]) / l]; }); let ar = 0; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; ar += p[0] * q[1] - q[0] * p[1]; } const sg = ar > 0 ? 1 : -1;
-  // [height share, outward push, roughness]
-  const prof = [[0, talus, .3], [.10, talus * .45, .5], [.17, .5, 1], [.30, 0, 1], [.42, -.6, 1], [.52, -.4, 1], [.545, -3.4, .8], [.60, -7.5, .5], [.625, -7.8, 1], [.74, -8.2, 1], [.87, -8.0, 1], [.97, -8.6, .9], [1, -11, .5]].filter((_, i) => !low || [0, 2, 4, 5, 7, 8, 10, 12].includes(i));
-  const wall = [], rows = prof.map(([h, o, r]) => pts.map(([x, z, u], i) => { const fl_ = (noise2(u * .045 + seed, seed * 3 + h * .6) * 5.5 + noise2(u * .15 + seed, h * 2 + seed) * 2.6 + noise2(u * .41, h * 5 + seed) * .9) * r, d = o + fl_, hh = H * (1 + (h > .5 ? .10 * noise2(u * .018, seed + 7) : 0)); return [x + N[i][0] * d * sg, y0 + h * hh, z + N[i][1] * d * sg]; }));
-  const C = [['#ecd6bc', '#d8b498', '#8c8a58'], ['#efdcc6', '#dcbca4', '#93905a']][tint]; const mats = [m('rock', C[0]), m('rock', C[1]), m('rock', C[2]), m('rock', '#bfa08a')]; b.grid(rows, (i, j) => { const h = prof[i][0]; return h < .12 || h > .53 && h < .61 ? mats[2] : noise2(j * .5 + seed, h * 3) > .45 ? mats[3] : h > .3 && h < .5 ? mats[1] : mats[0]; }, { closed: true, out: 0, uv: (i, j) => [(j < n ? pts[j % n][2] : len) / 26, prof[i][0] * H / 24] });
-  const top = rows.at(-1), c = top.reduce((s, p) => add(s, p, 1 / n), [0, 0, 0]); c[1] += H * .015; for (let j = 0; j < n; j++) { const a = top[j], q = top[(j + 1) % n]; sg > 0 ? b.tri(q, a, c, mats[2], [0, 0], [1, 0], [.5, 3]) : b.tri(a, q, c, mats[2], [0, 0], [1, 0], [.5, 3]); } return c;
-}
 const SK = ['#f2c9a4', '#d99a6c', '#a5683f', '#6e4128', '#f6d6b8', '#8a5534'], SH = ['#d8283a', '#f7f3ea', '#2456c8', '#ffc83a', '#5cb8e6', '#f28a3a', '#2f8a5a', '#d8589a'], HR = ['#2a1a12', '#5a3418', '#c98a3a', '#1a1414', '#8a8078', '#a5481e'];
 /** someone in a hat, feet at the origin. o: k size, shirt, pants, hat colour or '' , wave 0|1, both, dance (phase locked kick), ride (sitting), J extra joint fields (e.g. a mover) */
 export function person(b, M, s, R, low, o = {}) {
