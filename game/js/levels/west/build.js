@@ -13,12 +13,14 @@ export async function build(ctx) {
   const pl = plants(S, root, pm, time); await step(.58, 'Planting cottonwoods'); const km = kitMaterial(bake, at.map, low), kit = K.build(root, km, 'built', { ahead: low ? 520 : mid ? 560 : 900, behind: 40, cast: !low, shadowAhead: mid ? 60 : 120 }); await pause();
   const gm = groundMaterial(bake, T, low), sky = heavens(root, low || mid); await terrain(land, root, gm, low, mid, pause); await step(.7, 'Painting the sunset'); const vg = verge(land, root, gm, low, mid); weld(road, root); dirtRoad(road, land, bake, T, low, time); creek(land, root, bake, T, low, time); await pause(); bake.finish(); await step(.76, 'Saddling the horses');
   const act = await show(S, root, { at, noise: T.nz, plantsMap: pm, low, mid, time, pause });
+  // low: ramps and pads too far along the lap to make out are left out (two calls a ramp, one a pad), and only the baked shadows are drawn: every car keeps the dark patch under it
+  const far = []; if (low) for (const [n, l, k] of [['ramps', ramps, 2], ['pads', ctx.pads, 1]]) root.getObjectByName(n)?.children.forEach((o, i) => { const e = l?.[i / k | 0]; if (e) far.push([o, e.s, k > 1 ? 450 : 260]); });
   const info = {
-    sunDir: SUN, sunColor: 0xffcf98, sunIntensity: 5.4, shadowRadius: 75, hemi: [0x9fb6e0, 0xd8a868, 1], envObjects: [sky], envIntensity: 1.15,
+    sunDir: SUN, sunColor: 0xffcf98, sunIntensity: 5.4, shadowRadius: 75, shadows: !low, hemi: [0x9fb6e0, 0xd8a868, 1], envObjects: [sky], envIntensity: 1.15,
     atmosphere: { color: 0xc4b39c, density: .00034, sunColor: 0xffb868, sunGlow: 1.15, falloff: .004, baseHeight: 0, sunPower: 6 },
     grade: { exposure: 1, contrast: 1.07, saturation: 1.0, lift: 0x2a2030, vignette: .25, ao: .85, shafts: .6, shaftColor: 0xffbf70, bloom: { strength: .22, radius: .6, threshold: 1.25 } },
     dispose() { for (const k in T) T[k].userData?.free?.(); }, // baked on the GPU: world.js can't see these
-    update(dt, t, player) { time.value = t % 1000; sky.userData.tick(t); act.info.onSfx = info.onSfx; act.update(dt, t, player); const s = player?.s; if (s === undefined) { vg.all(); kit.all(); pl.all(); } else { vg.tick(s); kit.tick(s); pl.tick(s); } }
+    update(dt, t, player) { time.value = t % 1000; sky.userData.tick(t); act.info.onSfx = info.onSfx; act.update(dt, t, player); const s = player?.s; if (s === undefined) { vg.all(); kit.all(); pl.all(); for (const [o] of far) o.visible = true; } else { vg.tick(s); kit.tick(s); pl.tick(s); for (const [o, a, d] of far) { const k = track.delta(s, a); o.visible = k > -150 && k < d; } } }
   };
   return info;
 }
