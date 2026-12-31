@@ -363,6 +363,7 @@ With `npm start` running:
 | Outlaws | `node tools/company.mjs`: is there always someone to hit? `node tools/lights.mjs <url> neon`: can you spot them at night? |
 | Fire, or one car with two jobs | `node tools/crewsim.mjs <track> fire` and `police`; `node tools/crewplay.mjs <url> <track>` plays both with real keys and touch; `node tools/leak.mjs <url> <track>` |
 | The side of a road, or a new track | `node tools/fires.mjs <url> <track>` and look at the pictures |
+| Looks of a track, all games | `node tools/firecheck.mjs <url> <track> <quality>` (is each fire clear?), `node tools/lapsheet.mjs <url> <track> <game> <quality> <one\|two>` (a lap in pictures), `node tools/pops.mjs <url> <track> <quality>` (does scenery pop?), `node tools/finish.mjs <url> <track> <quality>` (finish camera), `node tools/winch.mjs <url> <track> all` (the rope), and look at the pictures |
 | One of the games | `node tools/e2e.mjs 0 <url> police` (or `outlaw`, `fire`), `node tools/budget.mjs <track> low <url> police`, and look at the pictures from `node tools/modes.mjs` |
 | UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640` |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
