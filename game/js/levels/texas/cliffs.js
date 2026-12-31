@@ -53,7 +53,9 @@ void main(){ vec3 N=normalize(vN), V=vP-cameraPosition; float D=length(V); float
  gl_FragColor=vec4(col*L,1.);
 #include <fog_fragment>
  if(uShow<.999){ vec3 r=normalize(V); gl_FragColor.rgb=mix(textureLod(tS,skyUV(normalize(vec3(r.x,max(r.y,.004),r.z))),0.).rgb,gl_FragColor.rgb,uShow); }
-}` }), o = freeze(new THREE.Mesh(g, mt)); o.name = 'cliffs'; o.castShadow = !this.low; o.userData.show = show; root.add(o); return o;
+}` }), o = freeze(new THREE.Mesh(g, mt)); o.name = 'cliffs'; o.castShadow = !this.low;
+    // the shade stops soon after the way out (or the rodeo would be in the dark): only stone whose shadow lands before x = 596 casts one
+    { const dm = o.customDepthMaterial = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); dm.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('void main() {', 'void main() {\n if(vQ.x+(vQ.y-9.)*3.05>596.+5.*sin(vQ.z*.21)+3.*sin(vQ.z*.53)) discard;'); }; } o.userData.show = show; root.add(o); return o;
   }
 }
 /** the whole of Santa Elena. spot(s,d) = [x,z] on the lap, g = ground height, c = [s0,s1] of the slot */
