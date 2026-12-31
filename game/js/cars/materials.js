@@ -23,6 +23,8 @@ vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return
 clearcoatSpecularIndirect*=saturate(so*mix(.3,1.,ao)); 
 #endif
 }`;
+/** a low sun ahead of the car turned the whole boot lid white: its glint on the paint bends over above .5 and never passes 1.1 */
+const SUNCAP = `{ vec3 g=reflectedLight.directSpecular; float q=max(max(g.r,g.g),g.b); if(q>.5) reflectedLight.directSpecular*=(.5+.6*(1.-exp((.5-q)/.6)))/q; }`;
 function hook(m, uniforms, vert, frag) { m.onBeforeCompile = s => { Object.assign(s.uniforms, uniforms); s.vertexShader = COMMON_V + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nvCol=aCol;vPbr=aPbr;vEm=aEm;vOP=position;vON=normal;${vert ?? ''}`); s.fragmentShader = frag(COMMON_F + s.fragmentShader); }; return m; }
 
 /** liv: a livery() to lay over the paint */
@@ -32,7 +34,7 @@ export function paintMaterial(liv) {
    { float nv=saturate(dot(normal,normalize(vViewPosition))); diffuseColor.rgb=mix(diffuseColor.rgb,uFlop,uK.x*pow(1.-nv,1.6)); diffuseColor.rgb*=vCol.rgb;
      vec3 fw=fwidth(vOP); float px=max(max(fw.x,fw.y),fw.z)+1e-6, lv=exp2(ceil(log2(max(px*1.1,.0009)/.0009))); vec3 q=floor(vOP/(.0009*lv)); vec3 r=h33(q)*2.-1.; float amp=uK.y/(1.+.22*lv+.14*lv*lv);
      normal=normalize(normal+(viewMatrix*vec4(r,0.)).xyz*amp); diffuseColor.rgb*=1.+uK.y*(h31(q+7.)-.5)*1.6/(1.+.3*lv+.14*lv*lv); }`)
-    .replace('#include <aomap_fragment>', AO));
+    .replace('#include <aomap_fragment>', AO + SUNCAP));
   if (liv) { Object.assign(U, { uLiv: { value: liv.tex }, uLBox: { value: liv.box }, uLK: { value: new THREE.Vector4(liv.hw, 0, liv.topY, 0) }, uSec: { value: new THREE.Color(1, 1, 1) }, uCon: { value: new THREE.Color(0, 0, 0) }, uGold: { value: new THREE.Color(liv.gold ?? 0xffb21c) } }); const o = m.onBeforeCompile;
     m.onBeforeCompile = s => { o(s); s.fragmentShader = LIVERY_HEAD + s.fragmentShader.replace('#include <color_fragment>', LIVERY_READ).replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mix(mix(metalness,uLK.y,lv.r),0.,max(lv.g,lv.b));').replace('diffuseColor.rgb*=vCol.rgb;', LIVERY_MIX + ' diffuseColor.rgb*=vCol.rgb;'); }; m.customProgramCacheKey = () => 'carPaintLivery'; }
   return m;
