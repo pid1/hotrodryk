@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { SUN, U } from './lit.js'; import { rng 
 export function sky(T, low) {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { tNz: { value: T.noise }, uT: U.uT, uAur: U.uAur }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww; }', fragmentShader: `varying vec3 vD; uniform sampler2D tNz; uniform float uT; uniform vec3 uAur;
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); vec2 sh=normalize(vec2(${SUN.x.toFixed(3)},${SUN.z.toFixed(3)})); float s=dot(normalize(d.xz+1e-5),sh)*.5+.5, s2=s*s*s;
+void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); vec2 sh=normalize(vec2(${SUN.x.toFixed(3)},${SUN.z.toFixed(3)})); float s=max(dot(normalize(d.xz+1e-5),sh)*.5+.5,0.), s2=s*s*s;
  vec3 zen=vec3(.006,.014,.058), mid=mix(vec3(.022,.042,.165),vec3(.075,.058,.21),s2), belt=mix(vec3(.24,.115,.29),vec3(.86,.30,.22),s2), hor=mix(vec3(.085,.10,.26),vec3(1.0,.42,.19),s2);
  vec3 c=mix(hor,belt,smoothstep(.0,.085,y+.03*s2)); c=mix(c,mid,smoothstep(.06,.34,y)); c=mix(c,zen,smoothstep(.24,.85,y)); c+=vec3(.9,.36,.16)*pow(s,14.)*exp(-y*7.)*.55;
  vec2 q=d.xz/(1.+y)*150.; float r=h(floor(q)); vec2 g=fract(q)-.5; c+=vec3(.85,.92,1.)*step(.982,r)*smoothstep(.20,.0,length(g))*smoothstep(.10,.42,y)*(.35+.9*fract(r*57.))*(.75+.25*sin(uT*2.5+r*900.));

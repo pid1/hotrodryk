@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { pass } from './batch.js';
 export const SKY_GLSL = `
-vec3 skyGrad(vec3 d,vec3 S){ float y=max(d.y,0.); float az=dot(normalize(d.xz+1e-5),normalize(S.xz))*.5+.5;
+vec3 skyGrad(vec3 d,vec3 S){ float y=max(d.y,0.); float az=max(dot(normalize(d.xz+1e-5),normalize(S.xz))*.5+.5,0.);
  vec3 hz=mix(vec3(.44,.69,.93),vec3(1.02,.86,.64),pow(az,5.)*.8);
  vec3 c=mix(hz,vec3(.15,.46,.90),smoothstep(0.,.20,y)); c=mix(c,vec3(.030,.17,.60),smoothstep(.08,.75,y));
  float sd=clamp(dot(d,S),0.,1.); c+=vec3(1.,.82,.56)*(pow(sd,7.)*.13+pow(sd,48.)*.38+pow(sd,500.)*1.5); return c; }

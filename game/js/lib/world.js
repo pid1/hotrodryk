@@ -7,6 +7,12 @@ import { Track } from './track.js'; import { buildRoad, buildRamps, buildPads } 
 const uploaded = new Set(), ED = THREE.EventDispatcher.prototype, add0 = ED.addEventListener, rem0 = ED.removeEventListener, mine = o => o.isBufferGeometry || (o.isTexture && !o.isRenderTargetTexture);
 ED.addEventListener = function (t, f) { if (t === 'dispose' && mine(this)) uploaded.add(this); return add0.call(this, t, f); };
 ED.removeEventListener = function (t, f) { if (t === 'dispose') uploaded.delete(this); return rem0.call(this, t, f); };
+/** One invalid pixel in the sky (say pow() of a hair below zero, which only some graphics cards punish) spreads through the whole
+ *  blurred environment and turns the road and every car black. So whatever a sky draws leaves its shader finite and not negative. */
+function finite(m) {
+  if (!m.isShaderMaterial || m.userData.finite) return; const f = m.fragmentShader.replace(/void\s+main\s*\(/, 'void skyMain('); if (f === m.fragmentShader || !f.includes('gl_FragColor')) return;
+  m.fragmentShader = f + '\nfloat skyOk(float x){ return x>=0.?min(x,3e4):0.; }\nvoid main(){ skyMain(); vec4 q=gl_FragColor; gl_FragColor=vec4(skyOk(q.r),skyOk(q.g),skyOk(q.b),skyOk(q.a)); }'; m.userData.finite = true; m.needsUpdate = true;
+}
 export async function buildWorld(level, { scene, renderer, camera, quality = 'high', ultra = false, onProgress = () => { } }) {
   const before = new Set(uploaded);
   const root = new THREE.Group(); scene.add(root); const track = new Track(level.track);
@@ -18,7 +24,7 @@ export async function buildWorld(level, { scene, renderer, camera, quality = 'hi
   onProgress(.85, 'Lighting it up'); await new Promise(r => setTimeout(r));
   setAtmosphere(scene, { sunDir: L.sunDir, ...L.atmosphere });
   // image-based light
-  const envScene = new THREE.Scene(); const back = (L.envObjects ?? []).map(o => [o, o.parent]); back.forEach(([o]) => envScene.add(o));
+  const envScene = new THREE.Scene(); const back = (L.envObjects ?? []).map(o => [o, o.parent]); back.forEach(([o]) => { envScene.add(o); o.traverse(q => [].concat(q.material ?? []).forEach(finite)); });
   const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(envScene, L.envBlur ?? .01, .1, 5000); pm.dispose(); back.forEach(([o, p]) => p ? p.add(o) : envScene.remove(o));
   scene.environment = rt.texture; scene.environmentIntensity = L.envIntensity ?? 1;
   const sun = new THREE.DirectionalLight(L.sunColor ?? 0xffffff, L.sunIntensity ?? 3), dir = (L.sunDir ?? new THREE.Vector3(.4, 1, .3)).clone().normalize(), R = L.shadowRadius ?? 75;

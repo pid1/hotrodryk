@@ -379,6 +379,7 @@ With `npm start` running:
 | UI or layout | `node game/js/ui/dev/ui_test.mjs`, `node tools/hud.mjs`, `node tools/portrait.mjs 390x844` and `360x640`, and `node tools/touch.mjs <url> phones`, then `tablets`: every screen on twelve sizes with notch and home bar, and several fingers at once |
 | A layout for phones | `node tools/samelook.mjs <url before> <url after>`: the computer's menu is the same to the pixel |
 | Sound | `node game/js/ui/dev/audio_test.mjs`, and listen to it |
+| A sky, or `lib/world.js` | `node tools/skycheck.mjs <url>`: one bad pixel in a sky once turned the road and every car black on some computers. Clamp before `pow()` |
 | A track, or anything that loads | `node tools/leak.mjs`, `node tools/load.mjs <track> low 6`, `node tools/start.mjs` |
 | Speed | `node tools/perf.mjs <track> high`, `medium` and `low`, one at a time |
 | The name setting, logo or settings sheet | `node tools/name.mjs` |
