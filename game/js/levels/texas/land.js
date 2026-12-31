@@ -32,6 +32,7 @@ const ALB = `vec3 land(vec3 P,vec4 W,float dist){ vec4 a=texture2D(tG,P.xz*.115)
  vec3 gold=mix(vec3(.36,.235,.060),vec3(.64,.45,.155),smoothstep(.3,.7,n))*(.60+.7*fine); g=mix(g,gold,smoothstep(.3,.75,W.z+(a.g-.5)*.7));
  vec3 ds=mix(vec3(.36,.185,.095),vec3(.60,.385,.215),smoothstep(.3,.7,n))*(.70+.45*fine); ds=mix(ds,vec3(.175,.185,.070),smoothstep(.58,.74,a.a*.5+a.g*.55)*.55); g=mix(g,ds,smoothstep(.3,.7,W.y+(a.g-.5)*.4));
  { float k=smoothstep(.36,.62,W.w+(a.g-.5)*.7); vec3 bl=mix(vec3(.060,.085,.40),vec3(.22,.27,.80),smoothstep(.3,.8,f.g*.6+a.a*.4)); bl=mix(bl,vec3(.80,.82,.98),smoothstep(.83,.97,f.b)*.55*(1.-smoothstep(20.,70.,dist))); bl=mix(vec3(.10,.17,.035),bl,smoothstep(.26,.52,f.b*.55+f.g*.5+.12*smoothstep(20.,90.,dist))); g=mix(g,bl,k*.94); }
+ { float rv=smoothstep(250.,275.,P.x)*(1.-smoothstep(700.,740.,P.x))*step(P.z,-430.)*(1.-smoothstep(8.1,9.0,P.y+(a.g-.5)*1.2)); g=mix(g,vec3(.105,.078,.052)*(.8+.5*a.g),rv*.92); }
  vec3 pv=mix(vec3(.21,.165,.13),vec3(.50,.42,.34),a.r)*(.8+.4*b.g); return mix(g,pv,smoothstep(.4,.6,W.x)); }`;
 export function groundMaterial(tile, low, dusk) {
   if (low) return new THREE.ShaderMaterial({ fog: true, uniforms: { ...fogUniforms(), tG: { value: tile }, uSun: { value: SUN }, uDusk: dusk }, vertexShader: `attribute vec4 aW; uniform vec3 uSun; varying vec3 vI,vP; varying vec4 vW; varying float vZ; ${LOWLIGHT}
@@ -71,7 +72,12 @@ export function water(root, land, sky, tile, time, dusk) {
 #include <common>
 #include <fog_pars_fragment>
 ${SKYUV}
-void main(){ vec3 V=vP-cameraPosition; float d=length(V); V/=d; float k=1.-smoothstep(40.,300.,d)*.7; vec2 a=texture2D(tG,vP.xz*.05+vec2(uT*.020,uT*.011)).ga-.5, c2=texture2D(tG,vP.xz*.17-vec2(uT*.03,uT*.05)).ga-.5; vec3 n=normalize(vec3((a.x+c2.x*.6)*.26*k,1.,(a.y+c2.y*.6)*.26*k)); vec3 r=reflect(V,n); r.y=abs(r.y)+.02; r=normalize(r); float F=.05+.95*pow(1.-max(-dot(V,n),0.),3.4); vec3 sk=textureLod(tS,skyUV(r),0.).rgb*mix(1.,.3,uDusk); float s=max(dot(r,uSun),0.); vec3 c=mix(vec3(.105,.120,.055)*(.8+a.x),min(sk*vec3(.52,.56,.56),vec3(.8)),F*.85)+vec3(1.,.60,.26)*pow(s,260.)*4.*(1.-uDusk); gl_FragColor=vec4(c,1.);
+void main(){ vec3 V=vP-cameraPosition; float d=length(V); V/=d; float k=1.-smoothstep(30.,260.,d)*.75, slot=smoothstep(335.,365.,vP.x)*(1.-smoothstep(545.,590.,vP.x));
+ vec2 a=texture2D(tG,vP.xz*.045+vec2(uT*.022,uT*.012)).ga-.5, e=texture2D(tG,vP.xz*.13-vec2(uT*.045,uT*.02)).ga-.5, f=texture2D(tG,vP.xz*vec2(.31,.36)+vec2(-uT*.06,uT*.05)).ga-.5; vec2 w=a*.9+e*.8+f*.45;
+ vec3 n=normalize(vec3(w.x*.42*k,1.,w.y*.42*k)), r=reflect(V,n); r.y=abs(r.y)+.03; r=normalize(r); float F=.06+.94*pow(1.-max(-dot(V,n),0.),4.);
+ vec3 sk=textureLod(tS,skyUV(normalize(vec3(r.x,r.y+.22,r.z))),0.).rgb; sk=mix(sk*vec3(.50,.66,.80),vec3(.20,.36,.52),.45); sk=mix(sk,mix(vec3(.10,.125,.115),sk*.9,smoothstep(.10,.42,r.y+w.x*.55)),slot);
+ vec3 body=mix(vec3(.062,.088,.046),vec3(.105,.125,.062),a.x+.5); vec3 c=mix(body,min(sk,vec3(.75)),clamp(F*.80,0.,.72)); float rip=smoothstep(.10,.30,w.x+w.y*.6); c+=vec3(.20,.30,.36)*rip*k*(1.-.45*slot); c*=mix(1.,.32,uDusk);
+ float s=max(dot(r,uSun),0.); c+=(vec3(1.,.70,.38)*pow(s,120.)*2.2*(1.-slot)+vec3(.85,.92,1.)*smoothstep(.36,.50,f.x+e.y*.8+a.x*.5)*.55*k)*(1.-.8*uDusk); gl_FragColor=vec4(c,1.);
 #include <fog_fragment>
 }` }), 'river', false);
 }
@@ -81,5 +87,5 @@ export function roadLook(road, L, low) {
  float rS=mod(vMapUv.y*24.,${L.toFixed(2)}), rD=(vMapUv.x-.5)*17.; if(rS>${F(A.gap[0])}&&rS<${F(A.gap[1])}) discard; float rI=smoothstep(${F(A.smoker[0])},${F(A.smoker[0] + 14)},rS)*(1.-smoothstep(${F(A.smoker[1] - 14)},${F(A.smoker[1])},rS));
  float rF=step(${F(A.field[0])},rS)*step(rS,${F(A.field[1])}); { float y=rS-${F(A.field[0])}, b=mod(y,20.); vec3 t=mix(vec3(.075,.190,.050),vec3(.100,.245,.070),step(10.,b)); t*=.94+.12*fract(sin(dot(floor(vec2(rD,y)*7.),vec2(12.9,78.2)))*437.); float ln=1.-smoothstep(.16,.24,abs(mod(y+5.,10.)-5.)); float hs=(1.-smoothstep(.10,.16,abs(mod(y+1.,2.)-1.)))*step(abs(abs(rD)-5.6),.5); t=mix(t,vec3(.62),max(ln,hs)*.92); diffuseColor.rgb=mix(diffuseColor.rgb,t,rF); }
  float rG=smoothstep(${F(A.gas[0] - 1)},${F(A.gas[0])},rS)*(1.-smoothstep(${F(A.gas[1])},${F(A.gas[1] + 1)},rS)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*2.1+.03,rG);`)
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.95,rF);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=1.-.75*rI; reflectedLight.indirectSpecular*=1.-.8*rI; ${low ? 'reflectedLight.directDiffuse*=1.-rI; reflectedLight.directSpecular*=1.-rI;' : ''} reflectedLight.indirectDiffuse+=rI*diffuseColor.rgb*vec3(2.3,.95,.36)*(.45+.55*smoothstep(1.,8.5,abs(rD)))+rG*diffuseColor.rgb*vec3(.8,.74,.62); reflectedLight.indirectDiffuse+=rF*diffuseColor.rgb*vec3(.92,.96,1.05);`); }; mt.customProgramCacheKey = () => 'texas|' + k0();
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.95,rF);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=(1.-.75*rI)*vec3(.98,1.,.82); reflectedLight.indirectSpecular*=vec3(.95,.98,.8); reflectedLight.indirectSpecular*=1.-.8*rI; ${low ? 'reflectedLight.directDiffuse*=1.-rI; reflectedLight.directSpecular*=1.-rI;' : ''} reflectedLight.indirectDiffuse+=rI*diffuseColor.rgb*vec3(2.3,.95,.36)*(.45+.55*smoothstep(1.,8.5,abs(rD)))+rG*diffuseColor.rgb*vec3(.8,.74,.62); reflectedLight.indirectDiffuse+=rF*diffuseColor.rgb*vec3(.92,.96,1.05);`); }; mt.customProgramCacheKey = () => 'texas|' + k0();
 }
