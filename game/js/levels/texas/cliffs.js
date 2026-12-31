@@ -48,7 +48,7 @@ void main(){ vec3 N=normalize(vN), V=vP-cameraPosition; float D=length(V); float
 #ifndef LOW
  { vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 gr=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2); N=normalize(abs(det)*N-gr*1.1*(1.-smoothstep(90.,420.,D))); }
 #endif
- float s=max(dot(N,uSun),0.)*vS.x; vec3 up=mix(mix(vec3(.36,.29,.25),vec3(.50,.50,.66),N.y*.5+.5),vec3(.20,.20,.38),uDusk); vec3 cool=mix(vec3(.20,.225,.29),vec3(.46,.50,.64),vS.y);
+ float s=max(mix(dot(normalize(vN),uSun),dot(N,uSun),.6),0.)*vS.x; vec3 up=mix(mix(vec3(.36,.29,.25),vec3(.50,.50,.66),N.y*.5+.5),vec3(.20,.20,.38),uDusk); vec3 cool=mix(vec3(.20,.225,.29),vec3(.46,.50,.64),vS.y);
  vec3 L=mix(vec3(1.,.66,.38),vec3(1.,.42,.30),uDusk)*s*(2.25-1.5*uDusk)+mix(up*vS.y,cool,vS.w)+vec3(1.30,.74,.40)*vS.z*(1.-.8*uDusk)+vec3(.20,.14,.12)*max(0.,-dot(N,uSun))*vS.y*(1.-vS.w);
  gl_FragColor=vec4(col*L,1.);
 #include <fog_fragment>
@@ -62,7 +62,7 @@ void main(){ vec3 N=normalize(vN), V=vP-cameraPosition; float D=length(V); float
 export function santaElena(K, spot, g, c, water) {
   const { low, hi } = K, [c0, c1] = c, H = 262, sl = d => { const p = []; for (let s = c0; s <= c1 + 1; s += 14) p.push(spot(s, d)); return p; }, n = c1 - c0, side = (d, front, back, out, seed) => {
     const mid = sl(d), P = [...front, ...mid, ...back], arc = [0]; for (let i = 1; i < P.length; i++) arc.push(arc[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const a = arc[front.length], b = arc[front.length + mid.length - 1], T = arc.at(-1), room = u => smoothstep(a - 6, a + 10, u) * (1 - smoothstep(b - 10, b + 6, u)), far = u => Math.max(0, a - u, u - b);
-    K.strip(P, { out, seed, y: (x, z, u) => { const q = room(u); return (water - 6) * q + (1 - q) * (Math.min(g(x, z), 60) - 5); }, top: u => { const f = far(u), t = u < a ? f / a : f / (T - b); return 6 + H * (1 - .72 * smoothstep(.35, 1, t)) * (1 + .07 * noise2(u * .009 + seed, 2) + .035 * Math.sign(noise2(u * .024, seed)) + .03 * noise2(u * .06, 7)); }, step: u => (low ? 17 : hi ? 4.2 : 7.5) * (1 + far(u) / 130), tal: u => 2.2 + 40 * (1 - room(u)) * smoothstep(0, 46, far(u)), room, cd: u => room(u) > .5 ? 6 : 11, cw: u => (low ? 1.5 : 1) * (1 + far(u) / 210),
+    K.strip(P, { out, seed, y: (x, z, u) => { const q = room(u); return (water - 6) * q + (1 - q) * (Math.min(g(x, z), 60) - 5); }, top: u => { const f = far(u), t = u < a ? f / a : f / (T - b); return 6 + H * (1 - .72 * smoothstep(.35, 1, t)) * (1 + .07 * noise2(u * .009 + seed, 2) + .035 * Math.sign(noise2(u * .024, seed)) + .03 * noise2(u * .06, 7)); }, step: u => (low ? 17 : hi ? 4.2 : 9) * (1 + far(u) / 130), tal: u => 2.2 + 40 * (1 - room(u)) * smoothstep(0, 46, far(u)), room, cd: u => room(u) > .5 ? 6 : 11, cw: u => (low ? 1.5 : 1) * (1 + far(u) / 210),
       light: (u, y, Y) => { const q = room(u), s = u - a, k = clamp(y / Y); if (q < .02) return [1, 1, 0]; const mouth = 1 - smoothstep(34, 74, s), rim = d > 0 ? smoothstep(Y - 66, Y - 26, y) : 0, su = d > 0 ? Math.max(mouth, rim) : 0, sk = .30 + .55 * smoothstep(.12, 1, k) + .35 * Math.max(mouth * .7, smoothstep(b - 60, b, u)), bo = d > 0 ? .04 + .30 * smoothstep(.10, .5, k) : .50 * smoothstep(.08, .42, k) + .25 * smoothstep(.5, .98, k) + .22 * mouth; return [su * q + (1 - q), sk * q + (1 - q), bo * q]; } }); };
   const L0 = spot(c0, -15), L1 = spot(c1, -15), R0 = spot(c0, 45), R1 = spot(c1, 45);
   side(-15, [[L0[0] + 95, L0[1] - 520], [L0[0] + 24, L0[1] - 260], [L0[0] - 4, L0[1] - 90]], [[L1[0] + 10, L1[1] - 110], [L1[0] + 90, L1[1] - 420]], 1, 3);

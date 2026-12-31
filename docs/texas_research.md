@@ -21,7 +21,7 @@ A jackalope pops up somewhere else each lap. Fire mode keeps its fires away from
 
 ## Places
 - **The Alamo**: limestone walls about 4 ft thick; the church is 75 ft long, 62 ft wide and 22.5 ft high to the roof. The bell-shaped top was added by the US Army around 1850, with the upper windows. Four niches beside the door. Built at about twice its size, in evening light, with flags and people, and nothing else: no battle, no weapons, no fire. [Wikipedia](https://en.wikipedia.org/wiki/Alamo_Mission) · [NPS](https://www.nps.gov/subjects/travelspanishmissions/mission-san-antonio-de-valero-the-alamo.htm) · [Library of Congress](https://www.loc.gov/item/tx0035)
-- **Santa Elena Canyon**: sheer limestone up to 1,500 ft deep, 8 miles long, as little as 30 ft wide, with a green ledge between two cliffs. Ours is lower, wider and redder. [NPS](https://www.nps.gov/places/santa-elena-canyon-overlook.htm)
+- **Santa Elena Canyon**: sheer limestone up to 1,500 ft deep, 8 miles long, as little as 30 ft wide, with a green ledge between two cliffs. Ours keeps the build-up: scree at the foot, a lower cliff, the green ledge, an upper cliff and a broken flat top, cream to grey-brown with rose beds, one slot in a wall that runs out of sight. It is about half as deep and wider, so a road and the river both fit. Photos of the canyon mouth on Wikimedia Commons were looked at for the shape; none are used. [NPS](https://www.nps.gov/places/santa-elena-canyon-overlook.htm)
 - **Chisos Mountains**: jagged, pink at sunset (*general knowledge*). The hats are ours.
 
 ## Animals and machines
