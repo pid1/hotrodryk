@@ -92,7 +92,8 @@ export class UI { constructor({root:HTMLElement, cars:CARS, colors:COLORS, finis
   // race.crew (crew/rules.js) adds these events: 'ignite' and 'quench' (fire number), 'shoot' (car or null), 'stuck' (car), 'letgo', 'swap' (driver), 'shove' (car pushed aside)
   fresh()               // new race, or somebody joined or left: show the next count as it is, without flying bottles
   toast(text,kind)   // lap banners only; trick and boost words were removed on purpose
-  settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true}
+  frame(now)            // once a frame, before anything that can return early: reads the controllers (ui/pad.js, ui/padplay.js). ui.pads.rumble(n, 'boost'|'bump'|'land') shakes player n's
+  settings {autodrive:true, sound:true, music:true, quality:'auto', alwaysWin:true, rumble:true}
 }
 ```
 `.boost` is only the round place to press. The bottle over it is drawn by `game/js/bottles.js` (`Bottles.draw(dt, sides)`, after `post.render`, in the game's own canvas) from the state in

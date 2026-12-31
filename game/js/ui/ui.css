@@ -325,3 +325,9 @@ position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;touch-acti
 @media (max-aspect-ratio:1/1){.hr-ui .hud[data-mode=fire] .left i{width:clamp(26px,7vw,48px);height:clamp(26px,7vw,48px)}.hr-ui.touch-on .solo[data-mode=fire] .n0 .tool{width:clamp(76px,19vw,120px);height:clamp(76px,19vw,120px);right:calc(var(--sr) + 4vw);bottom:calc(var(--sb) + 26px + clamp(132px,38vw,220px))}}
 .hr-ui.can2 .modes{gap:calc(15*var(--u));padding-right:calc(222*var(--u))}.hr-ui.can2 .mode{width:calc(168*var(--u))} /* four games and one-or-two cars in one row */
 @media (max-height:340px){.hr-ui .hud[data-mode=fire] .left{grid-template-columns:repeat(12,auto)}} /* one row, clear of the arrow */
+/* ---- controllers: their buttons in place of the keys, for whoever uses one ---- */
+.hr-ui:not(.pad-seen) .set[data-k=rumble]{display:none}
+.hr-ui .kp{display:flex;gap:4px}.hr-ui .padkey>i{display:block;width:32px;height:32px}.hr-ui .padkey>i svg{display:block;width:100%}
+.hr-ui kbd.padkey,.hr-ui .who kbd.padkey,.hr-ui .pk kbd.padkey{padding:0;background:none;box-shadow:none}.hr-ui kbd.padkey svg,.hr-ui .who kbd.padkey svg,.hr-ui .pk kbd.padkey svg{width:calc(52*var(--u));filter:drop-shadow(0 0 2px rgba(255,246,224,.7))}
+.hr-ui .who kbd.padkey{width:calc(56*var(--u));height:calc(56*var(--u));border-radius:50%;background:rgba(16,19,31,.78)}.hr-ui .who kbd.padkey svg{width:calc(50*var(--u));filter:none}.hr-ui .who.pad .q3,.hr-ui .nosiren .who.pad:not(.helps) .q2{display:none}
+.hr-ui .who.pad .q0{left:calc(-28*var(--u));top:calc(-12*var(--u))}.hr-ui .who.pad .q1{left:calc(-70*var(--u))}.hr-ui .who.pad .q2{left:calc(6*var(--u))}.hr-ui .who.pad .wf{left:calc(40*var(--u))}.hr-ui .who.pad .ws{left:calc(74*var(--u));top:calc(68*var(--u))}

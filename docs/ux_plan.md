@@ -58,15 +58,17 @@ one shared trophy.
   stays on by default. The two separate switches stay in settings; if they differ, the button shows whether the car drives itself. Nobody's saved choice
   changes, GO is still one press away, and the button works by touch, mouse and keyboard.
 
-## Controllers (after the visual QA pass)
+## Controllers (built, not yet tried with a real one)
+How it works and who drives what: [controllers.md](controllers.md).
+
 Play with a paired Xbox controller, or any pad the browser reports with the "standard" layout, wherever the browser's Gamepad API is available.
 - **Race:** left stick or D-pad steers, A or the right trigger boosts, X switches lights and siren, a quick double flick (or a shoulder button) spins, Menu pauses.
 - **Menus:** the stick or D-pad moves the same highlight as the arrow keys, A chooses, B goes back. The controls list shows pad buttons once a pad is used.
 - **Joining in:** browsers hide a pad until a button is pressed on it. Unplugging or a flat battery mid-race pauses the game.
 - **Two players:** two pads, or one pad and the keyboard. This also avoids the limit on how many keys a keyboard can report at once.
 - **Rumble** where the browser supports it: small, for boosts and bumps, with a switch in settings.
-- **Check first:** some browsers only allow controllers on secure (https) pages, so the plain http home-network address may not work.
-- **Testing:** simulated pads in the automatic tests, then a real controller in Chrome, Firefox and Safari.
+- **Checked:** current browsers allow controllers on plain http pages too, so the home-network address works.
+- **Testing:** simulated pads in the automatic tests (`tools/padplay.mjs`). Still to do: a real controller in Chrome, Firefox and Safari.
 
 ## Boost meter (built)
 Chosen from eight designs: a bottle with three glass chambers whose rings turn white-hot when a boost is ready. A part charge shows as embers, bottles fly in from where
